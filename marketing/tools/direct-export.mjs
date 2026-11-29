@@ -70,7 +70,7 @@ export function campaignTable(source, campaign) {
         phrase,
         ...Array.from({ length: headlines }, (_, i) => group.ad.headlines[i] ?? ''),
         ...Array.from({ length: texts }, (_, i) => group.ad.texts[i] ?? ''),
-        landingUrl(source, campaign.page, group.anchor),
+        landingUrl(source, group.page ?? campaign.page, group.anchor),
         campaign.displayPath,
         campaign.regions.join(', '),
         group.bid ?? campaign.bid,
@@ -103,14 +103,14 @@ export function textsDocument(source) {
     lines.push(
       `## ${campaign.name}`,
       '',
-      `Страница — ${source.site}${campaign.page}; отображаемая ссылка — prodisser.ru/${campaign.displayPath}.`,
+      `Страница — ${source.site}${campaign.page}; группы с узким запросом ведут на посадочные своих кластеров (Р-1027); отображаемая ссылка — prodisser.ru/${campaign.displayPath}.`,
       `Период ${campaign.start === null ? 'назначит владелец' : `${campaign.start} — ${campaign.end}`}; ${campaign.regions.join(', ')}; показы ${campaign.hours} по Москве.`,
       `Дневной бюджет ${campaign.dailyBudget} ₽ без НДС; ставка до ${campaign.bid} ₽.`,
       '',
     );
     campaign.groups.forEach((group, index) => {
       lines.push(`### ${index + 1}. ${group.name}${group.bid ? ` — ставка до ${group.bid} ₽` : ''}`, '');
-      lines.push(`Ссылка: ${landingUrl(source, campaign.page, group.anchor)}`, '');
+      lines.push(`Ссылка: ${landingUrl(source, group.page ?? campaign.page, group.anchor)}`, '');
       lines.push('Фразы:', '', ...group.phrases.map((p) => `- ${p}`), '');
       lines.push('Заголовки:', '', ...group.ad.headlines.map((h, i) => `${i + 1}. ${h}`), '');
       lines.push('Тексты:', '', ...group.ad.texts.map((t, i) => `${i + 1}. ${t}`), '');

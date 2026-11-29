@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-05",
+  "updated": "2026-11-29",
   "format": "Комбинаторные объявления ЕПК: до 7 заголовков по 56 знаков и до 3 текстов по 81; дополнительного заголовка нет (Директ, с 30.06.2026)",
   "site": "https://prodisser.ru",
   "utm": "utm_source=yandex&utm_medium=cpc&utm_campaign={campaign_id}&utm_content={ad_id}&utm_term={keyword}",
@@ -175,7 +175,8 @@
         },
         {
           "name": "STU_DEFENSE",
-          "anchor": "route",
+          "page": "/zashchita-diploma",
+          "anchor": "main",
           "phrases": [
             "подготовка к защите диплома",
             "подготовка к предзащите ВКР",
@@ -193,7 +194,8 @@
         },
         {
           "name": "STU_MASTER",
-          "anchor": "works",
+          "page": "/magisterskaya-dissertaciya",
+          "anchor": "main",
           "phrases": [
             "консультация по магистерской диссертации",
             "сопровождение магистерской диссертации",
@@ -359,7 +361,8 @@
         {
           "name": "PG_PREDEF",
           "set": "A",
-          "anchor": "process",
+          "page": "/predzashchita-dissertacii",
+          "anchor": "main",
           "phrases": [
             "подготовка к предзащите диссертации",
             "подготовка к защите кандидатской",
@@ -378,7 +381,8 @@
         {
           "name": "PG_NORM",
           "set": "A",
-          "anchor": "services",
+          "page": "/normokontrol",
+          "anchor": "main",
           "phrases": [
             "нормоконтроль диссертации",
             "оформление диссертации по ГОСТ",
@@ -398,7 +402,8 @@
           "name": "PG_ARTICLES",
           "set": "B",
           "bid": 300,
-          "anchor": "articles",
+          "page": "/statya-vak",
+          "anchor": "main",
           "phrases": [
             "научное редактирование статьи",
             "редактирование статьи для журнала ВАК",
