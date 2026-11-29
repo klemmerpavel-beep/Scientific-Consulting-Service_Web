@@ -46,8 +46,8 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "d78ce83aacf513a6803363390c8d151fe9216348ae50204003e51244c900dcab",
-    "date": "2026-11-25"
+    "sha256": "82ba855216ac93b3177c3dbc216a6cac8be4d7f01f2a2bb64f0b147863180aad",
+    "date": "2026-11-29"
   },
   "/patent": {
     "layout": "PatentPage",
