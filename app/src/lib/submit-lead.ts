@@ -104,7 +104,12 @@ export async function submitLead(
     };
   }
 
-  const payload = collect(form, source, formName);
+  // Место формы (Р-593): та же форма, открытая окном заявки, пишется как
+  // `dialog` — окно ставит ей класс `pd-rq-open` (Р-484, Р-1029, п. 7
+  // договорённостей выпуска «Конверсия-1»). Своей формы у окна нет, поэтому
+  // без этой метки заявку из окна не отличить от заявки внизу страницы.
+  const place = form.classList.contains('pd-rq-open') ? 'dialog' : formName;
+  const payload = collect(form, source, place);
 
   let res: Response;
   try {

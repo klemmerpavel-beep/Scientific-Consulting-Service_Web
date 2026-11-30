@@ -22,13 +22,9 @@ import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { cell } from './csv-cell.mjs';
+// Названия страниц — из общего перечня приёма и кабинета (Р-1029).
+import { leadSourceName } from '../src/lib/lead-sources.ts';
 
-const SOURCE_LABEL = {
-  landing: 'Посадочная',
-  postgrad: 'Аспирантам',
-  students: 'Студентам',
-  business: 'Компаниям',
-};
 
 // Имя формы складывается в submitLead из имени обработчика: submitTop → top.
 const FORM_LABEL = {
@@ -36,6 +32,8 @@ const FORM_LABEL = {
   top: 'Вверху страницы',
   bottom: 'Внизу страницы',
   main: 'Главная',
+  // Та же форма, открытая окном заявки (Р-1029).
+  dialog: 'Окно заявки',
 };
 
 const STATUS_LABEL = {
@@ -84,7 +82,7 @@ try {
   for (const r of rows) {
     lines.push([
       r.createdAt.toISOString().slice(0, 16).replace('T', ' '),
-      SOURCE_LABEL[r.source] ?? r.source,
+      leadSourceName(r.source),
       FORM_LABEL[r.form] ?? r.form,
       r.name ?? '',
       r.contact ?? '',

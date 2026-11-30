@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LEAD_SOURCE_CODES } from './lead-sources.ts';
 
 /**
  * Разбор и проверка заявки. Одна схема на клиент и на сервер: проверка на
@@ -18,8 +19,11 @@ export const CONSENT_VERSION = '2026-10-08';
 // выгружаются по-прежнему — серверный код и проверки импортов не меняют.
 export { FIELD_LABELS, RATE_LIMIT_MESSAGE } from './lead-messages.ts';
 
-/** Страницы, с которых приходят заявки */
-const SOURCES = ['landing', 'postgrad', 'students', 'business'] as const;
+/**
+ * Страницы, с которых приходят заявки: перечень — в `lead-sources.ts`
+ * (Р-1029). Код, которого там нет, отклоняется.
+ */
+const SOURCES = LEAD_SOURCE_CODES;
 
 /**
  * Строковое поле с пределом длины. Сообщение о превышении — по-русски:
