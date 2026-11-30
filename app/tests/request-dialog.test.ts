@@ -25,9 +25,10 @@ describe('заявка из шапки — окном', () => {
     assert.match(LAYOUT, /<RequestDialog \/>/u);
   });
 
-  it('перехватывается только ссылка «#request» в шапке и её копия в закреплённой полосе, форма — нижняя форма страницы', () => {
+  it('перехватывается только ссылка «#request» в шапке, её копия в закреплённой полосе и ссылка с меткой data-pd-rq, форма — нижняя форма страницы', () => {
     assert.match(COMPONENT, /closest\?\.\('a\[href="#request"\]'\)/u);
-    assert.match(COMPONENT, /link\.closest\('header, \.pd-stick'\) === null\) return;/u);
+    // Р-1034: ссылка в тексте раздела без метки окно не открывает.
+    assert.match(COMPONENT, /if \(link\.closest\('header, \.pd-stick'\) === null && !link\.hasAttribute\('data-pd-rq'\)\) return;/u);
     assert.match(COMPONENT, /document\.querySelector<HTMLFormElement>\('#request form'\)/u);
     // Своей формы у окна нет: ни полей, ни отправки.
     assert.doesNotMatch(COMPONENT, /<form|<input|fetch\(/u);
@@ -102,9 +103,15 @@ describe('закреплённая шапка длинных страниц', ()
     assert.ok(start.includes('@media (min-width:769px){.pd-stick{display:none!important}html.pd-has-stick main [id]{scroll-margin-top:24px!important}}'), 'посадочная: от 769 px полоса не скрыта');
   });
 
-  it('слой между разделами и кнопкой замечаний, движение по шкале, скрытая полоса вне фокуса', () => {
+  it('слой между разделами и кнопками «Связаться» и замечаний (30/31, Р-1036), движение по шкале, скрытая полоса вне фокуса', () => {
     const layers = [...BAR.matchAll(/z-index:(\d+)/gu)].map((m) => Number(m[1]));
     assert.deepEqual(layers, [20]);
+    // Кнопка «Связаться» (Р-1036) — над полосой и под окном заявки (43/44).
+    const contact = read('app', 'src', 'components', 'ContactButton.tsx');
+    const contactLayers = [...contact.matchAll(/z-index:(\d+)/gu)].map((m) => Number(m[1]));
+    assert.deepEqual(contactLayers, [30, 31]);
+    assert.ok(contactLayers.every((z) => z > layers[0]! && z < 43));
+    assert.match(contact, /html\.pd-rq-lock \.pd-ct,body:has\(\.pd-lt\) \.pd-ct\{display:none!important\}/u);
     for (const ms of BAR.matchAll(/(\d+)ms/gu)) {
       const value = Number(ms[1]);
       assert.ok(value >= 180 && value <= 260, `длительность ${value} мс вне 180—260`);
@@ -268,5 +275,80 @@ describe('окно заявки: оформление (Р-511)', () => {
     // Только при полосе, которая занимает место; снимается вместе с блокировкой.
     assert.match(COMPONENT, /classList\.toggle\('pd-rq-gutter', window\.innerWidth > root\.clientWidth\)/u);
     assert.match(COMPONENT, /classList\.remove\('pd-rq-lock', 'pd-rq-gutter'\)/u);
+  });
+});
+
+/**
+ * Окно заявки: метка входа, заголовок из метки раздела, закреплённая кнопка
+ * отправки (Р-1034, уточняет Р-484 и Р-511). Живой замер — в записи решения:
+ * iPhone 13 (390 × 664), «Аспирантам» — низ кнопки был на 726 px при окне
+ * в 640 px, стал на 604 px.
+ */
+describe('окно заявки: метка входа, заголовок, закреплённая кнопка (Р-1034)', () => {
+  const show = COMPONENT.slice(COMPONENT.indexOf('const show'), COMPONENT.indexOf('const onClick'));
+  const shut = COMPONENT.slice(COMPONENT.indexOf('const shut'), COMPONENT.indexOf('const onKey'));
+  const onClick = COMPONENT.slice(COMPONENT.indexOf('const onClick'), COMPONENT.indexOf('const onSent'));
+  const rule = (selector: string): string => {
+    const at = COMPONENT.indexOf(`${selector}{`);
+    assert.ok(at >= 0, `нет правила ${selector}`);
+    return COMPONENT.slice(at + selector.length + 1, COMPONENT.indexOf('}', at));
+  };
+
+  it('вход: шапка, полоса или метка data-pd-rq; иначе ссылка остаётся якорем', () => {
+    const guard = /if \(link\.closest\('header, \.pd-stick'\) === null && !link\.hasAttribute\('data-pd-rq'\)\) return;/u;
+    assert.match(onClick, guard);
+    // Метка не открывает окно сама по себе вне ссылки «#request».
+    assert.ok(onClick.indexOf("closest?.('a[href=\"#request\"]')") < onClick.search(guard), 'метка проверяется до отбора ссылки «#request»');
+    assert.ok(onClick.search(guard) < onClick.indexOf('event.preventDefault()'), 'якорь гасится раньше проверки метки');
+  });
+
+  it('заголовок: метка data-pd-rq-title раздела, иначе h2 раздела, иначе «Оставить заявку»', () => {
+    assert.match(
+      show,
+      /const heading =\s*section\?\.dataset\.pdRqTitle\?\.trim\(\) \|\|\s*section\?\.querySelector\('h2'\)\?\.textContent\?\.trim\(\) \|\|\s*'Оставить заявку';/u,
+    );
+  });
+
+  it('кнопка отправки: прямой потомок формы с [type="submit"] получает pd-rq-foot и прилипает к низу окна', () => {
+    assert.match(COMPONENT, /function pinFoot\(form: HTMLFormElement\)[^]*?querySelector<HTMLElement>\('\[type="submit"\]'\)[^]*?while \(el\.parentElement !== form\)/u);
+    assert.match(COMPONENT, /el\.classList\.add\('pd-rq-foot'\);/u);
+    const foot = rule('.pd-rq-foot');
+    assert.match(foot, /position:sticky!important;bottom:-22px!important/u);
+    assert.match(foot, /background:var\(--pd-ink-inverse,#FFFFFF\)!important/u);
+    assert.match(foot, /border-top:1px solid var\(--pd-border,#E3E7EC\)!important/u);
+    // Ниже крестика (2), выше полей формы.
+    assert.match(foot, /z-index:1!important/u);
+    assert.match(show, /const foot = pinFoot\(form\);/u);
+  });
+
+  it('класс и обёртка кнопки снимаются при закрытии; форма возвращается к виду страницы', () => {
+    assert.match(COMPONENT, /function unpinFoot\(foot: Foot \| null\)[^]*?classList\.remove\('pd-rq-foot'\)[^]*?foot\.el\.replaceWith\(foot\.el\.firstElementChild\)/u);
+    assert.match(shut, /unpinFoot\(foot\);\s*mark\.replaceWith\(form\);/u);
+    assert.match(shut, /classList\.remove\('pd-rq-open', 'pd-rq-row'\)/u);
+    assert.match(shut, /removeProperty\('scroll-padding-bottom'\)/u);
+    assert.match(shut, /watch\.disconnect\(\);/u);
+  });
+
+  it('ошибка отправки под кнопкой: окно прокручивается к ней; поле под кнопку не встаёт', () => {
+    assert.match(show, /new MutationObserver\(/u);
+    assert.match(show, /alert\.scrollIntoView\(\{ block: 'nearest' \}\)/u);
+    assert.match(show, /watch\.observe\(form, \{ childList: true, subtree: true, characterData: true \}\)/u);
+    assert.match(show, /setProperty\('scroll-padding-bottom'/u);
+  });
+
+  it('до 480 px: заголовок 18 px / 1.3, поля окна 20 16 16 px, низ окна по тем же полям', () => {
+    const narrow = /@media \(max-width:480px\)\{(.*)\}\n/u.exec(COMPONENT);
+    assert.ok(narrow, 'нет правила до 480 px');
+    assert.match(narrow[1]!, /form\.pd-rq-open\{padding:20px 16px 16px!important\}/u);
+    assert.match(narrow[1]!, /\.pd-rq-title\{font-size:18px;line-height:1\.3\}/u);
+    assert.match(narrow[1]!, /\.pd-rq-foot\{bottom:-16px!important;margin:0 -16px!important;padding:12px 16px 16px!important\}/u);
+  });
+
+  it('формы окна трёх разводящих и главной: кнопка отправки одна, у «Аспирантам» — в обёртке', () => {
+    for (const page of ['StartPage', 'MainPage', 'StudentsPage', 'BusinessPage']) {
+      const section = requestSection(read('design', `${page}.dc.html`));
+      const form = section.slice(section.indexOf('<form'), section.indexOf('</form>'));
+      assert.equal(form.match(/type="submit"/gu)?.length, 1, `${page}: кнопок отправки не одна`);
+    }
   });
 });

@@ -210,7 +210,7 @@ describe('«Компаниям»: новые тексты проходят text-
  * Заголовки четырёх разделов «Компаниям» — до 52 знаков (Р-976, задача С-6.4,
  * указание владельца 22.11.2026; методика, §8). Подсветка h2 страницы — одна, на
  * «Пяти пакетах», фрагмент «до постановки на баланс» (Р-32). Заголовок #request
- * — он же заголовок окна заявки (`RequestDialog` берёт h2 раздела формы).
+ * — он же заголовок окна заявки, если у раздела нет метки `data-pd-rq-title` (Р-1034).
  * `<title>` и описания страницы не меняются.
  */
 describe('«Компаниям»: четыре заголовка до 52 знаков (Р-976)', () => {
@@ -255,9 +255,9 @@ describe('«Компаниям»: четыре заголовка до 52 зна
     assert.ok(page.includes(`<meta property="og:description" content="${desc}">`));
   });
 
-  it('окно заявки берёт заголовок из h2 раздела формы', () => {
+  it('окно заявки берёт заголовок из метки data-pd-rq-title раздела, без неё — из h2 раздела формы (Р-1034)', () => {
     const dialog = read('app/src/components/RequestDialog.tsx');
-    assert.ok(dialog.includes("const heading = section?.querySelector('h2')?.textContent?.trim() || 'Оставить заявку';"));
+    assert.match(dialog, /const heading =\s*section\?\.dataset\.pdRqTitle\?\.trim\(\) \|\|\s*section\?\.querySelector\('h2'\)\?\.textContent\?\.trim\(\) \|\|\s*'Оставить заявку';/u);
   });
 });
 
