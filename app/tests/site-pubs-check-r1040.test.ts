@@ -55,7 +55,7 @@ function pubRows(): Row[] {
   return rows;
 }
 
-const head = (min: number, n: number) => `По${NB}п.${NB}13 Положения о${NB}присуждении учёных степеней нужно не${NB}менее ${min}, у${NB}вас ${n}.`;
+const head = (min: number, n: number) => `По${NB}п.${NB}13 Положения о${NB}присуждении учёных степеней нужно не${NB}менее${NB}${min}, у${NB}вас ${n}.`;
 
 describe('«Проверьте свой минимум» (Р-1040)', () => {
   const html = block(SRC);
@@ -111,6 +111,10 @@ describe('«Проверьте свой минимум» (Р-1040)', () => {
     assert.equal(say(rows, { pubDeg: 0, pubField: 1, pubCount: '0' }), `${head(2, 0)} До${NB}минимума${NB}— 2 публикации.`);
     assert.equal(say(rows, { pubDeg: 1, pubField: 1, pubCount: '5' }), `${head(10, 5)} До${NB}минимума${NB}— 5 публикаций.`);
     assert.equal(say(rows, { pubDeg: 1, pubField: 1, pubCount: '99' }), `${head(10, 99)} Минимум по${NB}числу публикаций выполнен.`);
+  });
+
+  it('«не менее» и число не разрываются переносом (доводка Р-1040)', () => {
+    assert.match(sayBody(SRC), /не\u00a0менее\u00a0' \+ min/u);
   });
 
   it('согласование числительного: 1, 2, 5, 11, 21', () => {

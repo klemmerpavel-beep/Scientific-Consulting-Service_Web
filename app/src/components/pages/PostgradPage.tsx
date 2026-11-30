@@ -614,6 +614,8 @@ state = { diagAt: 0, inTab: 0, revFormOpen: false, sentReview: false, revAt: 0, 
       // Р-1040: «Проверьте свой минимум» — минимум берётся из pubRows (та же
       // строка таблицы и тот же столбец), второй копии чисел нет; при пустом
       // поле ответа нет — живая область молчит (Р-811).
+      // «не менее» и число связаны неразрывным пробелом — на 390 px число
+      // уходило на следующую строку (доводка Р-1040 при приёмке 30.11.2026).
       pubDegTabs: ['Кандидатская', 'Докторская'].map((label, i) => ({
         label, active: i === this.state.pubDeg, inactive: i !== this.state.pubDeg,
         pick: () => this.setState({ pubDeg: i })
@@ -626,7 +628,7 @@ state = { diagAt: 0, inTab: 0, revFormOpen: false, sentReview: false, revAt: 0, 
         const row = pubRows[this.state.pubField];
         const min = this.state.pubDeg === 0 ? row.cand : row.doc;
         const n = Number(this.state.pubCount);
-        const head = 'По п. 13 Положения о присуждении учёных степеней нужно не менее ' + min + ', у вас ' + n + '.';
+        const head = 'По п. 13 Положения о присуждении учёных степеней нужно не менее ' + min + ', у вас ' + n + '.';
         if (n >= min) return head + ' Минимум по числу публикаций выполнен.';
         const d = min - n;
         const m10 = d % 10, m100 = d % 100;
