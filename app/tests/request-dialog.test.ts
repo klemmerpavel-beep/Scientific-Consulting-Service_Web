@@ -103,9 +103,15 @@ describe('закреплённая шапка длинных страниц', ()
     assert.ok(start.includes('@media (min-width:769px){.pd-stick{display:none!important}html.pd-has-stick main [id]{scroll-margin-top:24px!important}}'), 'посадочная: от 769 px полоса не скрыта');
   });
 
-  it('слой между разделами и кнопкой замечаний, движение по шкале, скрытая полоса вне фокуса', () => {
+  it('слой между разделами и кнопками «Связаться» и замечаний (30/31, Р-1036), движение по шкале, скрытая полоса вне фокуса', () => {
     const layers = [...BAR.matchAll(/z-index:(\d+)/gu)].map((m) => Number(m[1]));
     assert.deepEqual(layers, [20]);
+    // Кнопка «Связаться» (Р-1036) — над полосой и под окном заявки (43/44).
+    const contact = read('app', 'src', 'components', 'ContactButton.tsx');
+    const contactLayers = [...contact.matchAll(/z-index:(\d+)/gu)].map((m) => Number(m[1]));
+    assert.deepEqual(contactLayers, [30, 31]);
+    assert.ok(contactLayers.every((z) => z > layers[0]! && z < 43));
+    assert.match(contact, /html\.pd-rq-lock \.pd-ct,body:has\(\.pd-lt\) \.pd-ct\{display:none!important\}/u);
     for (const ms of BAR.matchAll(/(\d+)ms/gu)) {
       const value = Number(ms[1]);
       assert.ok(value >= 180 && value <= 260, `длительность ${value} мс вне 180—260`);
