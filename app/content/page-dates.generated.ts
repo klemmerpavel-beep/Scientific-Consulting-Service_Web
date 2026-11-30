@@ -31,8 +31,8 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/niokr": {
     "layout": "NiokrPage",
-    "sha256": "87bedb2a8feb9b35e7a28ae5d3624d7af56c65570f1cc62269937bf9f589b5c0",
-    "date": "2026-11-25"
+    "sha256": "77d6e741d7dc3fb61ca7bb29d7e34cf5ce3b167e7be2ca352db8f270c2c861b7",
+    "date": "2026-11-30"
   },
   "/magisterskaya-dissertaciya": {
     "layout": "MasterPage",
@@ -46,8 +46,8 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "82ba855216ac93b3177c3dbc216a6cac8be4d7f01f2a2bb64f0b147863180aad",
-    "date": "2026-11-29"
+    "sha256": "f519b2a5a28c1dec42d67a84d7719d3adee21507caa86b5aed34fefc74db2cb2",
+    "date": "2026-11-30"
   },
   "/patent": {
     "layout": "PatentPage",
@@ -71,8 +71,8 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/zashchita-diploma": {
     "layout": "DefensePage",
-    "sha256": "017c5d5181a11be7281bdc7fac2b7d99ec8cf01e8994ce68031503d370832ba1",
-    "date": "2026-11-28"
+    "sha256": "22c5628707f96448590c036db3e4f70bd45f40775e89a0c84ad7f332755670a2",
+    "date": "2026-11-30"
   },
   "/zamechaniya-k-diplomu": {
     "layout": "RemarksPage",

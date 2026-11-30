@@ -27,9 +27,9 @@ ConsentPage:ConsentPage:landing NotFoundPage:NotFoundPage:landing
 ExpertsPage:ExpertsPage:landing
 ToolsPage:ToolsPage:landing
 ContactsPage:ContactsPage:landing
-CandidatePage:CandidatePage:landing NiokrPage:NiokrPage:landing
-MasterPage:MasterPage:landing ArticlePage:ArticlePage:landing NormPage:NormPage:landing PatentPage:PatentPage:landing GrantPage:GrantPage:landing
-PredefensePage:PredefensePage:landing ExpertisePage:ExpertisePage:landing DefensePage:DefensePage:landing RemarksPage:RemarksPage:landing"
+CandidatePage:CandidatePage:landing NiokrPage:NiokrPage:niokr
+MasterPage:MasterPage:landing ArticlePage:ArticlePage:landing NormPage:NormPage:normokontrol PatentPage:PatentPage:landing GrantPage:GrantPage:landing
+PredefensePage:PredefensePage:landing ExpertisePage:ExpertisePage:landing DefensePage:DefensePage:zashchita-diploma RemarksPage:RemarksPage:landing"
 
 declare -A before
 for f in "$PAGES"/*.tsx "$PAGES"/*.ts; do [ -e "$f" ] || continue; before[$f]=$(sha1sum "$f" | cut -c1-40); done

@@ -64,15 +64,15 @@ for t in "StartPage:StartPage:landing" \
          "ToolsPage:ToolsPage:landing" \
          "ContactsPage:ContactsPage:landing" \
          "CandidatePage:CandidatePage:landing" \
-         "NiokrPage:NiokrPage:landing" \
+         "NiokrPage:NiokrPage:niokr" \
          "MasterPage:MasterPage:landing" \
          "ArticlePage:ArticlePage:landing" \
-         "NormPage:NormPage:landing" \
+         "NormPage:NormPage:normokontrol" \
          "PatentPage:PatentPage:landing" \
          "GrantPage:GrantPage:landing" \
          "PredefensePage:PredefensePage:landing" \
          "ExpertisePage:ExpertisePage:landing" \
-         "DefensePage:DefensePage:landing" \
+         "DefensePage:DefensePage:zashchita-diploma" \
          "RemarksPage:RemarksPage:landing"; do
   IFS=: read -r src name source <<< "$t"
   node tools/dc-to-tsx.mjs "design/$src.dc.html" \
