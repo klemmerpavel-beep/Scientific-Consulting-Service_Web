@@ -25,11 +25,11 @@ StudentsPage:StudentsPage:students BusinessPage:BusinessPage:business
 OfferPage:OfferPage:landing PrivacyPage:PrivacyPage:landing
 ConsentPage:ConsentPage:landing NotFoundPage:NotFoundPage:landing
 ExpertsPage:ExpertsPage:landing
-ToolsPage:ToolsPage:landing
-ContactsPage:ContactsPage:landing
-CandidatePage:CandidatePage:landing NiokrPage:NiokrPage:niokr
-MasterPage:MasterPage:landing ArticlePage:ArticlePage:landing NormPage:NormPage:normokontrol PatentPage:PatentPage:landing GrantPage:GrantPage:landing
-PredefensePage:PredefensePage:landing ExpertisePage:ExpertisePage:landing DefensePage:DefensePage:zashchita-diploma RemarksPage:RemarksPage:landing"
+ToolsPage:ToolsPage:tools
+ContactsPage:ContactsPage:contacts
+CandidatePage:CandidatePage:kandidatskaya-dissertaciya NiokrPage:NiokrPage:niokr
+MasterPage:MasterPage:magisterskaya-dissertaciya ArticlePage:ArticlePage:statya-vak NormPage:NormPage:normokontrol PatentPage:PatentPage:patent GrantPage:GrantPage:grant
+PredefensePage:PredefensePage:predzashchita-dissertacii ExpertisePage:ExpertisePage:ekspertiza-dissertacii DefensePage:DefensePage:zashchita-diploma RemarksPage:RemarksPage:zamechaniya-k-diplomu"
 
 declare -A before
 for f in "$PAGES"/*.tsx "$PAGES"/*.ts; do [ -e "$f" ] || continue; before[$f]=$(sha1sum "$f" | cut -c1-40); done

@@ -62,11 +62,11 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <!-- Р-1030: кнопка заявки в шапке посадочной и закреплённая полоса (аудит конверсии, п. 1.2); вход в кабинет виден на любой ширине (Р-268, Р-318). -->
 <span class="sv-head" style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
 <a href="./cabinet.html" class="pd-cabinet" style="appearance:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Личный кабинет</a>
-<a data-pd-stick-cta class="sv-headcta" href="./students.html#request" style="display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:12px 32px;border-radius:999px;white-space:nowrap;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку</a>
+<a data-pd-stick-cta class="sv-headcta" href="#request" style="display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:12px 32px;border-radius:999px;white-space:nowrap;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку</a>
 </span>
 </header>
 <main id="main" class="doc-pad" style="max-width:1220px;margin:0 auto;padding:clamp(28px,4vw,48px) 30px 0">
-<!-- Р-1017: посадочная под кластер «сопровождение магистерской диссертации» по образцу Р-1016 (SEO-аудит 25.11.2026, П-2; ответ владельца на квиз 25.11.2026: «Принять, делать остальные»). Утверждения — из принятых текстов действующих страниц. Своей формы нет: заявка ведёт на форму разводящей страницы. -->
+<!-- Р-1017: посадочная под кластер «сопровождение магистерской диссертации» по образцу Р-1016 (SEO-аудит 25.11.2026, П-2; ответ владельца на квиз 25.11.2026: «Принять, делать остальные»). Утверждения — из принятых текстов действующих страниц. Своя форма заявки — Р-1029 (копия нижней формы «Студентам», источник «magisterskaya-dissertaciya»). -->
 <section>
 <nav aria-label="Навигационная цепочка" style="margin:0 0 12px">
 <ol style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
@@ -83,7 +83,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary)">Куратор по вашей специальности проверяет постановку задачи и научную новизну, разбирает структуру и логику глав, сверяет оформление с ГОСТ 7.32 и методичкой кафедры. Автор работы — вы, и с научным руководителем её обсуждаете вы.</p>
 <p class="sv-price" style="margin:20px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px"><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.4;font-weight:600;color:var(--pd-ink);white-space:nowrap">от 25 000 ₽</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">сопровождение ВКР и магистерской диссертации. Смета фиксируется в Задании после разбора материала.</span></p>
 <div style="margin-top:28px;display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap">
-<a href="./students.html#request" style="display:inline-flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
+<a href="#request" data-pd-rq style="display:inline-flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 <a href="./students.html#route" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">Этапы под вашу стадию работы</a>
 </div>
 <p style="margin:16px 0 0;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">Менеджер отвечает в течение рабочего дня, Пн⁠—⁠Пт 10:00⁠—⁠19:00. Тема и текст не уходят третьим лицам: NDA подписывают все участники проекта.</p>
@@ -169,18 +169,69 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 
-<section aria-labelledby="mg-more" class="sv-more" style="margin-top:clamp(56px,6vw,88px);background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:center">
+<section id="request" data-pd-rq-title="Заявка: магистерская диссертация" aria-labelledby="mg-more" class="sv-more" style="margin-top:clamp(56px,6vw,88px);scroll-margin-top:24px;background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:start">
+<!-- Р-1029: своя форма заявки — копия нижней формы «Студентам» поле в поле (тексты отметок и CONSENT_VERSION прежние); источник заявки — код страницы «magisterskaya-dissertaciya». Окно заявки показывает эту же форму. Маршруты — под абзацем слева. -->
 <div style="display:flex;flex-direction:column;gap:8px;max-width:60ch">
 <span style="display:block;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);margin-bottom:4px">Заявка</span>
 <h2 id="mg-more" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink)">Пришлите тему и срок — оценим объём работ</h2>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">На консультации разбираем текст и называем объём сопровождения. Консультация — 20 минут, бесплатно.</p>
-</div>
-<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<div style="display:flex;flex-direction:column;gap:12px;min-width:0;margin-top:16px">
 <a class="pd-lift sv-route" href="./students.html#services"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/clipboard-list.svg') center/contain no-repeat;mask:url('./assets/icons/clipboard-list.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Диплом, ВКР, магистерская: что проверяет куратор</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 <a class="pd-lift sv-route" href="./students.html#norm"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-gost.svg') center/contain no-repeat;mask:url('./assets/icons/pd-gost.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Семь причин возврата с нормоконтроля</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 <a class="pd-lift sv-route" href="./tools.html"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/file-text.svg') center/contain no-repeat;mask:url('./assets/icons/file-text.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Список литературы по <span style="white-space:nowrap">ГОСТ Р 7.0.100-2018</span> — оформитель</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
-<a href="./students.html#request" style="align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 </div>
+</div>
+<form onSubmit="{{ submit }}" style="border:1px solid var(--pd-border);border-radius:14px;padding:20px 22px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;gap:12px">
+<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+<label for="mg-rq-name" style="display:flex;flex-direction:column;gap:6px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Ваше имя
+<input id="mg-rq-name" name="name" type="text" autocomplete="name" required="{{ true }}" placeholder="Как к вам обращаться" style="height:48px;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)"></label>
+<div role="group" aria-label="Способ связи для заявки" style="display:inline-flex;gap:4px;padding:4px;background:var(--pd-surface-quiet);border:1px solid var(--pd-border);border-radius:999px;align-self:flex-start;flex:0 0 auto">
+<sc-for list="{{ contactTabs }}" as="c" hint-placeholder-count="2">
+<sc-if value="{{ c.active }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-pressed="true" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:var(--pd-ink);color:var(--pd-ink-inverse);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+<sc-if value="{{ c.inactive }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="false" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:transparent;color:var(--pd-ink-muted);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-ink-inverse);color:var(--pd-ink)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+</sc-for>
+</div>
+<label for="mg-rq-contact" style="display:flex;flex-direction:column;gap:6px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Контакт для связи
+<input id="mg-rq-contact" name="contact" type="{{ contactType }}" autocomplete="{{ contactAuto }}" required="{{ true }}" placeholder="{{ contactPlaceholder }}" style="height:48px;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)"></label>
+<label for="mg-rq-topic" style="display:flex;flex-direction:column;gap:6px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Тема работы
+<input id="mg-rq-topic" name="topic" type="text" autocomplete="off" required="{{ true }}" placeholder="Например: логистика на предприятии" style="height:48px;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)"></label>
+<label for="mg-rq-spec" style="display:flex;flex-direction:column;gap:6px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Специальность
+<input id="mg-rq-spec" name="speciality" type="text" autocomplete="off" placeholder="Название или шифр, например 38.03.02" style="height:48px;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)"></label>
+<label for="mg-rq-term" style="display:flex;flex-direction:column;gap:6px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Срок сдачи
+<select id="mg-rq-term" name="deadline" style="height:48px;box-sizing:border-box;padding:0 12px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+<sc-for list="{{ terms }}" as="t" hint-placeholder-count="5">
+<option value="{{ t.label }}">{{ t.label }}</option>
+</sc-for>
+</select></label>
+<div class="pd-agree" style="display:flex;flex-direction:column;gap:0">
+<label for="mg-rq-consent" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);cursor:pointer"><input id="mg-rq-consent" name="consent" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Даю <a href="./consent.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">согласие на обработку персональных данных</a></span></label>
+<label for="mg-rq-terms" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);cursor:pointer"><input id="mg-rq-terms" name="terms" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Принимаю <a href="./offer.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">оферту</a> и <a href="./privacy.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">политику</a></span></label>
+</div>
+<button type="submit" disabled="{{ pending }}" style="appearance:none;border:0;cursor:pointer;align-self:flex-start;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 34px;min-height:52px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">Отправить заявку</button>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div role="status" tabindex="-1" data-sent="request" style="display:flex;gap:8px;align-items:flex-start;background:var(--pd-ok-bg);border:1px solid var(--pd-ok-border);border-radius:10px;padding:12px 16px">
+<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;margin-top:2px;background:var(--pd-ok-ink);-webkit-mask:{{ checkMask }};mask:{{ checkMask }}"></span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята. Предложим время консультации.</span>
+</div>
+<div data-next="request" style="margin-top:12px;border:1px solid var(--pd-border);border-radius:10px;background:var(--pd-surface-quiet);padding:12px 16px">
+<span style="display:block;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink);margin-bottom:8px">Что будет дальше</span>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">
+<li>Менеджер разберёт заявку и ответит в течение рабочего дня</li>
+<li>Свяжемся удобным вам способом, чтобы уточнить задачу</li>
+<li>Менеджер откроет вам личный кабинет — ссылка придёт на почту; там вы приложите материалы по перечню «Что подготовить»</li>
+</ol>
+</div>
+</sc-if>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display:flex;gap:8px;align-items:flex-start;background:var(--pd-err-bg);border:1px solid var(--pd-err-border);border-radius:10px;padding:12px 16px">
+<span style="font-size:14px;line-height:1.5;color:var(--pd-err-ink)">{{ error }}</span>
+</div>
+</sc-if>
+</form>
 </section>
 </main>
 <footer class="doc-foot doc-pad" style="position:relative;z-index:1;max-width:1220px;margin:clamp(88px,8vw,128px) auto 0;padding:48px 30px 24px;scroll-margin-top:24px">
@@ -215,6 +266,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280}}">
 /* Сопровождение магистерской диссертации (решение Р-1017). Новых фактов страница не вводит: числа, обозначения норм и условия договора — из текстов действующих страниц; совпадение охраняет site-clusters-r1016.test.ts. */
 class Component extends DCLogic {
+  state = { contact: 0, sent: false };
   componentDidMount(){
     document.documentElement.lang = 'ru';
   }
@@ -229,6 +281,19 @@ class Component extends DCLogic {
       ['Сколько стоит сопровождение и когда платить?', 'Сопровождение ВКР и магистерской диссертации — от 25 000 ₽. Оплата — по этапам: стоимость этапов фиксируется в Задании; каждый этап вы принимаете отдельно и оплачиваете следующий только после приёмки.']
     ];
     return {
+      // Форма заявки (Р-1029) — копия нижней формы «Студентам»: поля, порядок,
+      // обязательность, подсказки и отметки согласия те же; источник — эта страница.
+      terms: ['Срок пока не назначен', 'До защиты меньше месяца', '1—2 месяца', '2—3 месяца', 'Больше трёх месяцев'].map(label => ({ label })),
+      contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
+        label, active: i === this.state.contact, inactive: i !== this.state.contact,
+        pick: () => this.setState({ contact: i })
+      })),
+      contactType: this.state.contact === 0 ? 'email' : 'tel',
+      contactAuto: this.state.contact === 0 ? 'email' : 'tel',
+      contactPlaceholder: this.state.contact === 0 ? 'Ваш e-mail' : 'Ваш телефон',
+      checkMask: "url('./assets/icons/check.svg') center/contain no-repeat",
+      sent: this.state.sent,
+      submit: e => { e.preventDefault(); this.setState({ sent: true }, () => { const el = document.querySelector('[data-sent="request"]'); if (el) el.focus(); }); },
       faq: faqData.map(([q, a]) => ({ q, a }))
     };
   }

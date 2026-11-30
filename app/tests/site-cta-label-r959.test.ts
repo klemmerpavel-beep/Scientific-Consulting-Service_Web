@@ -41,7 +41,8 @@ describe('одна подпись кнопки к заявке (Р-959)', () => 
     ] as const) {
       it(`${design}, ${where}: тёмные кнопки к форме — «Оставить заявку»${design === 'StudentsPage' ? ' и одна «Получить смету»' : ''}`, () => {
         const labels = ctaLabels(source);
-        assert.ok(labels.length >= 1, 'кнопки к заявке не найдены — проверьте разбор');
+        // «Инструменты»: кнопка к форме главной заменена своей формой заявки (Р-1029) — кнопок-ссылок может не быть.
+        assert.ok(labels.length >= 1 || (design === 'ToolsPage' && source.includes('id="request"')), 'кнопки к заявке не найдены — проверьте разбор');
         const other = labels.filter((l) => l !== 'Оставить заявку' && !(design === 'StudentsPage' && l === 'Получить смету'));
         assert.deepEqual(other, [], `подписи сверх «Оставить заявку»: ${other.join(', ')}`);
         if (design === 'StudentsPage') assert.equal(labels.filter((l) => l === 'Получить смету').length, 1, '«Получить смету» — одна, в «Подборе сметы» (Р-886)');

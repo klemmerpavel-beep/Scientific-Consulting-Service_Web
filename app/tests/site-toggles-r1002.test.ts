@@ -20,7 +20,9 @@ const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
 const PAGES = [
   ['StartPage', 'StartPage', 2], ['MainPage', 'PostgradPage', 2], ['StudentsPage', 'StudentsPage', 2],
-  ['BusinessPage', 'BusinessPage', 2], ['ToolsPage', 'ToolsPage', 1],
+  // «Инструменты»: вид источника и способ связи формы заявки (Р-1029); «Контакты» и посадочные — копия формы образца.
+  ['BusinessPage', 'BusinessPage', 2], ['ToolsPage', 'ToolsPage', 2], ['ContactsPage', 'ContactsPage', 1],
+  ['CandidatePage', 'CandidatePage', 1], ['NormPage', 'NormPage', 1], ['DefensePage', 'DefensePage', 1], ['NiokrPage', 'NiokrPage', 1],
 ] as const;
 const TYPE = "font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600";
 const BOX = 'border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center';

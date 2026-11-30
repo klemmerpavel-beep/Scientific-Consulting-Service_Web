@@ -7,7 +7,8 @@
  *   карточки-ссылки в исполнении Р-791 («Диплом и ВКР: семь причин возврата
  *   с нормоконтроля» → `/students#norm`, «Диссертация: нормоконтроль по ГОСТ
  *   и требованиям ВАК» → `/main#services`) и под ними одна кнопка раздела
- *   «Оставить заявку» → `/#request`.
+ *   «Оставить заявку» → `/#request`. Р-1029: на месте кнопки — своя форма
+ *   заявки (копия нижней формы главной), раздел стал `section#request`.
  * - Подвал — как на содержательных страницах: вордмарк, телефон, e-mail,
  *   Telegram, VK, правовые ссылки, «Настройки cookies», строка «© 2016—2026»;
  *   реквизитов нет (Р-404). Документного подвала оболочки 404 нет.
@@ -28,9 +29,9 @@ export const MORE_RULES = [
   '.tl-route{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;column-gap:14px;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 14px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;text-decoration:none;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)}',
 ];
 
-/** Раздел «Список — часть оформления работы»: от `<section aria-labelledby="tl-more"` до `</section>`. */
+/** Раздел «Список — часть оформления работы»: от `<section … aria-labelledby="tl-more"` до `</section>`. */
 export function moreSection(html: string): string {
-  const at = html.indexOf('<section aria-labelledby="tl-more"');
+  const at = html.search(/<section (?:id="request" )?aria-labelledby="tl-more"/u);
   assert.ok(at >= 0, 'нет раздела #tl-more');
   return html.slice(at, html.indexOf('</section>', at));
 }
@@ -48,9 +49,9 @@ describe('«Инструменты»: два входа по направлен�
     assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{html \.pd-lift\{transition:none!important\}/u);
   });
 
-  it('две карточки-ссылки по направлениям, затем одна кнопка к заявке', () => {
+  it('две карточки-ссылки по направлениям, затем форма заявки (Р-1029)', () => {
     const section = moreSection(html);
-    assert.match(section, /^<section aria-labelledby="tl-more" class="tl-more" style="[^"]*display:grid;/u);
+    assert.match(section, /^<section id="request" aria-labelledby="tl-more" class="tl-more" style="[^"]*display:grid;/u);
     const links = [...section.matchAll(/<a class="([^"]*)" href="([^"]+)">([\s\S]*?)<\/a>/gu)].map((m) => [m[1], m[2], plain(m[3])]);
     assert.deepEqual(links, [
       ['pd-lift tl-route', './students.html#norm', 'Диплом и ВКР: семь причин возврата с нормоконтроля'],
@@ -61,10 +62,10 @@ describe('«Инструменты»: два входа по направлен�
       assert.match(m[0], /font-size:15px;line-height:1\.4;font-weight:600;color:var\(--pd-ink\)/u, 'надпись не 15 px / 600');
       assert.match(m[0], /width:18px;height:18px;[^"]*arrow-right\.svg/u, 'нет стрелки 18 px');
     }
-    const buttons = [...section.matchAll(/<a href="(\.\/index\.html#request)" style="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gu)];
-    assert.equal(buttons.length, 1, 'кнопка к заявке — одна');
-    assert.equal(plain(buttons[0][3]), 'Оставить заявку');
-    assert.ok(section.indexOf('./index.html#request') > section.indexOf('./main.html#services'), 'кнопка — под карточками');
+    // Кнопка к форме главной заменена своей формой (Р-1029): ссылок на /#request нет, форма — под карточками.
+    assert.doesNotMatch(section, /index\.html#request/u);
+    assert.equal((section.match(/<form /gu) ?? []).length, 1);
+    assert.ok(section.indexOf('<form ') > section.indexOf('./main.html#services'), 'форма — под карточками');
     assert.match(tsx, /href="\/students#norm"/u);
     assert.match(tsx, /href="\/main#services"/u);
   });

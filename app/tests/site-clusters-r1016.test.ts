@@ -89,11 +89,8 @@ const CLUSTERS = [
   },
 ] as const;
 
-/**
- * Посадочные со своей формой (Р-1029). Пилот — по одной на каждый вид формы;
- * при тираже перечень растёт до всех одиннадцати.
- */
-const FORM_PAGES: ReadonlySet<string> = new Set(['NormPage', 'DefensePage', 'NiokrPage']);
+/** Посадочные со своей формой (Р-1029): все одиннадцать. */
+const FORM_PAGES: ReadonlySet<string> = new Set(['CandidatePage', 'NiokrPage', 'MasterPage', 'ArticlePage', 'NormPage', 'PatentPage', 'GrantPage', 'PredefensePage', 'ExpertisePage', 'DefensePage', 'RemarksPage']);
 
 /** Видимый текст без формы: форма — дословная копия формы разводящей страницы, тексты её отметок заморожены (152-ФЗ). */
 const withoutForm = (html: string) => html.replace(/<form[\s\S]*?<\/form>/gu, ' ');
