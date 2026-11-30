@@ -241,7 +241,8 @@ describe('цены «от» на трёх посадочных — нижняя 
 
     it(`${c.design}: цена стоит на первом экране перед кнопкой и повторена в ответе о стоимости`, () => {
       assert.ok(design.indexOf('class="sv-price"') > design.indexOf('<h1'));
-      assert.ok(design.indexOf('class="sv-price"') < design.indexOf('>Оставить заявку<'));
+      // Кнопка первого экрана — первая в <main>: кнопка шапки (Р-1030) стоит выше цены и в счёт не идёт.
+      assert.ok(design.indexOf('class="sv-price"') < design.indexOf('>Оставить заявку<', design.indexOf('<main')));
       const faq = FAQ[`/${CLUSTERS.find((x) => x.design === c.design)!.route}`]!;
       const about = faq.filter(({ a }) => plain(a).includes(rub(c.amount)));
       assert.equal(about.length, 1, 'цена в ответах — ровно один раз');
