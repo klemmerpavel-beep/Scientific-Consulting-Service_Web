@@ -26,68 +26,68 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/kandidatskaya-dissertaciya": {
     "layout": "CandidatePage",
-    "sha256": "08464d12a4d28802c7730b7e09a95c4009b5efe482fd385e471467d2fdab5f61",
-    "date": "2026-11-25"
+    "sha256": "ba64be6483f0035518e584f2d6dae913bc618302a214854dde44efd05ca3636b",
+    "date": "2026-11-30"
   },
   "/niokr": {
     "layout": "NiokrPage",
-    "sha256": "87bedb2a8feb9b35e7a28ae5d3624d7af56c65570f1cc62269937bf9f589b5c0",
-    "date": "2026-11-25"
+    "sha256": "a21d98dfaa17f56ea93b6054d1eb988fb5583779ac37f51dba32a46085986857",
+    "date": "2026-11-30"
   },
   "/magisterskaya-dissertaciya": {
     "layout": "MasterPage",
-    "sha256": "7a228be4e174e52404aa211d85a6b53232059bb2d2ffbf807236c9103907a3f5",
-    "date": "2026-11-25"
+    "sha256": "326996d3133eab654d92858e039573b32010f0f3923ca36c2c512e340aa00e44",
+    "date": "2026-11-30"
   },
   "/statya-vak": {
     "layout": "ArticlePage",
-    "sha256": "15f3fd9679be496fc6d8055d736565babfaaf9ba06a07915e3792b561f7ed716",
-    "date": "2026-11-25"
+    "sha256": "a5b3d4434d5886515139e543103f9784ac379b19eee6ad87800dcf16335831d5",
+    "date": "2026-11-30"
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "82ba855216ac93b3177c3dbc216a6cac8be4d7f01f2a2bb64f0b147863180aad",
-    "date": "2026-11-29"
+    "sha256": "0ace5c793bce65b51ed0340a65273e1a8ee0df8ce6d982d1af3e0cb2df4bb20b",
+    "date": "2026-11-30"
   },
   "/patent": {
     "layout": "PatentPage",
-    "sha256": "105617f8449ccdca28d7c552b89d038be2c00d37b0710cc6047c9f9bbbad40e3",
-    "date": "2026-11-25"
+    "sha256": "2c7a7646bea03ab94975f702d52937a7fbf7355ce84ad13b2bc1c9d85a47dbf9",
+    "date": "2026-11-30"
   },
   "/grant": {
     "layout": "GrantPage",
-    "sha256": "37f5d3dfbd88f3b7815abb74dba263499e047d9a901f3b8985a33e8d464e322e",
-    "date": "2026-11-25"
+    "sha256": "2327554e7360b5a4c6f43bfb7b5c71ce173424c278a5370f72519a6ef94f55a2",
+    "date": "2026-11-30"
   },
   "/predzashchita-dissertacii": {
     "layout": "PredefensePage",
-    "sha256": "c6b760af58cdde22ecc232ee46e98c53086fd51e9db600c4d21f9a022af61f8f",
-    "date": "2026-11-28"
+    "sha256": "f667bfb43e4498693c0bd23243dc3cae5472e6d8d570d20b777ba43a719b6869",
+    "date": "2026-11-30"
   },
   "/ekspertiza-dissertacii": {
     "layout": "ExpertisePage",
-    "sha256": "258dfe75f72c677352e0423e15ddba46470db4deaf9f4bf9ebb3308bc7e1ff76",
-    "date": "2026-11-28"
+    "sha256": "8f40aa8481b9d381f1833f8f23d348fd897ec1d2c25c3796fdc2c68df6e316d8",
+    "date": "2026-11-30"
   },
   "/zashchita-diploma": {
     "layout": "DefensePage",
-    "sha256": "017c5d5181a11be7281bdc7fac2b7d99ec8cf01e8994ce68031503d370832ba1",
-    "date": "2026-11-28"
+    "sha256": "74a27246bb51fe943e415941bd39bf8f73d69bfd4af0cfda5d679f7f234f2cc7",
+    "date": "2026-11-30"
   },
   "/zamechaniya-k-diplomu": {
     "layout": "RemarksPage",
-    "sha256": "5f2547db14f57227cfbe2d9061bff67ffea0b32c4e312a39ed2240889f6ad91f",
-    "date": "2026-11-28"
+    "sha256": "a674f1edec43b6bc91bb3934e90e8eb2a2bb6001b576723a0f5f962930698abc",
+    "date": "2026-11-30"
   },
   "/tools": {
     "layout": "ToolsPage",
-    "sha256": "32648029d3d978c1558e52f9f4473ead9a2f267dc2681b5b0b8ca1636e6f48fd",
-    "date": "2026-11-25"
+    "sha256": "4d3297b33c2bf17cef2d582b2cd6791c6804b06c9bd9f5f1878a17d96d6f15ae",
+    "date": "2026-11-30"
   },
   "/contacts": {
     "layout": "ContactsPage",
-    "sha256": "b7e734eb723b7c39ce2ee12ac47fd0b31970a3adfa8188cbf53d59f803083db5",
-    "date": "2026-11-25"
+    "sha256": "bf38ca8a70e7bf024a392c7b278bdac0dc89541a75d06be2cfe3c7775715ca8a",
+    "date": "2026-11-30"
   },
   "/offer": {
     "layout": "OfferPage",

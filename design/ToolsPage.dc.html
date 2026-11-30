@@ -56,6 +56,8 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .pd-lift{transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1)}
 .pd-lift:hover,.pd-lift:focus-visible{transform:translateY(-5px)!important;box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
 @media (prefers-reduced-motion:reduce){html .pd-lift{transition:none!important}html .pd-lift:hover,html .pd-lift:focus-visible{transform:none!important}}
+/* Форма заявки (Р-1029) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
+@media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
 </style>
 </helmet>
 <div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased">
@@ -245,7 +247,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 <!-- Р-995: завершающий раздел — два входа по направлениям (карточки-ссылки в исполнении Р-791: значок 28 px, надпись 15 px / 600, стрелка) и одна кнопка раздела к заявке (Р-960). Тексты — из принятых формулировок: «Семь причин возврата с нормоконтроля» (Р-852), «Нормоконтроль по ГОСТ и требованиям ВАК» (Р-774). -->
-<section aria-labelledby="tl-more" class="tl-more" style="margin-top:clamp(56px,6vw,88px);background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:center">
+<section id="request" aria-labelledby="tl-more" class="tl-more" style="margin-top:clamp(56px,6vw,88px);scroll-margin-top:24px;background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:center">
 <div style="display:flex;flex-direction:column;gap:8px;max-width:60ch">
 <span style="display:block;margin-bottom:4px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Сопровождение</span>
 <h2 id="tl-more" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink)">Список — часть оформления работы</h2>
@@ -254,7 +256,48 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
 <a class="pd-lift tl-route" href="./students.html#norm"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/file-text.svg') center/contain no-repeat;mask:url('./assets/icons/file-text.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Диплом и ВКР: семь причин возврата с нормоконтроля</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 <a class="pd-lift tl-route" href="./main.html#services"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-degree.svg') center/contain no-repeat;mask:url('./assets/icons/pd-degree.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Диссертация: нормоконтроль по ГОСТ и требованиям ВАК</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
-<a href="./index.html#request" style="align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
+<!-- Р-1029: на месте кнопки к форме главной — своя форма, копия нижней формы главной (без поля направления); источник заявки — «tools». -->
+<form class="pd-bform" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" onSubmit="{{ submit }}">
+<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+<div role="group" aria-label="Способ связи для заявки" style="display:inline-flex;gap:4px;padding:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:999px;align-self:flex-start;flex:0 0 auto">
+<sc-for list="{{ contactTabs }}" as="c" hint-placeholder-count="2">
+<sc-if value="{{ c.active }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-pressed="true" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:var(--pd-ink);color:var(--pd-ink-inverse);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+<sc-if value="{{ c.inactive }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="false" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:transparent;color:var(--pd-ink-muted);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-surface-quiet);color:var(--pd-ink)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+</sc-for>
+</div>
+<input type="text" name="name" autocomplete="name" required="{{ true }}" placeholder="Ваше имя" aria-label="Ваше имя" style="flex:1 1 260px;min-width:0;box-sizing:border-box;height:56px;padding:0 18px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+<input type="{{ contactType }}" name="contact" autocomplete="{{ contactAuto }}" placeholder="{{ contactPlaceholder }}" aria-label="{{ contactPlaceholder }}" required="{{ true }}" style="flex:1 1 260px;min-width:0;box-sizing:border-box;height:56px;padding:0 18px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+<div style="display:flex;flex-direction:column;gap:0">
+<div class="pd-agree" style="display:flex;flex-direction:column;gap:0">
+<label for="tl-rq-privacy" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary);cursor:pointer"><input id="tl-rq-privacy" name="consent" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Даю <a href="./consent.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">согласие на обработку персональных данных</a></span></label>
+<label for="tl-rq-terms" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary);cursor:pointer"><input id="tl-rq-terms" name="terms" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Принимаю <a href="./offer.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">оферту</a> и <a href="./privacy.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">политику</a></span></label>
+</div>
+</div>
+<button type="submit" disabled="{{ pending }}" style="appearance:none;border:0;cursor:pointer;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 34px;min-height:52px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">Отправить заявку</button>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="flex:1 1 100%;display:flex;gap:8px;align-items:flex-start;background:var(--pd-err-bg);border:1px solid var(--pd-err-border);border-radius:10px;padding:12px 16px">
+<span style="font-size:14px;line-height:1.5;color:var(--pd-err-ink)">{{ error }}</span>
+</div>
+</sc-if>
+</form>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div role="status" tabindex="{{ -1 }}" data-sent="request" style="display:flex;gap:8px;align-items:flex-start;background:var(--pd-ok-bg);border:1px solid var(--pd-ok-border);border-radius:10px;padding:12px 16px">
+<span style="width:16px;height:16px;flex:0 0 16px;margin-top:2px;background:var(--pd-ok-ink);-webkit-mask:url('./assets/icons/check.svg') center/contain no-repeat;mask:url('./assets/icons/check.svg') center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята.</span>
+</div>
+<div data-next="request" style="margin-top:12px;border:1px solid var(--pd-border);border-radius:10px;background:var(--pd-surface-quiet);padding:12px 16px">
+<span style="display:block;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink);margin-bottom:8px">Что будет дальше</span>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">
+<li>Менеджер разберёт заявку и ответит в течение рабочего дня</li>
+<li>Свяжемся удобным вам способом, чтобы уточнить задачу</li>
+<li>Менеджер откроет вам личный кабинет — ссылка придёт на почту; там вы приложите материалы по перечню «Что подготовить»</li>
+</ol>
+</div>
+</sc-if>
 </div>
 </section>
 </main>
@@ -289,7 +332,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280}}">
 class Component extends DCLogic {
-  state = { kind: 0, items: [], sort: true, typeTag: true, copied: false, copyFail: false, added: false };
+  state = { kind: 0, items: [], sort: true, typeTag: true, copied: false, copyFail: false, added: false, contact: 0, sent: false };
 
   componentDidMount(){
     document.documentElement.lang = 'ru';
@@ -510,6 +553,17 @@ class Component extends DCLogic {
     }));
     const text = list.map((r) => `${r.num} ${r.raw}`).join('\n');
     return {
+      // Форма заявки (Р-1029) — копия нижней формы главной: поля, порядок и отметки согласия те же,
+      // без скрытого поля направления; источник — эта страница.
+      contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
+        label, active: i === this.state.contact, inactive: i !== this.state.contact,
+        pick: () => this.setState({ contact: i })
+      })),
+      contactType: this.state.contact === 0 ? 'email' : 'tel',
+      contactAuto: this.state.contact === 0 ? 'email' : 'tel',
+      contactPlaceholder: this.state.contact === 0 ? 'Ваш e-mail' : 'Ваш телефон',
+      sent: this.state.sent,
+      submit: e => { e.preventDefault(); this.setState({ sent: true }, () => { const el = document.querySelector('[data-sent="request"]'); if (el) el.focus(); }); },
       kinds: ['Книга', 'Статья в журнале', 'Сайт', 'Диссертация'].map((label, i) => ({
         label,
         active: i === k,

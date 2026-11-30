@@ -83,7 +83,8 @@ describe('сигнал о заявке с сайта', () => {
   });
 
   it('говорит, откуда заявка и что открывать', () => {
-    assert.ok(text.includes('Компаниям') || text.includes('Бизнесу'), text);
+    // Название страницы — из общего перечня (Р-1029): «Бизнесу» снято.
+    assert.ok(text.includes('Компаниям') && !text.includes('Бизнесу'), text);
     assert.ok(text.includes('hero'), 'не указана форма');
     assert.ok(
       text.includes('/cabinet/manage/leads/cmu8f230k00054y7d7vdfg843'),

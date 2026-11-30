@@ -67,9 +67,13 @@ describe('страница контактов: сведения совпадаю
     assert.doesNotMatch(BODY, /офис|приём посетителей|приезжайте|схема проезда|как добраться|Реутов/iu);
   });
 
-  it('заявка ведёт на форму главной; своей формы и новых полей на странице нет', () => {
-    assert.match(DESIGN, /<a href="\.\/index\.html#request"[^>]*>Оставить заявку<\/a>/u);
-    assert.doesNotMatch(DESIGN, /<form|<input|<textarea|<select/u);
+  it('своя форма заявки — копия формы главной (Р-1029): раздел #request, одна форма, ссылки на форму главной нет', () => {
+    // Поля сверяет поле в поле site-landing-request-r1029.test.ts; здесь — место формы и снятая фраза.
+    assert.match(DESIGN, /<section id="request" aria-labelledby="ct-request"/u);
+    assert.equal((DESIGN.match(/<form /gu) ?? []).length, 1);
+    assert.doesNotMatch(DESIGN.replace(/<!--[\s\S]*?-->/gu, ''), /index\.html#request|Заявку принимает форма на главной/u);
+    assert.match(BODY, /Консультация не оплачивается: назовём объём работ, сроки и порядок сметы до согласования Задания\. /u);
+    assert.ok(TSX.includes('submitLead(e, "contacts",'));
   });
 });
 
@@ -88,7 +92,8 @@ describe('страница контактов встроена в сайт (Р-1
 
   it('макет перечислен во всех таблицах переноса и в конвертере', () => {
     for (const file of [['.github', 'workflows', 'ci.yml'], ['CONTRIBUTING.md'], ['.claude', 'skills', 'prodisser-visual-style', 'scripts', 'sync-check.sh']]) {
-      assert.ok(read(...file).includes('ContactsPage:ContactsPage:landing'), file.join('/'));
+      // Источник заявки — страница (Р-1029).
+      assert.ok(read(...file).includes('ContactsPage:ContactsPage:contacts'), file.join('/'));
     }
     assert.ok(read('tools', 'dc-to-tsx.mjs').includes("'./contacts.html': '/contacts'"));
   });
