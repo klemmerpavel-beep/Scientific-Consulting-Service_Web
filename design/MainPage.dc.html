@@ -157,7 +157,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (max-width:480px){.pd-request-after{padding:0 16px 16px!important}}
 @media (max-width:1024px){.pd-usp{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-orbit{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;aspect-ratio:auto!important;width:100%}.pd-orbit>.pd-ring,.pd-orbit>.pd-dot,.pd-orbit>.pd-core{display:none!important}.pd-orbit>.pd-crew{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-width:0!important}}
 .pd-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-/* Меню разделов уходит под кнопку ниже 1200 px: с пунктами «Стать экспертом» и «Личный кабинет» строка шире (Р-588). */
+/* Меню разделов уходит под кнопку ниже 1200 px (Р-588). Р-1038 снял пункт «Стать экспертом», порог прежний: возврат порогов — отдельная правка облика. */
 @media (max-width:1200px){.pd-nav{position:absolute;right:30px;top:78px;flex-direction:column;align-items:stretch;gap:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);min-width:220px}.pd-nav[hidden]{display:none!important}.pd-burger{display:inline-flex}}@media (max-width:768px){.pd-hero,.pd-team,.pd-faq,.pd-request{grid-template-columns:minmax(0,1fr)}.pd-services,.pd-foot{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-heroart{min-height:220px!important}.pd-nav{position:absolute;right:30px;top:78px;flex-direction:column;align-items:stretch;gap:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);min-width:220px}.pd-nav[hidden]{display:none!important}.pd-burger{display:inline-flex}}
 /* Подпись раздела на узком экране — под заголовком слева, а не прижатой вправо строкой (Р-250). */
 @media (max-width:768px){.pd-sub{text-align:left!important;margin-left:0!important}}
@@ -267,8 +267,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <a href="#services" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid transparent;border-radius:999px;font-size:14px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Направления</a>
 <a href="#process" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid transparent;border-radius:999px;font-size:14px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Как мы работаем</a>
 <a href="#faq" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid transparent;border-radius:999px;font-size:14px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Вопросы</a>
-<!-- «Стать экспертом» и «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, решение Р-588). -->
-<a href="./experts.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid transparent;border-radius:999px;font-size:14px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Стать экспертом</a>
+<!-- «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, Р-588). Р-1038: «Стать экспертом» из меню снят, вход на «Экспертам» — ссылкой в подвале. -->
 <a href="./cabinet.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 12px;border:1px solid transparent;border-radius:999px;font-size:14px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Личный кабинет</a>
 </nav>
 <a data-pd-stick-cta class="mp-cta" href="#request" style="display:inline-flex;align-items:center;white-space:nowrap;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;height:46px;padding:0 30px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку</a>
@@ -868,7 +867,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 
-<section id="request" class="pd-pad" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
+<section id="request" data-pd-rq-title="Заявка: сопровождение диссертации" class="pd-pad" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:20px">
 <div style="display:flex;flex-direction:column;gap:10px">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Заявка</span>
@@ -1042,6 +1041,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <span style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-width:0">
 <a href="./tools.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Оформить список литературы по ГОСТ</a>
 <a href="./contacts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Контакты</a>
+<a href="./experts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Стать экспертом</a>
 <a href="./offer.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Публичная оферта</a>
 <a href="./privacy.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Политика конфиденциальности</a>
 <a href="./consent.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Обработка персональных данных</a>
@@ -1102,8 +1102,8 @@ class Component extends DCLogic {
     // Разделы в шапке: на широком экране они видны всегда, и атрибут
     // `hidden` там неуместен — читалка пропустила бы навигацию целиком.
     // Ниже 1200 панель открывается кнопкой — там же появляется сама кнопка:
-    // разделы вместе со «Стать экспертом» и «Личным кабинетом» уже не
-    // помещаются в строку (Р-588).
+    // разделы вместе с «Личным кабинетом» уже не помещаются в строку
+    // (Р-588; пункт «Стать экспертом» снят Р-1038, порог прежний).
     this.wide = window.matchMedia('(min-width:1201px)');
     this.syncNav = () => this.setState({ navOpen: this.wide.matches });
     this.syncNav();

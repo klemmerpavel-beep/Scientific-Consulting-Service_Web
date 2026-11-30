@@ -6,23 +6,23 @@
 export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: string }> = {
   "/": {
     "layout": "StartPage",
-    "sha256": "6c3cd65337d90d1b07d21d81607750e1c667318b0b8b91036dc848f7c0c33e1f",
-    "date": "2026-11-28"
+    "sha256": "c7e3828a54d851cb1a390741792fcad009bcc360bad1106c7fe4828a8cac3053",
+    "date": "2026-11-30"
   },
   "/main": {
     "layout": "MainPage",
-    "sha256": "5cbf0737f4536ffb3a92fba5c7cb9a16afc872a0973c2cd5d583d676882079b7",
-    "date": "2026-11-28"
+    "sha256": "7e90f46e23f3e7467c9252dce51deff6c63d976d258d0b71d5d5d78dfecaf58a",
+    "date": "2026-11-30"
   },
   "/students": {
     "layout": "StudentsPage",
-    "sha256": "81c0bc3d6ff99a7879d5657d665dd6ff09d739a163d3bc46d75227697c76b3e0",
-    "date": "2026-11-28"
+    "sha256": "89881e0894d46274c0ba21ccf1c7a11755938a46100441578915f5a8e0a65408",
+    "date": "2026-11-30"
   },
   "/business": {
     "layout": "BusinessPage",
-    "sha256": "8aa2e00e9fededc12ecc9985f091e725ae4cee37b512f93f82fb58a072574c83",
-    "date": "2026-11-25"
+    "sha256": "1896aab21630ed80d99d2dd0fbe1be63d50ae167db1bcb004d5f9fe599026744",
+    "date": "2026-11-30"
   },
   "/kandidatskaya-dissertaciya": {
     "layout": "CandidatePage",
