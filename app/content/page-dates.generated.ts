@@ -6,7 +6,7 @@
 export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: string }> = {
   "/": {
     "layout": "StartPage",
-    "sha256": "c7e3828a54d851cb1a390741792fcad009bcc360bad1106c7fe4828a8cac3053",
+    "sha256": "5546a1469fdbad83e1392fe5675fa4bdbb4f02068978c1feb0361965818b0370",
     "date": "2026-11-30"
   },
   "/main": {
