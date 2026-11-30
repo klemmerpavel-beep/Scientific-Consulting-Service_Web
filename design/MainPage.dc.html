@@ -90,6 +90,8 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (min-width:769px) and (max-width:1100px),(max-width:560px){.pd-diag-pane{grid-template-columns:96px minmax(0,1fr);grid-template-areas:"img get" "what what" "link link";column-gap:16px}.pd-diag-img{width:96px!important;height:96px!important}.pd-diag-get{align-self:center}}
 @media (max-width:768px){.pd-flow{grid-template-columns:minmax(0,1fr)}.pd-flow-in{padding:18px 20px 22px}.pd-flow-out{padding:22px 20px 20px}.pd-diag-tabwrap{position:static}.pd-diag-tabs{gap:4px}.pd-diag-tab{height:auto;min-height:48px;padding:6px 12px}.pd-diag-tab-t{font-size:14px!important}.pd-flow-arrow{top:auto;right:auto;left:50%;bottom:-18px;width:36px!important;height:36px!important;transform:translateX(-50%) rotate(90deg)!important;transition:none}}
 @media (prefers-reduced-motion:reduce){.pd-diag-pane{transform:none}}
+/* Р-1042 (аудит конверсии, п. 4.4, находка Н-17): без сценариев вкладки «Диагностики» не переключаются — все четыре панели встают одна под другой и видны; со сценариями правило не действует. */
+@media (scripting:none){.pd-diag-pane{position:static;grid-area:auto;opacity:1;visibility:visible;transform:none}}
 .pd-diag-cta{box-sizing:border-box;min-height:44px;padding:8px 14px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px}
 .pd-diag-cta{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;column-gap:14px;align-items:center;text-decoration:none;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)}
 @media (max-width:480px){.pd-diag-cta{padding-left:12px;padding-right:12px}}
