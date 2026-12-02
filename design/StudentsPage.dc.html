@@ -705,6 +705,11 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </sc-for>
 </ul>
 </div>
+<!-- Р-1041 (решение владельца 29.11.2026, предложение аудита 3.6; ответы 30.11 и 02.12.2026): «Открыть демо-кабинет» — вторичная кнопка (Р-627) под вкладками, ссылка в новой вкладке на копию кабинета с экранами клиента (Р-1033, Р-1044). Адрес относительный: от страницы в корне сайта и от страницы витрины в подпапке он приводит в /demo-cabinet/ своего сайта. -->
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<a class="pd-demo" href="../demo-cabinet/projects/index.html" target="_blank" rel="noopener" aria-describedby="pd-demo-note" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;box-sizing:border-box;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;text-decoration:none;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Открыть демо-кабинет<span aria-hidden="true" style="width:15px;height:15px;flex:0 0 15px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/external-link.svg') center/contain no-repeat;mask:url('./assets/icons/external-link.svg') center/contain no-repeat"></span></a>
+<p id="pd-demo-note" class="pd-demo-note" style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">Демонстрация на вымышленных данных, откроется в новой вкладке</p>
+</div>
 <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--pd-border);display:flex;flex-direction:column;gap:8px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">{{ inStep }}</span>
