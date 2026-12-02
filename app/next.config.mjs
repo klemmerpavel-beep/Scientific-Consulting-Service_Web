@@ -137,6 +137,14 @@ const nextConfig = {
               destination: '/cabinet-preview/index.html',
               permanent: false,
             },
+            // Демо-кабинет для посетителей (Р-1033, Р-1044): каталожный адрес
+            // — на вход копии, «Мои работы» клиента. Адрес с косой чертой на
+            // конце Next сперва приводит к этому же виду.
+            {
+              source: '/demo-cabinet',
+              destination: '/demo-cabinet/projects/index.html',
+              permanent: false,
+            },
           ];
         },
 

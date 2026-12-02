@@ -16,6 +16,13 @@
  * `scripts/seed-artboards.ts` вымышленными людьми. Скрипт отказывается
  * работать, если в адресе базы нет слова «artboard».
  *
+ * Тем же прогоном снимается демо-кабинет для посетителей сайта — только
+ * роль клиента, с отдельной базы (`DEMO_DATABASE_URL`), наполненной
+ * `scripts/seed-demo.ts` вымышленными работами, суммами и сроками: снимок
+ * кладётся в `design/cabinet-demo/`, копия — в `app/public/demo-cabinet/`
+ * (решение Р-1044). Работы показательного клиента прототипа взяты из
+ * обезличенного свода книги заказов, и их суммы посетителю не показываются.
+ *
  * Запуск (из корня репозитория):
  *   node tools/cabinet-prototype.mjs
  */
@@ -45,6 +52,21 @@ if (!/artboard/i.test(DB)) {
     'Прототип снимается только с базы артбордов: в адресе нет слова «artboard».\n' +
       'Снимок с рабочей базы вынес бы в открытый репозиторий фамилии клиентов.',
   );
+  process.exit(1);
+}
+
+/**
+ * База демо-кабинета (решение Р-1044): отдельная, потому что наполнение
+ * демо очищает её целиком перед посевом. В имени — и «artboard», и «demo»;
+ * без них наполнение откажет само.
+ */
+const DEMO_DB =
+  process.env.DEMO_DATABASE_URL ??
+  'postgresql://postgres@127.0.0.1:5433/prodisser_demo_artboards';
+const DEMO_OUT = path.join(ROOT, 'design', 'cabinet-demo');
+
+if (!/artboard/i.test(DEMO_DB) || !/demo/i.test(DEMO_DB)) {
+  console.error('Демо-кабинет снимается только с базы демо: в адресе нужны слова «artboard» и «demo».');
   process.exit(1);
 }
 
@@ -298,7 +320,9 @@ async function crawl(page, role, stabilize) {
     '/cabinet/manage/directory?tab=calendar',
     // Экран подтверждения смены состояния работы — за формой с запросом,
     // обходом не находится (требование М-09, решение Р-299).
-    '/cabinet/projects/PD-2026-047/status?to=PAUSED',
+    // Клиенту экран недоступен; на базе демо такой работы нет вовсе, и
+    // «не найдено» с кодом 200 попало бы в снимок (решение Р-1044).
+    ...(role.key === 'client' ? [] : ['/cabinet/projects/PD-2026-047/status?to=PAUSED']),
     // Экран оплат витринной работы со списанной частью — у куратора та же
     // арифметика, что у клиента (требования Т-19, М-22, решение Р-315).
     // Только менеджеру: эксперту экран отвечает «не найдено» с кодом 200,
@@ -356,9 +380,9 @@ function fileFor(roleKey, route) {
 }
 
 /** Верхняя полоса прототипа: чем он является и как сменить роль. */
-function demoBar(roleKey, depth) {
+function demoBar(roleKey, depth, shown = ROLES) {
   const up = '../'.repeat(depth);
-  const roles = ROLES.map((role) =>
+  const roles = shown.map((role) =>
     role.key === roleKey
       ? `<span class="pt-role pt-role--on">${role.label}</span>`
       : `<a class="pt-role" href="${up}${role.key}/${role.home.replace(/^\/cabinet\/?/u, '')}/">${role.label}</a>`,
@@ -368,8 +392,7 @@ function demoBar(roleKey, depth) {
   <a class="pt-home" href="${up}">Прототип кабинета</a>
   <span class="pt-sep">вход как</span>
   ${roles}
-  <a class="pt-aside" href="${up}artboards/">Артборды</a>
-</div>`;
+${shown === ROLES ? `  <a class="pt-aside" href="${up}artboards/">Артборды</a>\n` : ''}</div>`;
 }
 
 const BAR_CSS = `
@@ -440,26 +463,40 @@ function publishable(html, { roleKey, route, known, depth }) {
   return out;
 }
 
-async function main() {
-  const env = { DATABASE_URL: DB, DIRECT_URL: DB };
+/** Переменные окружения сборки: из `app/.env`, база — своя у каждого снимка. */
+function environment(db) {
+  const env = { DATABASE_URL: db, DIRECT_URL: db };
   for (const line of readFileSync(path.join(APP, '.env'), 'utf8').split('\n')) {
     const match = line.match(/^([A-Z_]+)="?([^"]*)"?$/u);
     if (match !== null && !['DATABASE_URL', 'DIRECT_URL'].includes(match[1])) {
       env[match[1]] = match[2];
     }
   }
+  return env;
+}
 
-  const seed = spawn('node', ['scripts/seed-artboards.ts'], {
+/** Наполняет базу снимка; возвращает ссылки входа и день наполнения. */
+async function seed(script, env) {
+  const run = spawn('node', [script], {
     cwd: APP,
     env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   let printed = '';
-  seed.stdout.on('data', (chunk) => (printed += chunk));
+  run.stdout.on('data', (chunk) => (printed += chunk));
   await new Promise((resolve, reject) => {
-    seed.on('exit', (code) => (code === 0 ? resolve() : reject(new Error('Наполнение отказало'))));
+    run.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`Наполнение отказало: ${script}`))));
   });
-  const { links, now } = JSON.parse(printed.trim().split('\n').at(-1));
+  return JSON.parse(printed.trim().split('\n').at(-1));
+}
+
+/**
+ * Снимает роли с одной базы: наполнение, сервер, обход под каждой ролью.
+ * `guest` — снять ещё и экран входа без роли.
+ */
+async function shoot({ db, script, roles, guest }) {
+  const env = environment(db);
+  const { links, now } = await seed(script, env);
   // Часы кабинета стоят на дне наполнения (решение Р-205).
   env.CABINET_NOW = now;
 
@@ -473,13 +510,15 @@ async function main() {
   let entry = null;
 
   try {
-    const guest = await (await browser.newContext({ viewport: { width: 1440, height: 1200 } })).newPage();
-    await guest.goto(`${BASE}/cabinet`, { waitUntil: 'networkidle' });
-    const shot = await snapshot(guest);
-    entry = shot.html;
-    for (const style of shot.styles) styles.add(style);
+    if (guest) {
+      const page = await (await browser.newContext({ viewport: { width: 1440, height: 1200 } })).newPage();
+      await page.goto(`${BASE}/cabinet`, { waitUntil: 'networkidle' });
+      const shot = await snapshot(page);
+      entry = shot.html;
+      for (const style of shot.styles) styles.add(style);
+    }
 
-    for (const role of ROLES) {
+    for (const role of roles) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
       const page = await context.newPage();
       // Ключ гасится нажатием, а не открытием ссылки (решение Р-232).
@@ -499,17 +538,24 @@ async function main() {
   } finally {
     await browser.close();
     server.kill();
+    // Следующий снимок поднимает сервер на том же порту.
+    await new Promise((resolve) => (server.exitCode === null ? server.once('exit', resolve) : resolve()));
   }
 
-  rmSync(OUT, { recursive: true, force: true });
-  mkdirSync(OUT, { recursive: true });
+  return { trees, styles, entry, stabilize };
+}
+
+/** Раскладывает снятые деревья по каталогу снимка. */
+function writeTrees(out, { trees, styles, stabilize }, shown) {
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
 
   // Таблицы стилей одни и те же на всех экранах: прототип отдаётся по сети,
   // и повторять их в каждом файле незачем — из мегабайтов вышли бы десятки.
   // Гарнитуры сайта лежат рядом, в `fonts/`: без них прототип набирался
   // системной заменой, и облик принимался в чужих шрифтах (решение Р-204).
-  const { css: sheet, faces } = embedFonts([...styles].join('\n'), OUT);
-  writeFileSync(path.join(OUT, 'prototype.css'), `${faces}\n${sheet}\n${BAR_CSS}\n`);
+  const { css: sheet, faces } = embedFonts([...styles].join('\n'), out);
+  writeFileSync(path.join(out, 'prototype.css'), `${faces}\n${sheet}\n${BAR_CSS}\n`);
 
   let written = 0;
   for (const [roleKey, tree] of trees) {
@@ -518,20 +564,26 @@ async function main() {
       const file = fileFor(roleKey, route);
       const depth = file.split(path.sep).length - 1;
       const body =
-        demoBar(roleKey, depth) +
+        demoBar(roleKey, depth, shown) +
         '\n' +
         publishable(stabilize(page.html), { roleKey, route, known, depth });
-      const full = path.join(OUT, file);
+      const full = path.join(out, file);
       mkdirSync(path.dirname(full), { recursive: true });
       writeFileSync(full, document_(body, depth));
       written += 1;
     }
   }
+  return written;
+}
+
+async function main() {
+  const prototype = await shoot({ db: DB, script: 'scripts/seed-artboards.ts', roles: ROLES, guest: true });
+  let written = writeTrees(OUT, prototype, ROLES);
 
   const entryBody =
     demoBar(null, 0) +
     '\n' +
-    entryPage(publishable(stabilize(entry), { roleKey: 'client', route: '/cabinet', known: new Set(), depth: 0 }));
+    entryPage(publishable(prototype.stabilize(prototype.entry), { roleKey: 'client', route: '/cabinet', known: new Set(), depth: 0 }));
   writeFileSync(path.join(OUT, 'index.html'), document_(entryBody, 0));
   written += 1;
 
@@ -539,12 +591,21 @@ async function main() {
   writeFileSync(path.join(OUT, SOURCE_FILE), sourceNote());
   console.log(`\nПрототип собран: ${written} экранов. Каталог: design/cabinet-prototype`);
 
+  // Демо-кабинет — только клиент, со своей базы на вымышленном наполнении
+  // (решение Р-1044). Снимок кладётся рядом с прототипом, со своим
+  // отпечатком: отстать от кода он не может так же, как прототип.
+  const client = ROLES.filter((role) => role.key === 'client');
+  const demo = await shoot({ db: DEMO_DB, script: 'scripts/seed-demo.ts', roles: client, guest: false });
+  const demoScreens = writeTrees(DEMO_OUT, demo, client);
+  writeFileSync(path.join(DEMO_OUT, SOURCE_FILE), sourceNote());
+  console.log(`Снимок демо-кабинета: ${demoScreens} экранов клиента. Каталог: design/cabinet-demo`);
+
   // Копия для боевого сайта складывается тут же, а не отдельной командой:
   // отдельную команду забывают, и по адресу `/cabinet-preview/` оставался
   // бы прошлый облик кабинета (решение Р-174).
   buildPortable(path.join(APP, 'public', 'cabinet-preview'));
-  // Демо-кабинет для посетителей — только экраны клиента (решение Р-1033).
-  // Складывается тем же прогоном, чтобы не отстать от снимка.
+  // Демо-кабинет для посетителей — экраны клиента со снимка демо
+  // (решения Р-1033, Р-1044). Складывается тем же прогоном.
   buildDemo(path.join(APP, 'public', 'demo-cabinet'));
 }
 

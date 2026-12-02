@@ -33,6 +33,8 @@ export const SOURCE_PATHS = [
   'app/src/components/SiteMotion.tsx',
   'app/src/lib/cabinet',
   'app/scripts/seed-artboards.ts',
+  // Наполнение демо-кабинета (решение Р-1044).
+  'app/scripts/seed-demo.ts',
   'app/scripts/data/book.json',
   'app/scripts/preview-artboards.mjs',
   // Перечень разделов, которые не публикуются наружу (решение Р-1043).

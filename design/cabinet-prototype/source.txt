@@ -1,3 +1,3 @@
-8010e828392aa22c192b67c0ea4cae681e8fd6bc9b491ec98a50aafb3b819188
+7b51d9528c1e98cd804a58870eeb9181faf2d394ffd40b2a15adcaa69751f4e3
 # Свёртка исходников, с которых снят этот снимок (решение Р-214).
 # Пересъёмка: node tools/cabinet-artboards.mjs, затем node tools/cabinet-prototype.mjs

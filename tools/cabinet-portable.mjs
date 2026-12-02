@@ -34,6 +34,11 @@ import { writeCabinetArtboards } from '../app/scripts/preview-artboards.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROTOTYPE = path.join(ROOT, 'design', 'cabinet-prototype');
+/**
+ * Снимок демо-кабинета: роль клиента, снятая с отдельной базы на
+ * вымышленном наполнении `app/scripts/seed-demo.ts` (решение Р-1044).
+ */
+export const DEMO_SNAPSHOT = path.join(ROOT, 'design', 'cabinet-demo');
 
 /** Куда пишет запуск без аргумента. */
 const DEFAULT_OUT = path.join(os.tmpdir(), 'cabinet-portable');
@@ -151,10 +156,14 @@ export function buildPortable(outDir) {
  * экраны клиента»).
  *
  * Прежняя копия `/cabinet-preview/` — приёмочная: в ней все четыре роли,
- * переключатель ролей и артборды, а у руководителя — раздел «Реклама» с
- * реестром продвижения. Посетителю сайта из неё нужен только кабинет
- * клиента. Эта копия берёт из снимка один каталог роли клиента и кладёт его
- * в корень: вход — `projects/index.html`, «Мои работы». Полоса прототипа
+ * переключатель ролей и артборды. Посетителю сайта из неё нужен только
+ * кабинет клиента, и не на её данных: работы показательного клиента
+ * прототипа взяты из обезличенного свода книги заказов, суммы и сроки в
+ * них настоящие. Поэтому демо-копия собирается из своего снимка
+ * `design/cabinet-demo/` — роль клиента на отдельном вымышленном
+ * наполнении (решение Р-1044; ответ владельца 02.12.2026 «Условные
+ * суммы»). Каталог роли клиента кладётся в корень: вход —
+ * `projects/index.html`, «Мои работы». Полоса прототипа
  * («вход как», роли, «Артборды») заменяется подписью «Демонстрация на
  * вымышленных данных» и ссылкой «Оставить заявку» на форму сайта. Ссылка,
  * ведущая из каталога клиента куда-либо ещё в снимке, — ошибка сборки, а не
@@ -220,15 +229,15 @@ function demoRewrite(html, from, to) {
  * Складывает демо-кабинет в указанный каталог. Каталог очищается целиком,
  * как и у приёмочной копии.
  */
-export function buildDemo(outDir) {
+export function buildDemo(outDir, source = DEMO_SNAPSHOT) {
   const out = path.resolve(outDir);
-  const client = path.join(PROTOTYPE, 'client');
+  const client = path.join(source, 'client');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  cpSync(path.join(PROTOTYPE, 'fonts'), path.join(out, 'fonts'), { recursive: true });
+  cpSync(path.join(source, 'fonts'), path.join(out, 'fonts'), { recursive: true });
   writeFileSync(
     path.join(out, 'prototype.css'),
-    `${readFileSync(path.join(PROTOTYPE, 'prototype.css'), 'utf8')}${DEMO_CSS}`,
+    `${readFileSync(path.join(source, 'prototype.css'), 'utf8')}${DEMO_CSS}`,
   );
 
   const screens = walk(client).filter((name) => name.endsWith('.html')).map(posix).sort();

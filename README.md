@@ -18,7 +18,9 @@
 файл (решение Р-144). Третья площадка — свой домен:
 [prodisser.ru/cabinet-preview/](https://prodisser.ru/cabinet-preview/)
 (решение Р-174). Во все открытые копии раздел руководителя «Реклама» и его
-документы не входят (решение Р-1043).
+документы не входят (решение Р-1043). Демо-кабинет для посетителей —
+[prodisser.ru/demo-cabinet/](https://prodisser.ru/demo-cabinet/projects/index.html):
+только экраны клиента на отдельном вымышленном наполнении (Р-1033, Р-1044).
 
 > Website of a Russian academic-consulting service. Next.js 16 + React 19,
 > Prisma 7 + PostgreSQL. Pages are generated from `design/*.dc.html` layouts
