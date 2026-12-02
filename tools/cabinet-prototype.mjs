@@ -27,7 +27,7 @@ import { chromium } from '/var/tmp/pwtest/node_modules/playwright-core/index.mjs
 
 import { embedFonts } from './cabinet-fonts.mjs';
 import { SOURCE_FILE, sourceNote } from '../app/scripts/cabinet-source.mjs';
-import { buildPortable } from './cabinet-portable.mjs';
+import { buildDemo, buildPortable } from './cabinet-portable.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const APP = path.join(ROOT, 'app');
@@ -543,6 +543,9 @@ async function main() {
   // отдельную команду забывают, и по адресу `/cabinet-preview/` оставался
   // бы прошлый облик кабинета (решение Р-174).
   buildPortable(path.join(APP, 'public', 'cabinet-preview'));
+  // Демо-кабинет для посетителей — только экраны клиента (решение Р-1033).
+  // Складывается тем же прогоном, чтобы не отстать от снимка.
+  buildDemo(path.join(APP, 'public', 'demo-cabinet'));
 }
 
 main().catch((error) => {
