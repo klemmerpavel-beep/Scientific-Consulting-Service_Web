@@ -17,7 +17,8 @@
 <каталог>` собирает переносимую копию, в которой каждая ссылка указывает на
 файл (решение Р-144). Третья площадка — свой домен:
 [prodisser.ru/cabinet-preview/](https://prodisser.ru/cabinet-preview/)
-(решение Р-174).
+(решение Р-174). Во все открытые копии раздел руководителя «Реклама» и его
+документы не входят (решение Р-1043).
 
 > Website of a Russian academic-consulting service. Next.js 16 + React 19,
 > Prisma 7 + PostgreSQL. Pages are generated from `design/*.dc.html` layouts

@@ -29,6 +29,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { isExcluded, scrubExcluded } from '../app/scripts/cabinet-public.mjs';
 import { writeCabinetArtboards } from '../app/scripts/preview-artboards.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -111,7 +112,13 @@ export function buildPortable(outDir) {
   const out = path.resolve(outDir);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  cpSync(PROTOTYPE, out, { recursive: true });
+  // Копия открыта по ссылке без входа: разделы из перечня
+  // `cabinet-public.mjs` — «Реклама» руководителя и её документы — в неё не
+  // копируются, карточка раздела снимается с экрана (решение Р-1043).
+  cpSync(PROTOTYPE, out, {
+    recursive: true,
+    filter: (from) => !isExcluded(path.relative(PROTOTYPE, from)),
+  });
   collectArtboards(out, path.join(out, 'artboards'));
 
   const files = walk(out).sort();
@@ -121,7 +128,7 @@ export function buildPortable(outDir) {
     const file = path.join(out, name);
     const depth = name.split(path.sep).length - 1;
     const before = readFileSync(file, 'utf8');
-    const after = rewrite(before, depth);
+    const after = rewrite(name.startsWith(`artboards${path.sep}`) ? before : scrubExcluded(before, name), depth);
     if (after !== before) touched += 1;
     writeFileSync(file, after);
   }

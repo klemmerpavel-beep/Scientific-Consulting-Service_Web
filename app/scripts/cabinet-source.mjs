@@ -35,6 +35,8 @@ export const SOURCE_PATHS = [
   'app/scripts/seed-artboards.ts',
   'app/scripts/data/book.json',
   'app/scripts/preview-artboards.mjs',
+  // Перечень разделов, которые не публикуются наружу (решение Р-1043).
+  'app/scripts/cabinet-public.mjs',
   'tools/cabinet-artboards.mjs',
   'tools/cabinet-prototype.mjs',
   'tools/cabinet-portable.mjs',

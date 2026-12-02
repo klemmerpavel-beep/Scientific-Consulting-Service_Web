@@ -18,6 +18,8 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { isExcluded, scrubExcluded } from './cabinet-public.mjs';
+
 const SOURCE = path.join('..', 'design', 'cabinet');
 const TARGET = path.join('out', 'cabinet', 'artboards');
 const PROTOTYPE = path.join('..', 'design', 'cabinet-prototype');
@@ -31,12 +33,27 @@ const PROTOTYPE = path.join('..', 'design', 'cabinet-prototype');
  * Собирается `node tools/cabinet-prototype.mjs` и лежит в репозитории
  * готовым — у сборки витрины нет ни базы, ни браузера (решение Р-139).
  */
-export function writeCabinetPrototype() {
-  cpSync(PROTOTYPE, path.join('out', 'cabinet'), { recursive: true });
-  const screens = readdirSync(PROTOTYPE, { recursive: true }).filter(
-    (name) => String(name).endsWith('index.html'),
-  ).length;
-  console.log(`Прототип кабинета в витрине: ${screens} экранов`);
+/*
+ * Витрина открыта всем, поэтому прототип в неё кладётся без разделов из
+ * перечня `cabinet-public.mjs`: раздел «Реклама» руководителя и его
+ * документы не копируются, карточка раздела на «Инструментах» снимается
+ * (решение Р-1043). Снимок в `design/` при этом не правится.
+ */
+export function writeCabinetPrototype(target = path.join('out', 'cabinet'), source = PROTOTYPE) {
+  cpSync(source, target, {
+    recursive: true,
+    filter: (from) => !isExcluded(path.relative(source, from)),
+  });
+  let screens = 0;
+  for (const entry of readdirSync(target, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    const relative = path.relative(target, file);
+    if (relative.split(path.sep)[0] === 'artboards') continue;
+    writeFileSync(file, scrubExcluded(readFileSync(file, 'utf8'), relative));
+    if (entry.name === 'index.html') screens += 1;
+  }
+  console.log(`Прототип кабинета в витрине: ${screens} экранов (без исключённых разделов, Р-1043)`);
 }
 
 /**
