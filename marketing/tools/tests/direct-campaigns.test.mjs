@@ -121,3 +121,51 @@ test('файлы выгрузки совпадают с источником', (
     assert.equal(fs.readFileSync(file, 'utf8'), content, `${name} устарел: node marketing/tools/direct-export.mjs`);
   }
 });
+
+test('страница группы: узкий запрос ведёт на посадочную своего кластера (Р-1027)', () => {
+  const pages = Object.fromEntries(source.campaigns.flatMap((c) => c.groups.filter((g) => g.page).map((g) => [g.name, g.page])));
+  assert.deepEqual(pages, {
+    STU_DEFENSE: '/zashchita-diploma',
+    STU_MASTER: '/magisterskaya-dissertaciya',
+    PG_PREDEF: '/predzashchita-dissertacii',
+    PG_NORM: '/normokontrol',
+    PG_ARTICLES: '/statya-vak',
+  });
+  // Группы с общим запросом остаются на странице кампании: там форма на первом экране.
+  for (const name of ['STU_SUPPORT', 'STU_NORM', 'STU_REVIEW', 'PG_SUPPORT', 'PG_ADVISOR', 'PG_DOCTORAL', 'PG_GRANTS']) {
+    assert.equal(pages[name], undefined, name);
+  }
+});
+
+test('страница группы попадает в ссылку выгрузки; быстрые ссылки остаются на странице кампании', () => {
+  for (const campaign of source.campaigns) {
+    const [header, ...rows] = campaignTable(source, campaign).trim().split('\n').map((line) => line.split('\t'));
+    const at = (name) => header.indexOf(name);
+    for (const row of rows) {
+      const group = campaign.groups.find((g) => g.name === row[at('Название группы')]);
+      assert.equal(row[at('Ссылка')], landingUrl(source, group.page ?? campaign.page, group.anchor), group.name);
+      for (const link of row[at('Адреса быстрых ссылок')].split('||')) assert.ok(link.startsWith(`${source.site}${campaign.page}?`), link);
+    }
+  }
+  const files = exportFiles(source);
+  assert.match(files['тексты-объявлений.md'], /### \d+\. PG_NORM\n\nСсылка: https:\/\/prodisser\.ru\/normokontrol\?utm_source=yandex[^\n]*#main\n/);
+});
+
+test('страница группы проверяется: есть в карте сайта, якорь на ней, заявка ведёт на форму кампании', () => {
+  const unknown = copy();
+  unknown.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').page = '/net-takoj-stranicy';
+  assert.match(validateCampaigns(unknown).join('\n'), /STU_DEFENSE: страница группы \/net-takoj-stranicy — не посадочная из карты сайта/);
+
+  const anchor = copy();
+  anchor.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').anchor = 'route';
+  assert.match(validateCampaigns(anchor).join('\n'), /STU_DEFENSE: якоря #route нет на \/zashchita-diploma/);
+
+  // Посадочная «Аспирантам» в студенческой кампании: её кнопка ведёт на форму /main.
+  const foreign = copy();
+  foreign.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').page = '/predzashchita-dissertacii';
+  assert.match(validateCampaigns(foreign).join('\n'), /STU_DEFENSE: заявка с \/predzashchita-dissertacii ведёт не на форму \/students/);
+
+  const same = copy();
+  same.campaigns[1].groups.find((g) => g.name === 'PG_NORM').page = '/main';
+  assert.match(validateCampaigns(same).join('\n'), /PG_NORM: страница группы \/main — не посадочная из карты сайта/);
+});
