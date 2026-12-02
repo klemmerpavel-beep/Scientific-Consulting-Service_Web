@@ -81,6 +81,22 @@ describe('«Проверьте свой минимум» (Р-1040)', () => {
     assert.match(html, /<input id="mp-pubcheck-n" type="text" inputmode="numeric"[^>]*font-size:16px/u);
   });
 
+  it('поля по плану: степень, отрасль, число статей — и фокус в том же порядке (Р-1045)', () => {
+    const at = (re: RegExp) => {
+      const m = re.exec(html);
+      assert.ok(m, String(re));
+      return m.index;
+    };
+    const deg = at(/<button type="button" aria-pressed="true" onClick="\{\{ c\.pick \}\}"/u);
+    const field = at(/<input type="radio" name="mp-pub-field"/u);
+    const count = at(/<input id="mp-pubcheck-n"/u);
+    assert.ok(deg < field && field < count, 'порядок в разметке: степень → отрасль → статей');
+    assert.ok(at(/>Степень</u) < at(/>Отрасль науки</u) && at(/>Отрасль науки</u) < at(/>Статей в/u), 'подписи в том же порядке');
+    assert.doesNotMatch(html, /tabindex="[1-9]|[;"]order:/u, 'порядок фокуса и показа не переставлен стилями');
+    const tsx = TSX.slice(TSX.indexOf('Проверьте свой минимум'));
+    assert.ok(tsx.indexOf('Степень') < tsx.indexOf('Отрасль науки') && tsx.indexOf('Отрасль науки') < tsx.indexOf('mp-pubcheck-n'), 'компонент перенесён');
+  });
+
   it('ответ — живая область; формы и отправки нет', () => {
     assert.match(html, /<p aria-live="polite" aria-atomic="true"[^>]*>\{\{ pubSay \}\}<\/p>/u);
     assert.doesNotMatch(html, /<form|type="submit"/u);

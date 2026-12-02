@@ -126,7 +126,8 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .pd-pubgrant{display:grid;grid-template-columns:minmax(0,1fr) auto}
 @media (max-width:768px){.pd-pubgrant{grid-template-columns:minmax(0,1fr)!important}.pd-pubgrant>a{width:100%}}
 /* Р-1040 (аудит конверсии, п. 3.5, решение владельца 29.11.2026): «Проверьте свой минимум» — между таблицей п. 13 и подвалом карточки. Степень — переключатель Р-1002, отрасль — две радиокнопки с подписями строк таблицы, число статей — поле 16 px. Ответ — живая область, при пустом поле молчит (прецедент Р-811). Числа — из того же массива pubRows, что таблица; счёт в браузере, без формы и отправки (Р-96). */
-.pd-pubcheck-row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-start}
+/* Р-1045: поля расчёта — столбцом в порядке плана Р-1040: степень, отрасль, число статей; фокус клавиатурой идёт в том же порядке. */
+.pd-pubcheck-row{display:flex;flex-direction:column;gap:14px;align-items:stretch}
 @media (max-width:480px){.pd-pubrow,.pd-pubpad{padding-left:20px!important;padding-right:20px!important}.pd-pubgrant{padding-left:20px!important;padding-right:20px!important}}
 /* Шлифовка Р-797: кромка 2 px --pd-accent — псевдоэлементом по верхнему краю и скруглениям: толщина ровная, без «серпа», который давала border-top 2 px рядом с боковой рамкой 1 px; на высоте радиуса кромка переходит в рамку карточки. */
 .pd-edge{position:relative}
@@ -672,17 +673,17 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </sc-for>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<label for="mp-pubcheck-n" style="font-size:14px;line-height:1.5;font-weight:600;color:var(--pd-ink)">Статей в рецензируемых изданиях</label>
-<input id="mp-pubcheck-n" type="text" inputmode="numeric" autocomplete="off" value="{{ pubCount }}" onChange="{{ setPubCount }}" style="height:48px;width:120px;max-width:100%;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;font-variant-numeric:tabular-nums;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
-</div>
-</div>
 <fieldset style="margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column">
 <legend style="padding:0;margin:0 0 2px;font-size:14px;line-height:1.5;font-weight:600;color:var(--pd-ink)">Отрасль науки</legend>
 <sc-for list="{{ pubFields }}" as="f" hint-placeholder-count="2">
 <label style="display:flex;align-items:flex-start;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 0;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary);cursor:pointer"><input type="radio" name="mp-pub-field" checked="{{ f.on }}" onChange="{{ f.pick }}" style="width:16px;height:16px;flex:0 0 16px;margin:3px 0 0;accent-color:var(--pd-accent);cursor:pointer"><span>{{ f.title }}</span></label>
 </sc-for>
 </fieldset>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<label for="mp-pubcheck-n" style="font-size:14px;line-height:1.5;font-weight:600;color:var(--pd-ink)">Статей в рецензируемых изданиях</label>
+<input id="mp-pubcheck-n" type="text" inputmode="numeric" autocomplete="off" value="{{ pubCount }}" onChange="{{ setPubCount }}" style="height:48px;width:120px;max-width:100%;box-sizing:border-box;padding:0 16px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;font-variant-numeric:tabular-nums;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+</div>
+</div>
 <p aria-live="polite" aria-atomic="true" style="margin:0;font-size:15px;line-height:1.5;font-weight:500;color:var(--pd-ink)">{{ pubSay }}</p>
 </div>
 <!-- Р-833 (замечание владельца 07.11.2026): подвал с двумя абзацами 13 px под инфографикой — «К публикациям приравниваются…» и «Положение утверждено…» — снят: мелко и непонятно, для чего; источник чисел — в заголовке инфографики («по п. 13 Положения о присуждении учёных степеней»). -->
