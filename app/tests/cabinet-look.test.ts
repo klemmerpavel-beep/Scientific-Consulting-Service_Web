@@ -248,7 +248,8 @@ describe('снимок не старше кода', () => {
   // Снимки уже однажды отстали от экранов, и правила облика читали
   // устаревшую разметку (решения Р-203, Р-214).
   const current = sourceHash();
-  for (const dir of [PROTOTYPE, ARTBOARDS]) {
+  // Снимок демо-кабинета снимается тем же прогоном (решение Р-1044).
+  for (const dir of [PROTOTYPE, ARTBOARDS, path.join(ROOT, 'design', 'cabinet-demo')]) {
     it(path.relative(ROOT, dir), () => {
       const file = path.join(dir, SOURCE_FILE);
       assert.ok(existsSync(file), 'у снимка нет отпечатка исходников — пересоберите его');

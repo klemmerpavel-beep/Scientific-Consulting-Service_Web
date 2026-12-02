@@ -3,7 +3,8 @@
  * 29.11.2026, предложение 3.6; ответ владельца на В-7 30.11.2026 «Только
  * экраны клиента»).
  *
- * `app/public/demo-cabinet/` — производное снимка прототипа: только экраны
+ * `app/public/demo-cabinet/` — производное снимка `design/cabinet-demo/`
+ * (роль клиента на вымышленном наполнении, Р-1044): только экраны
  * роли клиента, без переключателя ролей и ссылки «Артборды», с подписью
  * «Демонстрация на вымышленных данных», закрытое от поиска; «Оставить
  * заявку» ведёт на форму сайта. Состав каталога проверяется здесь: в копию
@@ -23,7 +24,8 @@ import { ADS_REGISTRY } from '../content/ads-registry.generated.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const DEMO = path.join(ROOT, 'app', 'public', 'demo-cabinet');
-const CLIENT = path.join(ROOT, 'design', 'cabinet-prototype', 'client');
+// Снимок демо — свой, с отдельного вымышленного наполнения (Р-1044).
+const CLIENT = path.join(ROOT, 'design', 'cabinet-demo', 'client');
 const ENTRY = 'projects/index.html';
 
 function files(root: string): string[] {
