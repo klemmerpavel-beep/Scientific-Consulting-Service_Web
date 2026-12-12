@@ -108,7 +108,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           # Два коммита: сценарий сравнивает свёртки макетов выкаченного
-          # коммита и его родителя — прежнего состояния main (Р-1030).
+          # коммита и его родителя — прежнего состояния main (Р-1047).
           fetch-depth: 2
           sparse-checkout: |
             tools/indexnow.mjs

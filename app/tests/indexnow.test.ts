@@ -113,7 +113,7 @@ describe('IndexNow: шаг выката (Р-1024)', () => {
   it('загружаются два файла сценария и свёртки макетов, история — два коммита; секреты шагу не передаются', () => {
     const tail = deploy.slice(deploy.indexOf('name: Репозиторий для сценария IndexNow'));
     assert.match(tail, /sparse-checkout: \|\n\s+tools\/indexnow\.mjs\n\s+app\/scripts\/indexnow\.mjs\n\s+app\/content\/page-dates\.generated\.ts\n/u);
-    // Родитель выкаченного коммита нужен для сравнения свёрток (Р-1030).
+    // Родитель выкаченного коммита нужен для сравнения свёрток (Р-1047).
     assert.match(tail, /fetch-depth: 2\n/u);
     assert.doesNotMatch(tail, /secrets\./u);
   });
@@ -124,7 +124,7 @@ describe('IndexNow: шаг выката (Р-1024)', () => {
   });
 });
 
-describe('IndexNow: страницы, изменённые выпуском (Р-1030)', () => {
+describe('IndexNow: страницы, изменённые выпуском (Р-1047)', () => {
   const page = (sha256: string) => ({ layout: 'X', sha256, date: '2026-11-29' });
   const previous = { '/': page('a'), '/main': page('b'), '/normokontrol': page('c') };
 
