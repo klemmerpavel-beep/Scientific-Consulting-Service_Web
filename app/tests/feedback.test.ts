@@ -427,16 +427,17 @@ describe('устройство маршрута и виджета', () => {
   });
 
   it('кнопки замечаний нет ни на сайте, ни в кабинете; ?zamechaniya ничего не открывает (Р-1050)', () => {
-    const widget = code(read('src', 'components', 'FeedbackWidget.tsx'));
-    assert.doesNotMatch(widget, /Оставить замечание|Замечание о странице|\/api\/feedback|zamechaniya|sessionStorage|function Remarks/u);
-    assert.doesNotMatch(widget, /feedbackEnabled|NEXT_PUBLIC_FEEDBACK_WIDGET/u);
-    // В кабинете угол пуст: кнопка «Связаться» стоит только на страницах сайта.
-    assert.match(widget, /if \(!showsContact\(pathname\)\) return null;/u);
+    const corner = code(read('src', 'components', 'QuestionButton.tsx'));
+    assert.doesNotMatch(corner, /Оставить замечание|Замечание о странице|\/api\/feedback|zamechaniya|sessionStorage|function Remarks/u);
+    assert.doesNotMatch(corner, /feedbackEnabled|NEXT_PUBLIC_FEEDBACK_WIDGET/u);
+    assert.equal(existsSync(path.join(APP, 'src', 'components', 'FeedbackWidget.tsx')), false);
+    // В кабинете угол пуст: кнопка вопросов стоит только на страницах сайта.
+    assert.match(corner, /if \(!showsQuestions\(pathname\)\) return null;/u);
   });
 
-  it('виджет подключён в общей разметке рядом с Метрикой', () => {
+  it('угол страницы — кнопка вопросов в общей разметке рядом с Метрикой (Р-1051)', () => {
     const layout = read('src', 'app', 'layout.tsx');
-    assert.match(layout, /<Metrika \/>\s*\{\/\*[\s\S]*?\*\/\}\s*<FeedbackWidget \/>/u);
+    assert.match(layout, /<Metrika \/>\s*\{\/\*[\s\S]*?\*\/\}\s*<QuestionButton \/>/u);
   });
 
   it('nginx пропускает к приёму тело до 6 МБ', () => {

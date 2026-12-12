@@ -34,21 +34,33 @@ const basePath = preview ? (process.env.PREVIEW_BASE_PATH ?? '') : '';
  * только когда счётчик действительно включён — по заданному номеру. Пока
  * номера нет, политика остаётся закрытой полностью, и «подготовленный к
  * аналитике» сайт ничем не отличается от сайта без аналитики.
+ *
+ * Состав — по справке Метрики «Установка счётчика на сайт с CSP» (решение
+ * Р-1052): кроме `mc.yandex.ru`, сценарий счётчика догружает модули с
+ * `yastatic.net`, карта кликов и ссылок строит кадр из `blob:`, а запросы
+ * идут и по `wss://mc.yandex.ru`. Без них счётчик работает частично, и
+ * часть визитов из Директа до отчётов не доходит. `frame-ancestors` не
+ * меняется: показ страниц сайта внутри интерфейса Метрики (карта кликов
+ * поверх страницы) остаётся закрытым, как и встраивание сайта кем угодно.
  */
 const metrika = process.env.NEXT_PUBLIC_METRIKA_ID ? ' https://mc.yandex.ru' : '';
+const metrikaScript = metrika ? `${metrika} https://yastatic.net` : '';
+const metrikaFrame = metrika ? ` blob:${metrika}` : '';
+const metrikaConnect = metrika ? `${metrika} wss://mc.yandex.ru` : '';
 
 const CSP = [
   "default-src 'self'",
   "base-uri 'none'",
   "object-src 'none'",
-  metrika ? `frame-src${metrika}` : "frame-src 'none'",
+  metrika ? `frame-src${metrikaFrame}` : "frame-src 'none'",
+  ...(metrika ? [`child-src 'self'${metrikaFrame}`] : []),
   "frame-ancestors 'none'",
   "form-action 'self'",
   `img-src 'self' data:${metrika}`,
   "font-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' 'unsafe-inline'${metrika}`,
-  `connect-src 'self'${metrika}`,
+  `script-src 'self' 'unsafe-inline'${metrikaScript}`,
+  `connect-src 'self'${metrikaConnect}`,
   'upgrade-insecure-requests',
 ].join('; ');
 

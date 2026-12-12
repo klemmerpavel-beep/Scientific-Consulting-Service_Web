@@ -5,6 +5,8 @@ import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 
 import { LEAD_SENT_EVENT } from './LeadThanks';
+import { QUESTION_OPEN_EVENT } from './QuestionButton';
+import { STEP_GOALS, contactKind, contactPlace } from './metrika-goals';
 import {
   dropCounterData,
   openCookieSettings,
@@ -131,6 +133,43 @@ export default function Metrika() {
     return () => window.removeEventListener(LEAD_SENT_EVENT, onSent);
   }, [cabinet, choice]);
 
+  // Промежуточные цели (Р-1052) — при том же условии, что цель заявки:
+  // счётчик включён, это не кабинет и посетитель согласился. Вызов `ym`
+  // существует только после загрузки сценария, то есть после согласия.
+  useEffect(() => {
+    if (!METRIKA_ID || cabinet || choice !== 'yes') return;
+    const goal = (name: string, params: Record<string, string>) => {
+      const ym = (window as unknown as { ym?: (...args: unknown[]) => void }).ym;
+      if (typeof ym === 'function') ym(Number(METRIKA_ID), 'reachGoal', name, { page: window.location.pathname, ...params });
+    };
+    let asked = false;
+    const onQuestion = () => {
+      if (asked) return;
+      asked = true;
+      goal(STEP_GOALS.question, {});
+    };
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.('a[href]');
+      const kind = contactKind(link?.getAttribute('href'));
+      if (kind !== null) goal(STEP_GOALS[kind], { place: contactPlace(link) });
+    };
+    const html = document.documentElement;
+    let locked = html.classList.contains('pd-rq-lock');
+    const watch = new MutationObserver(() => {
+      const now = html.classList.contains('pd-rq-lock');
+      if (now && !locked) goal(STEP_GOALS.request, {});
+      locked = now;
+    });
+    watch.observe(html, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener(QUESTION_OPEN_EVENT, onQuestion);
+    document.addEventListener('click', onClick, true);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener(QUESTION_OPEN_EVENT, onQuestion);
+      document.removeEventListener('click', onClick, true);
+    };
+  }, [cabinet, choice]);
+
   if (!METRIKA_ID || cabinet || choice === undefined) return null;
 
   const decide = (v: Exclude<Choice, null>) => {
@@ -178,9 +217,9 @@ ym(${Number(METRIKA_ID)},"init",{clickmap:true,trackLinks:true,accurateTrackBoun
       tabIndex={-1}
       role="region"
       aria-label="Уведомление о файлах cookies"
-      // По этой метке кнопка замечаний поднимается над уведомлением, пока
+      // По этой метке кнопка вопросов поднимается над уведомлением, пока
       // оно открыто: иначе на телефоне она закрывала бы «Разрешить»
-      // (решение Р-403).
+      // (решения Р-403, Р-1051).
       data-pd-consent=""
       style={{
         position: 'fixed',
