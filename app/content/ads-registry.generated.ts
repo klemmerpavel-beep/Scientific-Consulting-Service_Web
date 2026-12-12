@@ -5,7 +5,7 @@
 import type { AdsRegistry } from '../src/lib/cabinet/ads/registry.ts';
 
 export const ADS_REGISTRY: AdsRegistry = {
-  "updated": "2026-11-02",
+  "updated": "2026-12-12",
   "test": {
     "from": null,
     "to": null,
@@ -260,8 +260,8 @@ export const ADS_REGISTRY: AdsRegistry = {
       "id": "w-04",
       "title": "Счётчик Метрики на рабочей учётной записи, цель «Заявка отправлена»",
       "owner": "Владелец",
-      "due": null,
-      "status": "WAITING_OWNER",
+      "due": "2026-12-02",
+      "status": "DONE",
       "doc": "launch"
     },
     {
@@ -276,24 +276,24 @@ export const ADS_REGISTRY: AdsRegistry = {
       "id": "w-06",
       "title": "Письмо в Роскомнадзор: исправить до отправки, затем отправить до включения счётчика",
       "owner": "Владелец",
-      "due": null,
-      "status": "WAITING_OWNER",
+      "due": "2026-12-02",
+      "status": "DONE",
       "doc": "launch-rkn"
     },
     {
       "id": "w-07",
       "title": "Включить счётчик и «Настройки cookies», пересобрать сайт, проверить цель",
       "owner": "Claude",
-      "due": null,
-      "status": "PLANNED",
+      "due": "2026-12-12",
+      "status": "DONE",
       "doc": "audit"
     },
     {
       "id": "w-08",
       "title": "Свой аккаунт Директа на ООО «РУСДРОН», данные рекламодателя для маркировки, оплата",
       "owner": "Владелец",
-      "due": null,
-      "status": "WAITING_OWNER",
+      "due": "2026-12-12",
+      "status": "DONE",
       "doc": "launch-direct"
     },
     {
@@ -317,7 +317,7 @@ export const ADS_REGISTRY: AdsRegistry = {
       "title": "Создать кампании с показами Пн—Пт 10:00—19:00, загрузить объявления, модерация",
       "owner": "Владелец",
       "due": null,
-      "status": "PLANNED",
+      "status": "IN_PROGRESS",
       "doc": "launch-direct"
     },
     {
