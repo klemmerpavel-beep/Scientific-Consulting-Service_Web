@@ -107,9 +107,13 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Два коммита: сценарий сравнивает свёртки макетов выкаченного
+          # коммита и его родителя — прежнего состояния main (Р-1030).
+          fetch-depth: 2
           sparse-checkout: |
             tools/indexnow.mjs
             app/scripts/indexnow.mjs
+            app/content/page-dates.generated.ts
           sparse-checkout-cone-mode: false
 
       - name: Яндексу сообщены изменённые страницы (IndexNow)
