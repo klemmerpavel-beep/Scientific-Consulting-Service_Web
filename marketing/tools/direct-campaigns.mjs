@@ -10,11 +10,15 @@
  * - фразы, которые гасит собственное минус-слово кампании;
  * - формулировки, запрещённые п. 10 ст. 7 38-ФЗ по разбору Р-549, и
  *   «работаем с 2016 года» о компании (Р-01: ООО зарегистрировано в 2025);
- * - якоря посадочных страниц в макетах.
+ * - якоря посадочных страниц в макетах;
+ * - страницу группы, если она задана (Р-1027): она есть в карте сайта, и
+ *   заявка с неё ведёт на форму страницы кампании.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+
+import { PAGE_LAYOUTS } from '../../app/scripts/seo-sync.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const SOURCE = path.join(ROOT, 'marketing', 'campaigns', 'direct.json');
@@ -61,6 +65,9 @@ export const BANNED = [
 ];
 
 const MARKUP = { STU: 'StudentsPage.dc.html', PG: 'MainPage.dc.html' };
+
+/** Макет страницы по её адресу — из перечня страниц карты сайта. */
+const LAYOUT_OF = Object.fromEntries(PAGE_LAYOUTS);
 
 /**
  * Расписание показов — рабочее время ответа менеджера, одно с сайтом
@@ -186,7 +193,20 @@ export function validateCampaigns(source, { root = ROOT } = {}) {
       check(!groups.has(group.name), `${where}: группа повторяется`);
       groups.add(group.name);
       check(group.name.startsWith(`${campaign.direction}_`), `${where}: имя группы начинается не с ${campaign.direction}_`);
-      anchor(group.anchor, where);
+      if (group.page === undefined) {
+        anchor(group.anchor, where);
+      } else {
+        // Страница группы (Р-1027): группа с узким запросом ведёт на посадочную
+        // своего кластера, а не на общий раздел страницы кампании. Заявка с
+        // посадочной обязана вести на форму страницы кампании — иначе клик
+        // студенческой кампании привёл бы к форме «Аспирантам», и наоборот.
+        const layout = LAYOUT_OF[group.page];
+        check(Boolean(layout) && group.page !== campaign.page, `${where}: страница группы ${group.page} — не посадочная из карты сайта`);
+        const file = layout ? path.join(root, 'design', `${layout}.dc.html`) : '';
+        const own = file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+        check(own.includes(`id="${group.anchor}"`), `${where}: якоря #${group.anchor} нет на ${group.page}`);
+        check(own.includes(`href=".${campaign.page}.html#request"`), `${where}: заявка с ${group.page} ведёт не на форму ${campaign.page}`);
+      }
       check((group.phrases ?? []).length > 0, `${where}: нет фраз`);
       const phrases = group.phrases ?? [];
       check(phrases.length > 0 && phrases.length <= LIMITS.groupPhrases, `${where}: фраз ${phrases.length}, нужно от 1 до ${LIMITS.groupPhrases}`);

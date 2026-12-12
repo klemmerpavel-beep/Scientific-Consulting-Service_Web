@@ -32,7 +32,12 @@ services:
       context: ../app
       args:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:?публичный адрес обязателен}
-        NEXT_PUBLIC_METRIKA_ID: ${NEXT_PUBLIC_METRIKA_ID:-}
+        # Номер счётчика Метрики (Р-1029). Значение по умолчанию — счётчик
+        # владельца: он включается выкатом, без правки deploy/.env на сервере.
+        # Номер не секрет — он виден в коде любой страницы. Другой номер
+        # задаётся строкой в deploy/.env; выключить счётчик — убрать значение
+        # по умолчанию здесь и строку в deploy/.env, затем выкат.
+        NEXT_PUBLIC_METRIKA_ID: ${NEXT_PUBLIC_METRIKA_ID:-114837985}
         NEXT_PUBLIC_FEEDBACK_WIDGET: ${NEXT_PUBLIC_FEEDBACK_WIDGET:-}
         # Базовый образ. Скрипт выката подтягивает его заранее и подставляет
         # сюда локальную метку, чтобы сборка не ходила в Docker Hub и не
