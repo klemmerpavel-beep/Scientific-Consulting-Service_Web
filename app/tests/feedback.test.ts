@@ -5,7 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -19,7 +19,6 @@ import {
   areaOf,
   autoSeverity,
   deviceOf,
-  feedbackEnabled,
   parseWidth,
   pathTemplate,
   prepareFeedback,
@@ -265,17 +264,6 @@ describe('сигнатуры снимка', () => {
   });
 });
 
-describe('выключатель', () => {
-  it('off — выключено, прочее и отсутствие — включено', () => {
-    assert.equal(feedbackEnabled('off'), false);
-    assert.equal(feedbackEnabled(' OFF '), false);
-    assert.equal(feedbackEnabled(undefined), true);
-    assert.equal(feedbackEnabled(''), true);
-    assert.equal(feedbackEnabled('on'), true);
-    assert.equal(feedbackEnabled('1'), true);
-  });
-});
-
 describe('приём запроса', () => {
   type Saved = { text: unknown; path: unknown; width: unknown; screenshot: Uint8Array | null };
 
@@ -425,13 +413,9 @@ describe('устройство маршрута и виджета', () => {
   const code = (text: string) =>
     text.replace(/\{\/\*[\s\S]*?\*\/\}/gu, '').replace(/\/\*[\s\S]*?\*\//gu, '').replace(/^\s*\/\/.*$/gmu, '');
 
-  it('маршрут: nodejs, динамический, приём через общий разбор, без cookies и сессии', () => {
-    const route = code(read('src', 'app', 'api', 'feedback', 'route.ts'));
-    assert.match(route, /export const runtime = 'nodejs';/u);
-    assert.match(route, /export const dynamic = 'force-dynamic';/u);
-    assert.match(route, /receiveFeedback\(request,/u);
-    assert.match(route, /enabled: feedbackEnabled\(\)/u);
-    assert.doesNotMatch(route, /cookies|currentActor|session|user-agent/iu);
+  it('приёма замечаний нет: маршрут /api/feedback снят вместе с кнопкой, выгрузка исполнителю осталась (Р-1050)', () => {
+    assert.equal(existsSync(path.join(APP, 'src', 'app', 'api', 'feedback', 'route.ts')), false);
+    assert.equal(existsSync(path.join(APP, 'src', 'app', 'api', 'feedback', 'export', 'route.ts')), true);
   });
 
   it('приём и служба не пишут адрес и строку браузера', () => {
@@ -442,33 +426,12 @@ describe('устройство маршрута и виджета', () => {
     assert.doesNotMatch(code(create), /\bip\b|userAgent|actor/iu);
   });
 
-  it('виджет: без cookies, подпись кнопки, диалог, только шаблон пути', () => {
-    const widget = read('src', 'components', 'FeedbackWidget.tsx');
-    assert.match(widget, /credentials: 'omit'/u);
-    assert.match(widget, /aria-label="Оставить замечание"/u);
-    assert.match(widget, /role="dialog"/u);
-    assert.match(widget, /aria-modal="true"/u);
-    assert.match(widget, /Замечание о странице/u);
-    assert.match(widget, /data\.set\('path', template\)/u);
-    assert.match(widget, /accept="image\/png,image\/jpeg,image\/webp"/u);
-    assert.match(widget, /cubic-bezier\(\.2,0,\.2,1\)/u);
-    assert.match(widget, /prefers-reduced-motion:reduce/u);
-    assert.match(widget, /@media print\{\.pd-fb\{display:none!important\}\}/u);
-    // Поле снимка — только на страницах сайта.
-    assert.match(widget, /\{site \? \(/u);
-  });
-
-  it('на сайте замечания — только по адресу с ?zamechaniya до закрытия вкладки, в кабинете — всегда (Р-1036, В-8)', () => {
-    const widget = read('src', 'components', 'FeedbackWidget.tsx');
-    assert.match(widget, /export const REMARKS_PARAM = 'zamechaniya';/u);
-    assert.match(widget, /const remarks = ENABLED && !PREVIEW && \(!site \|\| asked\);/u);
-    assert.match(widget, /new URLSearchParams\(window\.location\.search\)\.has\(REMARKS_PARAM\)/u);
-    assert.match(widget, /window\.sessionStorage\.setItem\(REMARKS_KEY, '1'\)/u);
-    assert.doesNotMatch(widget, /localStorage/u);
-    // Выключатель снимает только замечания: «Связаться» от него не зависит.
-    const main = widget.slice(widget.indexOf('export default function FeedbackWidget'), widget.indexOf('function Remarks'));
-    assert.match(main, /if \(!showsContact\(pathname\)\) return remarks \? <Remarks[^>]*docked=\{false\} \/> : null;/u);
-    assert.match(main, /\{remarks \? <Remarks [^>]*docked \/> : null\}\s*<ContactButton \/>/u);
+  it('кнопки замечаний нет ни на сайте, ни в кабинете; ?zamechaniya ничего не открывает (Р-1050)', () => {
+    const widget = code(read('src', 'components', 'FeedbackWidget.tsx'));
+    assert.doesNotMatch(widget, /Оставить замечание|Замечание о странице|\/api\/feedback|zamechaniya|sessionStorage|function Remarks/u);
+    assert.doesNotMatch(widget, /feedbackEnabled|NEXT_PUBLIC_FEEDBACK_WIDGET/u);
+    // В кабинете угол пуст: кнопка «Связаться» стоит только на страницах сайта.
+    assert.match(widget, /if \(!showsContact\(pathname\)\) return null;/u);
   });
 
   it('виджет подключён в общей разметке рядом с Метрикой', () => {
