@@ -127,9 +127,22 @@ const nextConfig = {
          */
         async redirects() {
           return [
+            // Прежний адрес «Аспирантам» (Р-1037): страница живёт на /main.
+            // Правила здесь сопоставляются без учёта регистра — /Aspirantam
+            // попадает сюда же. Перевод заглавных букв в строчные — не здесь,
+            // а в proxy.ts: правило /Main → /main совпало бы и с /main.
+            { source: '/aspirantam', destination: '/main', permanent: true },
             {
               source: '/cabinet-preview',
               destination: '/cabinet-preview/index.html',
+              permanent: false,
+            },
+            // Демо-кабинет для посетителей (Р-1033, Р-1044): каталожный адрес
+            // — на вход копии, «Мои работы» клиента. Адрес с косой чертой на
+            // конце Next сперва приводит к этому же виду.
+            {
+              source: '/demo-cabinet',
+              destination: '/demo-cabinet/projects/index.html',
               permanent: false,
             },
           ];

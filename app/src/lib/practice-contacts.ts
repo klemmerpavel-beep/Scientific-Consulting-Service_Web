@@ -9,3 +9,13 @@
 export const PRACTICE_EMAIL = 'info.prodisser@gmail.com';
 
 export const PRACTICE_PHONE = '+7 495 456 43 23';
+
+/** Номер для ссылки `tel:` — тот же телефон без пробелов. */
+export const PRACTICE_PHONE_HREF = `tel:${PRACTICE_PHONE.replace(/\s+/gu, '')}`;
+
+/**
+ * Telegram практики — та же ссылка, что в подвале страниц и на «Контактах»
+ * (Р-1015, Р-1026). Сайт в мессенджер ничего не передаёт: ни названия
+ * страницы, ни текста (`?text=`, `?start=` не ставятся, Р-1035, Р-1036).
+ */
+export const PRACTICE_TELEGRAM = 'https://t.me/prodisser';

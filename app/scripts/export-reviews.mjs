@@ -24,13 +24,9 @@ import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { cell } from './csv-cell.mjs';
+// Названия страниц — из общего перечня приёма и кабинета (Р-1046).
+import { leadSourceName } from '../src/lib/lead-sources.ts';
 
-const SOURCE_LABEL = {
-  landing: 'Посадочная',
-  postgrad: 'Аспирантам',
-  students: 'Студентам',
-  business: 'Компаниям',
-};
 
 
 const connectionString = process.env.DATABASE_URL;
@@ -60,7 +56,7 @@ try {
   const records = [
     ...rows.map((r) => ({
       at: r.createdAt,
-      cells: [SOURCE_LABEL[r.source] ?? r.source, r.name ?? '', r.message ?? '', r.publishAllowed ? 'да' : 'нет', r.status ?? '', r.notes ?? '', r.id],
+      cells: [leadSourceName(r.source), r.name ?? '', r.message ?? '', r.publishAllowed ? 'да' : 'нет', r.status ?? '', r.notes ?? '', r.id],
     })),
     ...ratings.map((r) => ({
       at: r.createdAt,

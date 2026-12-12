@@ -4,8 +4,8 @@
  * Логика живёт в макете design/ToolsPage.dc.html и переносится в компонент
  * дословно, поэтому проверяется сам сценарий макета: класс выполняется с
  * заглушкой DCLogic, и записи сверяются с образцами. Отдельно охраняются
- * границы страницы: введённое не уходит на сервер (нет обработчиков submit*,
- * сетевых вызовов и хранилищ), маршрут открыт поиску и стоит в карте сайта,
+ * границы страницы: введённое в оформитель не уходит на сервер (обработчик
+ * submit* один — у формы заявки Р-1046; сетевых вызовов и хранилищ нет), маршрут открыт поиску и стоит в карте сайта,
  * макет входит в перенос CI.
  */
 
@@ -117,11 +117,15 @@ describe('записи по ГОСТ Р 7.0.100-2018', () => {
 });
 
 describe('границы страницы «Инструменты»', () => {
-  it('введённое не уходит с устройства', () => {
-    assert.doesNotMatch(script, /\bsubmit\w*\s*:/u, 'обработчик submit* перенос обернёт в отправку заявки');
+  it('введённое в оформитель не уходит с устройства; на сервер уходит только форма заявки раздела #request (Р-1046)', () => {
+    // Обработчик submit* перенос оборачивает в отправку заявки: он один — у формы заявки.
+    assert.deepEqual([...script.matchAll(/\b(submit\w*)\s*:/gu)].map((m) => m[1]), ['submit']);
+    const forms = [...html.matchAll(/<form[^>]*onSubmit="\{\{ (\w+) \}\}"/gu)].map((m) => m[1]);
+    assert.deepEqual(forms, ['addEntry', 'submit'], 'форма оформителя — addEntry, не submit*');
+    assert.ok(html.indexOf('<section id="request"') < html.indexOf('onSubmit="{{ submit }}"'), 'форма заявки — в разделе #request');
     assert.doesNotMatch(script, /\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB/u);
     const tsx = read('app/src/components/pages/ToolsPage.tsx');
-    assert.match(tsx, /const LEAD_THANKS: Record<string, string> = \{\};/u, 'у страницы нет форм заявки');
+    assert.match(tsx, /const LEAD_THANKS: Record<string, string> = \{\n  "submit": "Заявка принята\."\n\};/u);
   });
 
   it('маршрут открыт поиску и стоит в карте сайта', () => {
@@ -138,8 +142,9 @@ describe('границы страницы «Инструменты»', () => {
   });
 
   it('макет входит в перенос CI и навыка', () => {
-    assert.match(read('.github/workflows/ci.yml'), /"ToolsPage:ToolsPage:landing"/u);
-    assert.match(read('.claude/skills/prodisser-visual-style/scripts/sync-check.sh'), /ToolsPage:ToolsPage:landing/u);
+    // Источник заявки — страница (Р-1046).
+    assert.match(read('.github/workflows/ci.yml'), /"ToolsPage:ToolsPage:tools"/u);
+    assert.match(read('.claude/skills/prodisser-visual-style/scripts/sync-check.sh'), /ToolsPage:ToolsPage:tools/u);
     assert.match(read('CONTRIBUTING.md'), /`design\/ToolsPage\.dc\.html` \| `ToolsPage\.tsx` \| `\/tools`/u);
   });
 

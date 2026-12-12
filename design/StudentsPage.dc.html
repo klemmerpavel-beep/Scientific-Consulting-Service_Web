@@ -131,7 +131,7 @@ body{margin:0;background:var(--pd-ink-inverse)}h1,h2,h3{text-wrap:balance}p,li{t
 @media (max-width:480px){.pd-task{padding:16px 16px 0!important}.pd-task-does{padding-top:12px!important}.pd-task-to{margin-top:14px!important;padding:12px 0 16px!important}}
 @media (max-width:1024px){.sp-orbit{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;aspect-ratio:auto!important;width:100%}.sp-orbit>.sp-ring,.sp-orbit>.sp-dot,.sp-orbit>.sp-core{display:none!important}.sp-orbit>.sp-crew{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-width:0!important}.sp-offer{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:768px){.sp-hero,.sp-req,.sp-faq,.sp-team{grid-template-columns:minmax(0,1fr)}.sp-after{grid-template-columns:minmax(0,1fr)}}
-/* Меню разделов уходит под кнопку ниже 1200 px: с пунктами «Стать экспертом» и «Личный кабинет» строка шире (Р-588). */
+/* Меню разделов уходит под кнопку ниже 1200 px (Р-588). Р-1038 снял пункт «Стать экспертом», порог прежний: возврат порогов — отдельная правка облика. */
 @media (max-width:1200px){.sp-nav{position:absolute;right:0;top:64px;flex-direction:column;align-items:stretch;gap:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:10px 14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);min-width:220px}.sp-nav[hidden]{display:none!important}.sp-burger{display:inline-flex}}
 /* Подпись раздела на узком экране — под заголовком слева, а не прижатой вправо строкой (Р-250). */
 @media (max-width:768px){.sp-sub{text-align:left!important;margin-left:0!important}}
@@ -270,8 +270,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <a href="#cost" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Смета</a>
 <a href="#route" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Этапы работы</a>
 <a href="#norm" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Нормоконтроль</a>
-<!-- «Стать экспертом» и «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, решение Р-588). -->
-<a href="./experts.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Стать экспертом</a>
+<!-- «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, Р-588). Р-1038: «Стать экспертом» из меню снят, вход на «Экспертам» — ссылкой в подвале. -->
 <a href="./cabinet.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Личный кабинет</a>
 </nav>
 <a data-pd-stick-cta class="sp-cta" href="#request" style="display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:13px;font-weight:600;padding:12px 24px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку</a>
@@ -310,7 +309,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <sc-if value="{{ sentTop }}" hint-placeholder-val="{{ false }}">
 <div role="status" tabindex="{{ -1 }}" data-sent="top" style="flex:1 1 100%;display:flex;gap:8px;align-items:flex-start;background:var(--pd-ok-bg);border:1px solid var(--pd-ok-border);border-radius:10px;padding:12px 16px">
 <span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;margin-top:2px;background:var(--pd-ok-ink);-webkit-mask:{{ checkMask }};mask:{{ checkMask }}"></span>
-<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята. Ответим в рабочее время, Пн—Пт 10:00—19:00.</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята.</span>
 </div>
 <div data-next="top" style="margin-top:12px;flex:1 1 100%;border:1px solid var(--pd-border);border-radius:10px;background:var(--pd-surface-quiet);padding:12px 16px">
 <span style="display:block;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink);margin-bottom:8px">Что будет дальше</span>
@@ -706,6 +705,11 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </sc-for>
 </ul>
 </div>
+<!-- Р-1041 (решение владельца 29.11.2026, предложение аудита 3.6; ответы 30.11 и 02.12.2026): «Открыть демо-кабинет» — вторичная кнопка (Р-627) под вкладками, ссылка в новой вкладке на копию кабинета с экранами клиента (Р-1033, Р-1044). Адрес относительный: от страницы в корне сайта и от страницы витрины в подпапке он приводит в /demo-cabinet/ своего сайта. -->
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+<a class="pd-demo" href="../demo-cabinet/projects/index.html" target="_blank" rel="noopener" aria-describedby="pd-demo-note" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;box-sizing:border-box;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;text-decoration:none;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Открыть демо-кабинет<span aria-hidden="true" style="width:15px;height:15px;flex:0 0 15px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/external-link.svg') center/contain no-repeat;mask:url('./assets/icons/external-link.svg') center/contain no-repeat"></span></a>
+<p id="pd-demo-note" class="pd-demo-note" style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">Демонстрация на вымышленных данных, откроется в новой вкладке</p>
+</div>
 <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--pd-border);display:flex;flex-direction:column;gap:8px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">{{ inStep }}</span>
@@ -849,7 +853,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 
-<section id="request" class="sp-pad" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
+<section id="request" data-pd-rq-title="Заявка: диплом и ВКР" class="sp-pad" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px">
 <div style="display:flex;flex-direction:column;gap:8px">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Заявка</span>
@@ -892,7 +896,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <sc-if value="{{ sentMain }}" hint-placeholder-val="{{ false }}">
 <div role="status" tabindex="-1" data-sent="main" style="display:flex;gap:8px;align-items:flex-start;background:var(--pd-ok-bg);border:1px solid var(--pd-ok-border);border-radius:10px;padding:12px 16px">
 <span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;margin-top:2px;background:var(--pd-ok-ink);-webkit-mask:{{ checkMask }};mask:{{ checkMask }}"></span>
-<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята. Ответим в рабочее время и предложим время консультации.</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята. Предложим время консультации.</span>
 </div>
 <div data-next="main" style="margin-top:12px;border:1px solid var(--pd-border);border-radius:10px;background:var(--pd-surface-quiet);padding:12px 16px">
 <span style="display:block;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink);margin-bottom:8px">Что будет дальше</span>
@@ -1032,6 +1036,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <span style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-width:0">
 <a href="./tools.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Оформить список литературы по ГОСТ</a>
 <a href="./contacts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Контакты</a>
+<a href="./experts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Стать экспертом</a>
 <a href="./offer.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Публичная оферта</a>
 <a href="./privacy.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Политика конфиденциальности</a>
 <a href="./consent.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Обработка персональных данных</a>

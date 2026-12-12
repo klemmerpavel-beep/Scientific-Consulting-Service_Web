@@ -7,7 +7,10 @@
  *              появляется .pd-stick с видимой кнопкой; кнопка «#request»
  *              раскрывает окно заявки (form.pd-rq-open[role=dialog]), фокус
  *              внутри, прокрутка заблокирована, Escape закрывает окно
- *              (Р-484, Р-609, Р-612); кнопка с другим якорем (анкета
+ *              (Р-484, Р-609, Р-612); до 480 px окно открывается на
+ *              экране 390 × 664 (iPhone 13), кнопка отправки видна в окне
+ *              без прокрутки и после прокрутки окна до середины (Р-1034);
+ *              кнопка с другим якорем (анкета
  *              «Экспертам») ставит цель под полосу; без метки полосы нет;
  *   якоря    — при показанной полосе ни одна цель ссылки «#…» не уходит
  *              под полосу (Р-623);
@@ -106,6 +109,22 @@ for (const p of PATHS) {
         else {
           if (!dlg.focus) fail('фокус не внутри окна заявки');
           if (!dlg.lock) fail('прокрутка страницы под окном не заблокирована');
+          // Р-1034: кнопка отправки закреплена у низа окна — на телефоне видна без прокрутки окна.
+          if (w <= 480) {
+            await page.setViewportSize({ width: w, height: 664 });
+            await page.waitForTimeout(200);
+            const foot = await page.evaluate(() => {
+              const f = document.querySelector('form.pd-rq-open');
+              const seen = () => { const r = f.getBoundingClientRect(); const b = f.querySelector('[type="submit"]').getBoundingClientRect();
+                return b.top >= r.top && b.bottom <= r.bottom + 0.5 && b.bottom <= innerHeight; };
+              const atOpen = seen();
+              f.scrollTop = (f.scrollHeight - f.clientHeight) / 2;
+              return new Promise((res) => requestAnimationFrame(() => res({ atOpen, mid: seen(), bottom: Math.round(f.querySelector('[type="submit"]').getBoundingClientRect().bottom), win: Math.round(f.getBoundingClientRect().bottom) })));
+            });
+            if (!foot.atOpen || !foot.mid) fail(`окно на ${w} × 664: кнопка отправки вне окна (низ ${foot.bottom} px, окно до ${foot.win} px)`);
+            else info(`окно на ${w} × 664: кнопка отправки в окне (низ ${foot.bottom} px, окно до ${foot.win} px)`);
+            await page.setViewportSize({ width: w, height: 900 });
+          }
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
           const closed = await page.evaluate(() => !document.querySelector('form.pd-rq-open') && !document.documentElement.classList.contains('pd-rq-lock'));

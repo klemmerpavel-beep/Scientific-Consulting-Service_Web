@@ -69,11 +69,15 @@ describe('посадочная: первый экран по варианту А
     assert.equal(plate.replace('pd-proof', 'sp-proof').trim(), ref.trim(), 'плашка расходится с плашкой «Студентам» (Р-855)');
   });
 
-  it('h1 прежний, мера 24ch, подсветка по §3.4; поля первого экрана — 32 и 20 px', () => {
+  it('h1 по Р-1039, мера 24ch, подсветка по §3.4; поля первого экрана — 32 и 20 px', () => {
     const hero = heroOf(html);
     const h1 = /<h1 style="([^"]*)">([\s\S]*?)<\/h1>/u.exec(hero);
     assert.ok(h1);
-    assert.equal(plain(h1[2]), 'ProDisser — научный консалтинг для студентов, аспирантов, молодых учёных и компаний');
+    // Р-1039 (ответ владельца на В-1 30.11.2026: «От разбора до защиты»):
+    // h1 называет результат, подсветка — «Научное сопровождение»; прежде —
+    // «ProDisser — научный консалтинг для студентов, аспирантов, молодых учёных и компаний».
+    assert.equal(plain(h1[2]), 'Научное сопровождение диссертации, диплома и НИОКР: от разбора до защиты');
+    assert.match(h1[2], /<span style="position:relative">Научное сопровождение<\/span><\/span> диссертации, диплома и НИОКР: от разбора до защиты/u, 'подсветка или неразрывные пробелы не по Р-1039');
     assert.match(h1[1], /max-width:24ch/u);
     assert.match(h1[2], /<span style="background:var\(--pd-accent-mark\);border-radius:6px;padding:2px 0;box-shadow:-\.1em 0 0 var\(--pd-accent-mark\),\.1em 0 0 var\(--pd-accent-mark\);mix-blend-mode:multiply;/u);
     assert.doesNotMatch(h1[2], /margin-left:-10px/u);

@@ -1,3 +1,5 @@
+import { LEAD_SOURCES } from '../lead-sources.ts';
+
 /**
  * Человеческие названия страницы-источника и состояния обращения.
  *
@@ -8,12 +10,17 @@
  * расхождение он принимает за разные вещи.
  *
  * Названия сверены с сайтом: раздел обращается к компаниям, а не к бизнесу.
+ *
+ * Страницы сайта — из общего перечня `lib/lead-sources.ts` (Р-1046, Р-1032):
+ * с посадочными услуг страниц с формой семнадцать, и вторая таблица в
+ * кабинете разошлась бы с приёмом и доставкой при первой новой странице.
+ * Кабинет — не страница сайта, его название остаётся здесь. Прежнее
+ * «Посадочная» у кода `landing` (главная) стало «Главная»: посадочных теперь
+ * одиннадцать, и старое название читалось бы как любая из них. Старые
+ * заявки получают новое название без миграции — код в базе прежний.
  */
 export const LEAD_SOURCE_LABEL: Record<string, string> = {
-  landing: 'Посадочная',
-  postgrad: 'Аспирантам',
-  students: 'Студентам',
-  business: 'Компаниям',
+  ...Object.fromEntries(LEAD_SOURCES.map((source) => [source.code, source.label])),
   cabinet: 'Из кабинета',
 };
 
@@ -30,14 +37,27 @@ export const LEAD_STATUS_LABEL: Record<string, string> = {
 /**
  * Форма на странице, из которой пришла заявка (поле `form`, К-3, Р-593).
  * Сайт пишет её по месту формы: первый экран, основная форма, форма внизу
- * страницы; кабинет и форма без своего имени пишут `request`.
+ * страницы; кабинет и форма без своего имени пишут `request`. Заявка,
+ * отправленная из окна заявки, пишется с `dialog` (Р-1046, Р-1032): форма
+ * та же, что на странице, но открыта кнопкой шапки, полосы или первого
+ * экрана.
  */
 export const LEAD_FORM_LABEL: Record<string, string> = {
   top: 'Первый экран',
   main: 'Основная форма',
   bottom: 'Внизу страницы',
   request: 'Основная форма',
+  dialog: 'Окно заявки',
 };
+
+/**
+ * Название из таблицы; ключ — только собственный. Прежде код `toString`
+ * или `constructor` из базы или из адреса отбора находил функцию прототипа
+ * объекта вместо строки (Р-1032).
+ */
+function labelFrom(table: Readonly<Record<string, string>>, value: string): string {
+  return Object.hasOwn(table, value) ? table[value]! : value;
+}
 
 /**
  * Неизвестное значение возвращается как есть, а не заменяется прочерком:
@@ -45,15 +65,15 @@ export const LEAD_FORM_LABEL: Record<string, string> = {
  * должен увидеть его код, а не пустое место.
  */
 export function leadSourceLabel(value: string): string {
-  return LEAD_SOURCE_LABEL[value] ?? value;
+  return labelFrom(LEAD_SOURCE_LABEL, value);
 }
 
 export function leadStatusLabel(value: string): string {
-  return LEAD_STATUS_LABEL[value] ?? value;
+  return labelFrom(LEAD_STATUS_LABEL, value);
 }
 
 export function leadFormLabel(value: string): string {
-  return LEAD_FORM_LABEL[value] ?? value;
+  return labelFrom(LEAD_FORM_LABEL, value);
 }
 
 /**
