@@ -68,7 +68,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </span>
 </header>
 <main id="main" class="doc-pad" style="max-width:1220px;margin:0 auto;padding:clamp(28px,4vw,48px) 30px 0">
-<!-- Р-1023: посадочная под кластер «подготовка к защите диплома: доклад, презентация» (семантическое ядро, группа «Защита»; ответ владельца на квиз 28.11.2026: «Четыре посадочные»). Утверждения — из принятых текстов «Студентам»: этапы «Замечания и защита» и «Доклад к защите» раздела «Этапы», карточка «Разбор перед предзащитой», «Шесть случаев», ответы «Вопросов». Своя форма заявки — Р-1029 (копия нижней формы «Студентам», источник «zashchita-diploma»). -->
+<!-- Р-1023: посадочная под кластер «подготовка к защите диплома: доклад, презентация» (семантическое ядро, группа «Защита»; ответ владельца на квиз 28.11.2026: «Четыре посадочные»). Утверждения — из принятых текстов «Студентам»: этапы «Замечания и защита» и «Доклад к защите» раздела «Этапы», карточка «Разбор перед предзащитой», «Шесть случаев», ответы «Вопросов». Своя форма заявки — Р-1046 (копия нижней формы «Студентам», источник «zashchita-diploma»). -->
 <section>
 <nav aria-label="Навигационная цепочка" style="margin:0 0 12px">
 <ol style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
@@ -172,7 +172,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </section>
 
 <section id="request" data-pd-rq-title="Заявка: защита диплома" aria-labelledby="zd-more" class="sv-more" style="margin-top:clamp(56px,6vw,88px);scroll-margin-top:24px;background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:start">
-<!-- Р-1029: своя форма заявки — копия нижней формы «Студентам» поле в поле (тексты отметок и CONSENT_VERSION прежние); источник заявки — код страницы «zashchita-diploma». Окно заявки показывает эту же форму. Маршруты — под абзацем слева. -->
+<!-- Р-1046: своя форма заявки — копия нижней формы «Студентам» поле в поле (тексты отметок и CONSENT_VERSION прежние); источник заявки — код страницы «zashchita-diploma». Окно заявки показывает эту же форму. Маршруты — под абзацем слева. -->
 <div style="display:flex;flex-direction:column;gap:8px;max-width:60ch">
 <span style="display:block;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);margin-bottom:4px">Заявка</span>
 <h2 id="zd-more" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink)">Пришлите тему и дату защиты — назовём объём подготовки</h2>
@@ -283,7 +283,7 @@ class Component extends DCLogic {
       ['Когда и как платить?', 'По этапам. Стоимость этапов фиксируется в Задании; каждый этап вы принимаете отдельно и оплачиваете следующий только после приёмки.']
     ];
     return {
-      // Форма заявки (Р-1029) — копия нижней формы «Студентам»: поля, порядок,
+      // Форма заявки (Р-1046) — копия нижней формы «Студентам»: поля, порядок,
       // обязательность, подсказки и отметки согласия те же; источник — эта страница.
       terms: ['Срок пока не назначен', 'До защиты меньше месяца', '1—2 месяца', '2—3 месяца', 'Больше трёх месяцев'].map(label => ({ label })),
       contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({

@@ -39,7 +39,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .ct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.ct-dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24px}
 @media (max-width:1024px){.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ct-grid{grid-template-columns:minmax(0,1fr)}.ct-dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.ct-dl dd{margin-bottom:12px!important}}
-@media print{.ct-card{border:0!important;padding:0!important}}/* Форма заявки (Р-1029) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
+@media print{.ct-card{border:0!important;padding:0!important}}/* Форма заявки (Р-1046) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
 @media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
 
 .x1:hover{background:rgba(180,201,229,.34) !important}
@@ -67,7 +67,7 @@ class ContactsPageView extends React.Component<any, any> {
  state = { contact: 0, sent: false };
  renderVals(){
  return {
-      // Форма заявки (Р-1029) — копия нижней формы главной: поля, порядок и отметки согласия те же,
+      // Форма заявки (Р-1046) — копия нижней формы главной: поля, порядок и отметки согласия те же,
       // без скрытого поля направления; источник — эта страница.
       contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
         label, active: i === this.state.contact, inactive: i !== this.state.contact,

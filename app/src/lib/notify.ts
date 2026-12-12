@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import { leadNumberLabel } from './cabinet/lead-labels.ts';
 import type { Lead } from './lead-schema';
-// Названия страниц — из общего перечня (Р-1029): прежняя таблица здесь
+// Названия страниц — из общего перечня (Р-1046): прежняя таблица здесь
 // называла «Компаниям» «Бизнесу», а кабинет — «Компаниям».
 import { leadSourceName } from './lead-sources.ts';
 

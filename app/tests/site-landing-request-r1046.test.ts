@@ -1,5 +1,5 @@
 /**
- * Своя форма заявки на посадочных услуг (решение Р-1029; аудит конверсии
+ * Своя форма заявки на посадочных услуг (решение Р-1046; аудит конверсии
  * 29.11.2026, пункты 1.1 и 2.2; ответ владельца 29.11.2026, указание
  * 30.11.2026 «принято. приступить к работе»).
  *
@@ -99,7 +99,7 @@ function thanks(form: string): string {
 /** Список вариантов выбора из логики макета (`terms`, `needs`). */
 const optionList = (html: string, key: string) => new RegExp(`\\n      ${key}: (\\[[^\\n]*\\])\\.map\\(label => \\(\\{ label \\}\\)\\),`, 'u').exec(html)?.[1];
 
-describe('своя форма заявки на посадочных (Р-1029)', () => {
+describe('своя форма заявки на посадочных (Р-1046)', () => {
   for (const c of LANDING_FORMS) {
     const design = read('design', `${c.design}.dc.html`);
     const tsx = read('app', 'src', 'components', 'pages', `${c.design}.tsx`);

@@ -56,7 +56,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .pd-lift{transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1)}
 .pd-lift:hover,.pd-lift:focus-visible{transform:translateY(-5px)!important;box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
 @media (prefers-reduced-motion:reduce){html .pd-lift{transition:none!important}html .pd-lift:hover,html .pd-lift:focus-visible{transform:none!important}}
-/* Форма заявки (Р-1029) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
+/* Форма заявки (Р-1046) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
 @media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
 </style>
 </helmet>
@@ -256,7 +256,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
 <a class="pd-lift tl-route" href="./students.html#norm"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/file-text.svg') center/contain no-repeat;mask:url('./assets/icons/file-text.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Диплом и ВКР: семь причин возврата с нормоконтроля</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 <a class="pd-lift tl-route" href="./main.html#services"><span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-degree.svg') center/contain no-repeat;mask:url('./assets/icons/pd-degree.svg') center/contain no-repeat"></span></span><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Диссертация: нормоконтроль по ГОСТ и требованиям ВАК</span><span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
-<!-- Р-1029: на месте кнопки к форме главной — своя форма, копия нижней формы главной (без поля направления); источник заявки — «tools». -->
+<!-- Р-1046: на месте кнопки к форме главной — своя форма, копия нижней формы главной (без поля направления); источник заявки — «tools». -->
 <form class="pd-bform" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" onSubmit="{{ submit }}">
 <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
 <div role="group" aria-label="Способ связи для заявки" style="display:inline-flex;gap:4px;padding:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:999px;align-self:flex-start;flex:0 0 auto">
@@ -553,7 +553,7 @@ class Component extends DCLogic {
     }));
     const text = list.map((r) => `${r.num} ${r.raw}`).join('\n');
     return {
-      // Форма заявки (Р-1029) — копия нижней формы главной: поля, порядок и отметки согласия те же,
+      // Форма заявки (Р-1046) — копия нижней формы главной: поля, порядок и отметки согласия те же,
       // без скрытого поля направления; источник — эта страница.
       contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
         label, active: i === this.state.contact, inactive: i !== this.state.contact,

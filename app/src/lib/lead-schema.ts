@@ -21,7 +21,7 @@ export { FIELD_LABELS, RATE_LIMIT_MESSAGE } from './lead-messages.ts';
 
 /**
  * Страницы, с которых приходят заявки: перечень — в `lead-sources.ts`
- * (Р-1029). Код, которого там нет, отклоняется.
+ * (Р-1046). Код, которого там нет, отклоняется.
  */
 const SOURCES = LEAD_SOURCE_CODES;
 

@@ -22,7 +22,7 @@ import path from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { cell } from './csv-cell.mjs';
-// Названия страниц — из общего перечня приёма и кабинета (Р-1029).
+// Названия страниц — из общего перечня приёма и кабинета (Р-1046).
 import { leadSourceName } from '../src/lib/lead-sources.ts';
 
 
@@ -32,7 +32,7 @@ const FORM_LABEL = {
   top: 'Вверху страницы',
   bottom: 'Внизу страницы',
   main: 'Главная',
-  // Та же форма, открытая окном заявки (Р-1029).
+  // Та же форма, открытая окном заявки (Р-1046).
   dialog: 'Окно заявки',
 };
 

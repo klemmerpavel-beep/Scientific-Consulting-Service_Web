@@ -97,7 +97,7 @@ https://prodisser.ru/students?utm_source=yandex&utm_medium=cpc&utm_campaign={cam
 | Состав работ | `/students#services` | Диплом, ВКР, магистерская: разбор, проверка, нормоконтроль |
 
 Страницы групп (Р-1027, 29.11.2026): STU_DEFENSE ведёт на посадочную
-`/zashchita-diploma`, STU_MASTER — на `/magisterskaya-dissertaciya`. С Р-1029
+`/zashchita-diploma`, STU_MASTER — на `/magisterskaya-dissertaciya`. С Р-1046
 (30.11.2026) у посадочных своя форма — копия формы «Студентам»; заявка
 записывается с адресом посадочной.
 Остальные группы и быстрые ссылки ведут на «Студентам».

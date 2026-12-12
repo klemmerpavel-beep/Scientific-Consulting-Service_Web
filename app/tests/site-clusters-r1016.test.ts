@@ -9,8 +9,8 @@
  * - Формулировки — сопровождение, а не выполнение работы за автора
  *   (п. 10 ст. 7 закона «О рекламе», правило проекта о словах).
  * - Своей формы нет: состав полей форм заморожен, заявка ведёт на форму
- *   разводящей страницы. Р-1029 отменяет это правило: у посадочной своя
- *   форма — копия формы разводящей страницы (site-landing-request-r1029);
+ *   разводящей страницы. Р-1046 отменяет это правило: у посадочной своя
+ *   форма — копия формы разводящей страницы (site-landing-request-r1046);
  *   страницы, на которые форма уже перенесена, — FORM_PAGES.
  */
 
@@ -89,7 +89,7 @@ const CLUSTERS = [
   },
 ] as const;
 
-/** Посадочные со своей формой (Р-1029): все одиннадцать. */
+/** Посадочные со своей формой (Р-1046): все одиннадцать. */
 const FORM_PAGES: ReadonlySet<string> = new Set(['CandidatePage', 'NiokrPage', 'MasterPage', 'ArticlePage', 'NormPage', 'PatentPage', 'GrantPage', 'PredefensePage', 'ExpertisePage', 'DefensePage', 'RemarksPage']);
 
 /** Видимый текст без формы: форма — дословная копия формы разводящей страницы, тексты её отметок заморожены (152-ФЗ). */
@@ -136,7 +136,7 @@ for (const c of CLUSTERS) {
       assert.equal(loose, null, `обычный пробел после: ${loose?.slice(0, 8).join('|')}`);
     });
 
-    it(FORM_PAGES.has(c.design) ? 'своя форма (Р-1029): кнопка первого экрана ведёт к ней' : 'своей формы нет: кнопки ведут на форму разводящей страницы', () => {
+    it(FORM_PAGES.has(c.design) ? 'своя форма (Р-1046): кнопка первого экрана ведёт к ней' : 'своей формы нет: кнопки ведут на форму разводящей страницы', () => {
       if (FORM_PAGES.has(c.design)) {
         const cta = [...design.matchAll(/<a href="([^"]+)"([^>]*)>Оставить заявку</gu)].map((m) => [m[1], /^ data-pd-rq /u.test(m[2]!)]);
         assert.deepEqual(cta, [['#request', true]]);
@@ -181,7 +181,7 @@ for (const c of CLUSTERS) {
       assert.ok(read('app', 'src', 'app', 'sitemap.ts').includes(`{ path: '/${c.route}', priority: 0.8 },`));
       assert.ok(read('app', 'scripts', 'seo-sync.mjs').includes(`['/${c.route}', '${c.design}'],`));
       for (const file of [['.github', 'workflows', 'ci.yml'], ['CONTRIBUTING.md'], ['.claude', 'skills', 'prodisser-visual-style', 'scripts', 'sync-check.sh']]) {
-        // Четвёртый аргумент конвертера — источник заявки: у страницы со своей формой — её адрес (Р-1029).
+        // Четвёртый аргумент конвертера — источник заявки: у страницы со своей формой — её адрес (Р-1046).
         const source = FORM_PAGES.has(c.design) ? c.route : 'landing';
         assert.ok(read(...file).includes(`${c.design}:${c.design}:${source}`), file.join('/'));
       }

@@ -40,7 +40,7 @@ describe('шапка посадочных: кнопка заявки и закр
       assert.match(header, /<a href="\.\/cabinet\.html" class="pd-cabinet"[^>]*>Личный кабинет<\/a>/u);
       const cta = /<a data-pd-stick-cta class="sv-headcta" href="([^"]+)"[^>]*>Оставить заявку<\/a>/u.exec(header);
       assert.ok(cta, 'нет кнопки заявки в шапке');
-      // Своя форма (Р-1029) — к ней, окно заявки; до её переноса — на форму разводящей страницы.
+      // Своя форма (Р-1046) — к ней, окно заявки; до её переноса — на форму разводящей страницы.
       const own = html.includes('<section id="request"');
       assert.equal(cta[1], own ? '#request' : `./${parent}.html#request`);
       assert.ok(tsx.includes('data-pd-stick={true}') && tsx.includes('data-pd-stick-cta={true}'));

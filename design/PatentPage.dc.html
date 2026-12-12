@@ -68,7 +68,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </span>
 </header>
 <main id="main" class="doc-pad" style="max-width:1220px;margin:0 auto;padding:clamp(28px,4vw,48px) 30px 0">
-<!-- Р-1017: посадочная под кластер «патентный поиск, заявка на патент» по образцу Р-1016 (SEO-аудит 25.11.2026, П-2; ответ владельца на квиз 25.11.2026: «Принять, делать остальные»). Утверждения — из принятых текстов действующих страниц. Своя форма заявки — Р-1029 (копия нижней формы «Компаниям», источник «patent»). -->
+<!-- Р-1017: посадочная под кластер «патентный поиск, заявка на патент» по образцу Р-1016 (SEO-аудит 25.11.2026, П-2; ответ владельца на квиз 25.11.2026: «Принять, делать остальные»). Утверждения — из принятых текстов действующих страниц. Своя форма заявки — Р-1046 (копия нижней формы «Компаниям», источник «patent»). -->
 <section>
 <nav aria-label="Навигационная цепочка" style="margin:0 0 12px">
 <ol style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
@@ -171,7 +171,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </section>
 
 <section id="request" data-pd-rq-title="Заявка: патентный поиск" aria-labelledby="pt-more" class="sv-more" style="margin-top:clamp(56px,6vw,88px);scroll-margin-top:24px;background:var(--pd-accent-tint);border-radius:14px;padding:clamp(24px,3vw,36px);display:grid;gap:24px 40px;align-items:start">
-<!-- Р-1029: своя форма заявки — копия нижней формы «Компаниям» поле в поле (тексты отметок и CONSENT_VERSION прежние); источник заявки — код страницы «patent». Окно заявки показывает эту же форму. Маршруты — под абзацем слева. -->
+<!-- Р-1046: своя форма заявки — копия нижней формы «Компаниям» поле в поле (тексты отметок и CONSENT_VERSION прежние); источник заявки — код страницы «patent». Окно заявки показывает эту же форму. Маршруты — под абзацем слева. -->
 <div style="display:flex;flex-direction:column;gap:8px;max-width:60ch">
 <span style="display:block;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);margin-bottom:4px">Заявка</span>
 <h2 id="pt-more" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink)">Опишите разработку — разберём её и посчитаем смету</h2>
@@ -281,7 +281,7 @@ class Component extends DCLogic {
       ['Как считается смета и когда платить?', 'Стоимость складывается из состава работ и стадии готовности разработки, поэтому считается после разбора материалов. Оплата идёт по этапам: следующий оплачивается после приёмки предыдущего.']
     ];
     return {
-      // Форма заявки (Р-1029) — копия нижней формы «Компаниям»: поля, порядок,
+      // Форма заявки (Р-1046) — копия нижней формы «Компаниям»: поля, порядок,
       // обязательность, подсказки и отметки согласия те же; источник — эта страница.
       needs: ['Ещё не определились', 'Техзадание и патентная чистота', 'НИОКР под сдачу', 'Заявка на грант или субсидию', 'Разработка в нематериальный актив', 'Рынок и решение о внедрении', 'Патентный поиск и охранные документы', 'Обоснование расходов на НИОКР'].map(label => ({ label })),
       contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({

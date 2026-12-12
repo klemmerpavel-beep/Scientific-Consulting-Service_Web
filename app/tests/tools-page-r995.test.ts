@@ -7,7 +7,7 @@
  *   карточки-ссылки в исполнении Р-791 («Диплом и ВКР: семь причин возврата
  *   с нормоконтроля» → `/students#norm`, «Диссертация: нормоконтроль по ГОСТ
  *   и требованиям ВАК» → `/main#services`) и под ними одна кнопка раздела
- *   «Оставить заявку» → `/#request`. Р-1029: на месте кнопки — своя форма
+ *   «Оставить заявку» → `/#request`. Р-1046: на месте кнопки — своя форма
  *   заявки (копия нижней формы главной), раздел стал `section#request`.
  * - Подвал — как на содержательных страницах: вордмарк, телефон, e-mail,
  *   Telegram, VK, правовые ссылки, «Настройки cookies», строка «© 2016—2026»;
@@ -49,7 +49,7 @@ describe('«Инструменты»: два входа по направлен�
     assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{html \.pd-lift\{transition:none!important\}/u);
   });
 
-  it('две карточки-ссылки по направлениям, затем форма заявки (Р-1029)', () => {
+  it('две карточки-ссылки по направлениям, затем форма заявки (Р-1046)', () => {
     const section = moreSection(html);
     assert.match(section, /^<section id="request" aria-labelledby="tl-more" class="tl-more" style="[^"]*display:grid;/u);
     const links = [...section.matchAll(/<a class="([^"]*)" href="([^"]+)">([\s\S]*?)<\/a>/gu)].map((m) => [m[1], m[2], plain(m[3])]);
@@ -62,7 +62,7 @@ describe('«Инструменты»: два входа по направлен�
       assert.match(m[0], /font-size:15px;line-height:1\.4;font-weight:600;color:var\(--pd-ink\)/u, 'надпись не 15 px / 600');
       assert.match(m[0], /width:18px;height:18px;[^"]*arrow-right\.svg/u, 'нет стрелки 18 px');
     }
-    // Кнопка к форме главной заменена своей формой (Р-1029): ссылок на /#request нет, форма — под карточками.
+    // Кнопка к форме главной заменена своей формой (Р-1046): ссылок на /#request нет, форма — под карточками.
     assert.doesNotMatch(section, /index\.html#request/u);
     assert.equal((section.match(/<form /gu) ?? []).length, 1);
     assert.ok(section.indexOf('<form ') > section.indexOf('./main.html#services'), 'форма — под карточками');

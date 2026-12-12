@@ -1,5 +1,5 @@
 /**
- * Источник заявки — страница (решение Р-1029; аудит конверсии 29.11.2026,
+ * Источник заявки — страница (решение Р-1046; аудит конверсии 29.11.2026,
  * пункты 1.1 и 2.2; ответ владельца 29.11.2026). Перечень кодов и названий —
  * один модуль `lib/lead-sources.ts`: его читают схема приёма, доставка и
  * выгрузки; прежние таблицы названий в них сняты.
@@ -17,7 +17,7 @@ import { leadMail, telegramSignal } from '../src/lib/notify.ts';
 const APP = path.join(import.meta.dirname, '..');
 const read = (...parts: string[]) => readFileSync(path.join(APP, ...parts), 'utf8');
 
-/** Страницы с формой по Р-1029 и направление их формы-образца. */
+/** Страницы с формой по Р-1046 и направление их формы-образца. */
 const PAGES: Record<string, string> = {
   'kandidatskaya-dissertaciya': 'postgrad',
   'statya-vak': 'postgrad',
@@ -38,7 +38,7 @@ const request = (source: string) => ({
   source, form: 'request', contactKind: 'email', contact: 'ivanova@example.org', consent: true,
 });
 
-describe('перечень страниц-источников (Р-1029)', () => {
+describe('перечень страниц-источников (Р-1046)', () => {
   it('прежние четыре кода на месте и названы как в кабинете; к ним — 13 страниц', () => {
     assert.deepEqual(leadSourceCodes().slice(0, 4), ['landing', 'postgrad', 'students', 'business']);
     assert.deepEqual(

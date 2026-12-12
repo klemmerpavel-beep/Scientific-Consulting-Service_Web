@@ -109,7 +109,7 @@ const PAGES = [
   ['StudentsPage', 'StudentsPage', { section: 4, submit: 3 }],
   ['BusinessPage', 'BusinessPage', { section: 4, submit: 3 }],
   ['ExpertsPage', 'ExpertsPage', { section: 4, submit: 1 }],
-  // Р-1029: кнопка раздела к форме главной заменена своей формой заявки — кнопок отправки две.
+  // Р-1046: кнопка раздела к форме главной заменена своей формой заявки — кнопок отправки две.
   ['ToolsPage', 'ToolsPage', { section: 0, submit: 2 }],
 ] as const;
 

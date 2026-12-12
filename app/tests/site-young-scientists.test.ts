@@ -270,7 +270,7 @@ describe('Директ: гранты и быстрая ссылка ведут �
     assert.equal(grants?.page, undefined);
     assert.match(MAIN, /<section id="articles"/u);
     // Статьи с 29.11.2026 ведут на посадочную своего кластера; заявка — в своей форме страницы,
-    // копии формы «Аспирантам» (Р-1029), цепочка называет «Аспирантам».
+    // копии формы «Аспирантам» (Р-1046), цепочка называет «Аспирантам».
     const articles = pg.groups.find((g) => g.name === 'PG_ARTICLES');
     assert.equal(articles?.page, '/statya-vak');
     assert.equal(articles?.anchor, 'main');

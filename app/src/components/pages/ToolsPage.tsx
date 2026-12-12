@@ -51,7 +51,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .pd-lift{transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1)}
 .pd-lift:hover,.pd-lift:focus-visible{transform:translateY(-5px)!important;box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
 @media (prefers-reduced-motion:reduce){html .pd-lift{transition:none!important}html .pd-lift:hover,html .pd-lift:focus-visible{transform:none!important}}
-/* Форма заявки (Р-1029) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
+/* Форма заявки (Р-1046) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
 @media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
 
 .x1:hover{background:rgba(216,228,243,.62) !important}
@@ -292,7 +292,7 @@ state = { kind: 0, items: [], sort: true, typeTag: true, copied: false, copyFail
     }));
     const text = list.map((r) => `${r.num} ${r.raw}`).join('\n');
     return {
-      // Форма заявки (Р-1029) — копия нижней формы главной: поля, порядок и отметки согласия те же,
+      // Форма заявки (Р-1046) — копия нижней формы главной: поля, порядок и отметки согласия те же,
       // без скрытого поля направления; источник — эта страница.
       contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
         label, active: i === this.state.contact, inactive: i !== this.state.contact,
