@@ -2,8 +2,9 @@
  * Заявки с рекламных посадочных за период теста (решение Р-550).
  *
  * Метка кампании с заявкой не хранится (Р-496), поэтому заявки
- * направления — это заявки с его страницы сайта за период теста, а
- * сравнение идёт с базовым уровнем той же страницы до запуска. Состояния —
+ * направления — это заявки с его страниц сайта за период теста (разводящей
+ * и посадочных услуг, Р-1032), а сравнение идёт с базовым уровнем тех же
+ * страниц до запуска. Состояния —
  * те, что ставит менеджер по регламенту обработки заявок: целевая —
  * заявка, по которой состоялся разговор менеджера с заявителем:
  * «Консультация проведена» после его разговора или одобрение («Договор
@@ -53,28 +54,41 @@ export function funnelOf(rows: readonly Pick<FunnelRow, 'status'>[]): Funnel {
   return { total: rows.length - spam, open, targeted, contracted, declined, spam };
 }
 
-export interface SourceFunnel {
-  readonly source: string;
+export interface DirectionFunnel {
+  readonly direction: string;
+  /** Страницы направления, заявки с которых сложены в строку. */
+  readonly sources: readonly string[];
   readonly test: Funnel;
   /** Обращений без спама в неделю до запуска; `null` — периода нет. */
   readonly baselineWeekly: number | null;
 }
 
-/** Воронка по страницам: период теста и базовый уровень до него. */
-export function sourceFunnels(
+/** Все страницы всех направлений — для выборки из базы. */
+export function directionSources(directions: Readonly<Record<string, readonly string[]>>): string[] {
+  return [...new Set(Object.values(directions).flat())];
+}
+
+/**
+ * Воронка по направлениям: период теста и базовый уровень до него. Строка
+ * направления — сумма заявок с его страниц, разводящей и посадочных
+ * (Р-1032); страница вне перечня направления в строку не входит.
+ */
+export function directionFunnels(
   rows: readonly FunnelRow[],
-  sources: readonly string[],
+  directions: Readonly<Record<string, readonly string[]>>,
   window: { from: Date; to: Date; baselineFrom: Date },
-): SourceFunnel[] {
+): DirectionFunnel[] {
   const weeks = (window.from.getTime() - window.baselineFrom.getTime()) / (7 * 86_400_000);
-  return sources.map((source) => {
-    const own = rows.filter((row) => row.source === source);
+  return Object.entries(directions).map(([direction, sources]) => {
+    const pages = new Set(sources);
+    const own = rows.filter((row) => pages.has(row.source));
     const inTest = own.filter((row) => row.createdAt >= window.from && row.createdAt < window.to);
     const before = own.filter(
       (row) => row.createdAt >= window.baselineFrom && row.createdAt < window.from && row.status !== 'SPAM',
     );
     return {
-      source,
+      direction,
+      sources,
       test: funnelOf(inTest),
       baselineWeekly: weeks > 0 ? before.length / weeks : null,
     };

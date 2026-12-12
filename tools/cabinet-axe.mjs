@@ -13,12 +13,16 @@
  */
 
 import { chromium } from '/var/tmp/pwtest/node_modules/playwright-core/index.mjs';
-import { readdirSync, statSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..', 'design', 'cabinet-prototype');
+// Демо-кабинет для посетителей (Р-1033) — те же снимки клиента со своей
+// полосой: она не исключается из проверки, как полоса прототипа.
+const DEMO = path.resolve(import.meta.dirname, '..', 'app', 'public', 'demo-cabinet');
 const AXE = readFileSync('/var/tmp/pwtest/node_modules/axe-core/axe.min.js', 'utf8');
 const pages = [];
 (function walk(d) { for (const e of readdirSync(d)) { const p = path.join(d, e); if (statSync(p).isDirectory()) walk(p); else if (e === 'index.html') pages.push(p); } })(ROOT);
+if (existsSync(DEMO)) (function walk(d) { for (const e of readdirSync(d)) { const p = path.join(d, e); if (statSync(p).isDirectory()) walk(p); else if (e === 'index.html') pages.push(p); } })(DEMO);
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
 let total = 0;
 for (const [w, h] of [[1440, 900], [390, 844], [360, 640]]) {

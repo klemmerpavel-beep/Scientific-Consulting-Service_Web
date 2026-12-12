@@ -28,13 +28,13 @@ import {
 } from '../../../../components/cabinet/ui';
 import { RADIUS } from '../../../../components/cabinet/tokens';
 import { can } from '../../../../lib/cabinet/access';
-import { sourceFunnels } from '../../../../lib/cabinet/ads/funnel';
+import { directionFunnels, directionSources } from '../../../../lib/cabinet/ads/funnel';
 import { funnelRows } from '../../../../lib/cabinet/ads/funnel-rows';
 import {
   CAMPAIGN_STATUS_LABEL,
   CONFIDENCE_LABEL,
   DIRECTION_LABEL,
-  DIRECTION_SOURCE,
+  DIRECTION_SOURCES,
   SERVICE_STATUS_LABEL,
   WORK_STATUS_LABEL,
   figures,
@@ -306,9 +306,9 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
   const from = dates ? moscowDayStart(dates.from) : now;
   const to = dates ? new Date(moscowDayStart(dates.to).getTime() + DAY) : now;
   const baselineFrom = new Date(from.getTime() - registry.test.baselineDays * DAY);
-  const sources = Object.values(DIRECTION_SOURCE);
-  const rows = await funnelRows(actor, sources, baselineFrom, to);
-  const funnels = sourceFunnels(rows, sources, { from, to, baselineFrom });
+  // Направление — сумма его страниц: разводящей и посадочных услуг (Р-1032).
+  const rows = await funnelRows(actor, directionSources(DIRECTION_SOURCES), baselineFrom, to);
+  const funnels = directionFunnels(rows, DIRECTION_SOURCES, { from, to, baselineFrom });
   const total = figures(registry.campaigns);
   const phase = testPhase(registry, now);
   const weeks = spendByWeek(registry.weeks);
@@ -323,8 +323,6 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
   const late = (work: { due: string | null }) => work.due !== null && work.due < todayIso;
   const leadsTotal = funnels.reduce((acc, row) => acc + row.test.total, 0);
   const leadsTargeted = funnels.reduce((acc, row) => acc + row.test.targeted, 0);
-  const sourceLabel = (source: string) =>
-    labelOf(DIRECTION_LABEL, Object.entries(DIRECTION_SOURCE).find(([, value]) => value === source)?.[0] ?? source);
 
   const daysLeft = Math.ceil((from.getTime() - now.getTime()) / DAY);
   const phaseText =
@@ -424,8 +422,8 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
           Заявки с посадочных
         </Heading>
         <Text muted size={13} style={{ margin: '6px 0 14px' }}>
-          Заявки со страниц сайта за время теста. Целевая — «Консультация проведена» после разговора менеджера или
-          «Договор заключён».
+          Заявки со страниц сайта за время теста: направление — разводящая страница и посадочные его услуг. Целевая —
+          «Консультация проведена» после разговора менеджера или «Договор заключён».
         </Text>
         <TableScroll label="Заявки с посадочных за период теста">
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -443,8 +441,8 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
             </thead>
             <tbody>
               {funnels.map((row) => (
-                <tr key={row.source}>
-                  <td style={TABLE_CELL}>{sourceLabel(row.source)}</td>
+                <tr key={row.direction}>
+                  <td style={TABLE_CELL}>{labelOf(DIRECTION_LABEL, row.direction)}</td>
                   <td style={TABLE_NUM}>{count(row.test.total)}</td>
                   <td style={TABLE_NUM}>{count(row.test.targeted)}</td>
                   <td style={TABLE_NUM}>{count(row.test.contracted)}</td>

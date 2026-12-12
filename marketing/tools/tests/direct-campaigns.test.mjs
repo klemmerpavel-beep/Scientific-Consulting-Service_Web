@@ -151,7 +151,7 @@ test('страница группы попадает в ссылку выгру�
   assert.match(files['тексты-объявлений.md'], /### \d+\. PG_NORM\n\nСсылка: https:\/\/prodisser\.ru\/normokontrol\?utm_source=yandex[^\n]*#main\n/);
 });
 
-test('страница группы проверяется: есть в карте сайта, якорь на ней, заявка ведёт на форму кампании', () => {
+test('страница группы проверяется: есть в карте сайта, якорь на ней, своя форма, направление кампании (Р-1031)', () => {
   const unknown = copy();
   unknown.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').page = '/net-takoj-stranicy';
   assert.match(validateCampaigns(unknown).join('\n'), /STU_DEFENSE: страница группы \/net-takoj-stranicy — не посадочная из карты сайта/);
@@ -160,10 +160,22 @@ test('страница группы проверяется: есть в карт
   anchor.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').anchor = 'route';
   assert.match(validateCampaigns(anchor).join('\n'), /STU_DEFENSE: якоря #route нет на \/zashchita-diploma/);
 
-  // Посадочная «Аспирантам» в студенческой кампании: её кнопка ведёт на форму /main.
+  // Посадочная «Аспирантам» в студенческой кампании: цепочка называет /main.
   const foreign = copy();
   foreign.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').page = '/predzashchita-dissertacii';
-  assert.match(validateCampaigns(foreign).join('\n'), /STU_DEFENSE: заявка с \/predzashchita-dissertacii ведёт не на форму \/students/);
+  assert.match(validateCampaigns(foreign).join('\n'), /STU_DEFENSE: \/predzashchita-dissertacii относится не к направлению \/students/);
+
+  // Посадочная без раздела заявки: клик вёл бы на страницу без формы.
+  const formless = copy();
+  formless.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').page = '/grant';
+  formless.campaigns[0].groups.find((g) => g.name === 'STU_DEFENSE').anchor = 'main';
+  const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? '/tmp'), 'direct-'));
+  fs.cpSync(path.join(ROOT, 'design'), path.join(tmp, 'design'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'marketing', 'campaigns'), path.join(tmp, 'marketing', 'campaigns'), { recursive: true });
+  const grant = path.join(tmp, 'design', 'GrantPage.dc.html');
+  fs.writeFileSync(grant, fs.readFileSync(grant, 'utf8').replace(/<section id="request"[\s\S]*?<\/section>/u, '<section id="request"></section>'));
+  assert.match(validateCampaigns(formless, { root: tmp }).join('\n'), /STU_DEFENSE: на \/grant нет формы заявки/);
+  fs.rmSync(tmp, { recursive: true, force: true });
 
   const same = copy();
   same.campaigns[1].groups.find((g) => g.name === 'PG_NORM').page = '/main';

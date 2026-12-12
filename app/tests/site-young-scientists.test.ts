@@ -147,7 +147,11 @@ describe('«Аспирантам»: раздел «Публикации к за�
   it('кнопка «Оставить заявку» ведёт к прежней форме #request, своей формы у раздела нет (Р-96)', () => {
     // Со стрелкой 15 px справа — исполнение кнопки раздела (Р-960).
     assert.equal((block.match(/<a href="#request"[^>]*>Оставить заявку(?:<span aria-hidden="true"[^>]*><\/span>)?<\/a>/gu) ?? []).length, 1);
-    assert.doesNotMatch(block, /<form|<input|<textarea/u);
+    assert.doesNotMatch(block, /<form|<textarea/u);
+    // Р-1040: поля есть только в расчёте «Проверьте свой минимум» — без формы и отправки.
+    const check = block.indexOf('<div class="pd-pubpad pd-pubcheck"');
+    const outside = check < 0 ? block : block.slice(0, check) + block.slice(block.indexOf('<!-- Р-833', check));
+    assert.doesNotMatch(outside, /<input/u);
     assert.equal((MAIN.match(/<form/gu) ?? []).length, 3, 'на «Аспирантам» три формы: первый экран, заявка, отзыв');
   });
 
@@ -216,8 +220,12 @@ describe('«Аспирантам»: под таблицей п. 13 — «Как 
 });
 
 describe('главная: вход для молодых учёных', () => {
-  it('h1 — научный консалтинг для студентов, аспирантов, молодых учёных и компаний', () => {
-    assert.equal(h1Of(START), 'ProDisser — научный консалтинг для студентов, аспирантов, молодых учёных и компаний');
+  // Р-1039 (ответ владельца на В-1 30.11.2026: «От разбора до защиты»): h1
+  // называет результат; прежний — «ProDisser — научный консалтинг для
+  // студентов, аспирантов, молодых учёных и компаний». <title> прежний.
+  it('h1 — «Научное сопровождение диссертации, диплома и НИОКР: от разбора до защиты», бренд не первым словом', () => {
+    assert.equal(h1Of(START), 'Научное сопровождение диссертации, диплома и НИОКР: от разбора до защиты');
+    assert.doesNotMatch(h1Of(START), /^ProDisser/u);
   });
 
   it('<title> и og:title — под запросы «сопровождение диссертации», «ВКР», «НИОКР», до 60 знаков (Р-1013)', () => {
@@ -261,12 +269,13 @@ describe('Директ: гранты и быстрая ссылка ведут �
     assert.equal(grants?.anchor, 'articles');
     assert.equal(grants?.page, undefined);
     assert.match(MAIN, /<section id="articles"/u);
-    // Статьи с 29.11.2026 ведут на посадочную своего кластера; заявка с неё — на форму «Аспирантам».
+    // Статьи с 29.11.2026 ведут на посадочную своего кластера; заявка — в своей форме страницы,
+    // копии формы «Аспирантам» (Р-1046), цепочка называет «Аспирантам».
     const articles = pg.groups.find((g) => g.name === 'PG_ARTICLES');
     assert.equal(articles?.page, '/statya-vak');
     assert.equal(articles?.anchor, 'main');
     const landing = read('design/ArticlePage.dc.html');
-    assert.ok(landing.includes('id="main"') && landing.includes('href="./main.html#request"'));
+    assert.ok(landing.includes('id="main"') && landing.includes('<section id="request"') && landing.includes('<li><a href="./main.html"'));
     // Группы B — те же две, что и прежде.
     assert.deepEqual(pg.groups.filter((g) => g.set === 'B').map((g) => g.name), ['PG_ARTICLES', 'PG_GRANTS']);
   });

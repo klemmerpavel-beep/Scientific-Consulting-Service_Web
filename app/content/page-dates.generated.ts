@@ -6,88 +6,88 @@
 export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: string }> = {
   "/": {
     "layout": "StartPage",
-    "sha256": "6c3cd65337d90d1b07d21d81607750e1c667318b0b8b91036dc848f7c0c33e1f",
-    "date": "2026-11-28"
+    "sha256": "f3fbe4a038be4e860334146418a273f880c3e93bfa180edaa48247647163458d",
+    "date": "2026-12-02"
   },
   "/main": {
     "layout": "MainPage",
-    "sha256": "5cbf0737f4536ffb3a92fba5c7cb9a16afc872a0973c2cd5d583d676882079b7",
-    "date": "2026-11-28"
+    "sha256": "4b3059dae713f163038892c1262881b9a0023449e609107f19956383ebba5bd1",
+    "date": "2026-12-02"
   },
   "/students": {
     "layout": "StudentsPage",
-    "sha256": "81c0bc3d6ff99a7879d5657d665dd6ff09d739a163d3bc46d75227697c76b3e0",
-    "date": "2026-11-28"
+    "sha256": "398d6b6a07e1223a7966f1faeb2fd3d50a1d770ba6eaf29dd1a7f0d129dd2c1d",
+    "date": "2026-12-02"
   },
   "/business": {
     "layout": "BusinessPage",
-    "sha256": "8aa2e00e9fededc12ecc9985f091e725ae4cee37b512f93f82fb58a072574c83",
-    "date": "2026-11-25"
+    "sha256": "1cd3fb5bbfa8d770c1ec2cae957a6b2a9fa8c51b8d8c1dc3d46e7486a07deb29",
+    "date": "2026-12-02"
   },
   "/kandidatskaya-dissertaciya": {
     "layout": "CandidatePage",
-    "sha256": "08464d12a4d28802c7730b7e09a95c4009b5efe482fd385e471467d2fdab5f61",
-    "date": "2026-11-25"
+    "sha256": "cf8942ed7cf762fc02ab751b80301e5d89841a0ec6c182a868497e9cde0e18d0",
+    "date": "2026-12-12"
   },
   "/niokr": {
     "layout": "NiokrPage",
-    "sha256": "87bedb2a8feb9b35e7a28ae5d3624d7af56c65570f1cc62269937bf9f589b5c0",
-    "date": "2026-11-25"
+    "sha256": "a235f37f04cbec9914ea24b3e8e56dc45a8e8d628ff53151e655d3ebd724d3c7",
+    "date": "2026-12-12"
   },
   "/magisterskaya-dissertaciya": {
     "layout": "MasterPage",
-    "sha256": "7a228be4e174e52404aa211d85a6b53232059bb2d2ffbf807236c9103907a3f5",
-    "date": "2026-11-25"
+    "sha256": "f740db00104b5ae95fcc4f68866c8878b975deec8b0f80bb18047a41b933a4a5",
+    "date": "2026-12-12"
   },
   "/statya-vak": {
     "layout": "ArticlePage",
-    "sha256": "15f3fd9679be496fc6d8055d736565babfaaf9ba06a07915e3792b561f7ed716",
-    "date": "2026-11-25"
+    "sha256": "dda7d4b1432d15bc6f53167ca196ae673fe2b2fd32c0773c245f0358f3c00dfa",
+    "date": "2026-12-12"
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "82ba855216ac93b3177c3dbc216a6cac8be4d7f01f2a2bb64f0b147863180aad",
-    "date": "2026-11-29"
+    "sha256": "f6b6a96e480940d25ada61378e8d1c23ba7db80a6d96ca7bacc502bb070c3d53",
+    "date": "2026-12-12"
   },
   "/patent": {
     "layout": "PatentPage",
-    "sha256": "105617f8449ccdca28d7c552b89d038be2c00d37b0710cc6047c9f9bbbad40e3",
-    "date": "2026-11-25"
+    "sha256": "e1472c4ac5b85911efeef922477c12e2a6bfe0a6faf4a2a3882b513f4b5c5875",
+    "date": "2026-12-12"
   },
   "/grant": {
     "layout": "GrantPage",
-    "sha256": "37f5d3dfbd88f3b7815abb74dba263499e047d9a901f3b8985a33e8d464e322e",
-    "date": "2026-11-25"
+    "sha256": "c60b0762dbd0601ca1ffd29b1e4bbe039e0223e6563bb371b09cb8b4819ffe5b",
+    "date": "2026-12-12"
   },
   "/predzashchita-dissertacii": {
     "layout": "PredefensePage",
-    "sha256": "c6b760af58cdde22ecc232ee46e98c53086fd51e9db600c4d21f9a022af61f8f",
-    "date": "2026-11-28"
+    "sha256": "199d658c35c5b4ec5930743971c80fe0226fd6a97e147c5bb28a9adaa6ef5b91",
+    "date": "2026-12-12"
   },
   "/ekspertiza-dissertacii": {
     "layout": "ExpertisePage",
-    "sha256": "258dfe75f72c677352e0423e15ddba46470db4deaf9f4bf9ebb3308bc7e1ff76",
-    "date": "2026-11-28"
+    "sha256": "35ada312f958d0cb5e11026c36720648e2c2afe39b75d976f11ce4925afbbd50",
+    "date": "2026-12-12"
   },
   "/zashchita-diploma": {
     "layout": "DefensePage",
-    "sha256": "017c5d5181a11be7281bdc7fac2b7d99ec8cf01e8994ce68031503d370832ba1",
-    "date": "2026-11-28"
+    "sha256": "b62748df00b96b66361de223ba53a91c6b47fe263f472271df7c5bfd77d7b204",
+    "date": "2026-12-12"
   },
   "/zamechaniya-k-diplomu": {
     "layout": "RemarksPage",
-    "sha256": "5f2547db14f57227cfbe2d9061bff67ffea0b32c4e312a39ed2240889f6ad91f",
-    "date": "2026-11-28"
+    "sha256": "5bbcc7cfed269d6d7540deec1b29c38386d8d909f367e57c991b03699df94270",
+    "date": "2026-12-12"
   },
   "/tools": {
     "layout": "ToolsPage",
-    "sha256": "32648029d3d978c1558e52f9f4473ead9a2f267dc2681b5b0b8ca1636e6f48fd",
-    "date": "2026-11-25"
+    "sha256": "659a434ea0331e05e440977797f1d6b0c3f2a3b24c99a584c47adab13556e3f2",
+    "date": "2026-12-12"
   },
   "/contacts": {
     "layout": "ContactsPage",
-    "sha256": "b7e734eb723b7c39ce2ee12ac47fd0b31970a3adfa8188cbf53d59f803083db5",
-    "date": "2026-11-25"
+    "sha256": "4fdded6e7544d16cdf868d2458afc2f28e210cfeb4478c15b3b0b30d9826d2e3",
+    "date": "2026-12-12"
   },
   "/offer": {
     "layout": "OfferPage",

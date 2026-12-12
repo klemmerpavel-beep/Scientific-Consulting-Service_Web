@@ -163,7 +163,8 @@ describe('сумма — в Задании, до оплаты (С-3, оферт�
     const business = design('BusinessPage');
     assert.doesNotMatch(business, /установочн|сорок минут|40 минут/iu);
     assert.ok(business.includes('>Те же вопросы разбираем на созвоне знакомства</span>'));
-    assert.ok(business.includes('>Заявка принята. Менеджер ответит в течение рабочего дня и пришлёт NDA.</span>'));
+    // Р-1038: срок ответа строка благодарности не несёт — его добавляет окно «Спасибо!» (Р-1035).
+    assert.ok(business.includes('>Заявка принята. Менеджер пришлёт NDA.</span>'));
   });
 });
 

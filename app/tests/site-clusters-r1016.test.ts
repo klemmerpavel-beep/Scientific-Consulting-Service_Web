@@ -9,7 +9,9 @@
  * - Формулировки — сопровождение, а не выполнение работы за автора
  *   (п. 10 ст. 7 закона «О рекламе», правило проекта о словах).
  * - Своей формы нет: состав полей форм заморожен, заявка ведёт на форму
- *   разводящей страницы.
+ *   разводящей страницы. Р-1046 отменяет это правило: у посадочной своя
+ *   форма — копия формы разводящей страницы (site-landing-request-r1046);
+ *   страницы, на которые форма уже перенесена, — FORM_PAGES.
  */
 
 import assert from 'node:assert/strict';
@@ -87,6 +89,12 @@ const CLUSTERS = [
   },
 ] as const;
 
+/** Посадочные со своей формой (Р-1046): все одиннадцать. */
+const FORM_PAGES: ReadonlySet<string> = new Set(['CandidatePage', 'NiokrPage', 'MasterPage', 'ArticlePage', 'NormPage', 'PatentPage', 'GrantPage', 'PredefensePage', 'ExpertisePage', 'DefensePage', 'RemarksPage']);
+
+/** Видимый текст без формы: форма — дословная копия формы разводящей страницы, тексты её отметок заморожены (152-ФЗ). */
+const withoutForm = (html: string) => html.replace(/<form[\s\S]*?<\/form>/gu, ' ');
+
 /** Макет страницы по имени файла в ссылке: `./main.html` → `MainPage`. */
 const LAYOUT_OF: Record<string, string> = {
   index: 'StartPage', main: 'MainPage', students: 'StudentsPage', business: 'BusinessPage', tools: 'ToolsPage',
@@ -124,11 +132,19 @@ for (const c of CLUSTERS) {
     });
 
     it('предлоги и союзы в одну-две буквы связаны неразрывным пробелом (Р-1005)', () => {
-      const loose = body(design).match(LOOSE);
+      const loose = body(withoutForm(design)).match(LOOSE);
       assert.equal(loose, null, `обычный пробел после: ${loose?.slice(0, 8).join('|')}`);
     });
 
-    it('своей формы нет: кнопки ведут на форму разводящей страницы', () => {
+    it(FORM_PAGES.has(c.design) ? 'своя форма (Р-1046): кнопка первого экрана ведёт к ней' : 'своей формы нет: кнопки ведут на форму разводящей страницы', () => {
+      if (FORM_PAGES.has(c.design)) {
+        const cta = [...design.matchAll(/<a href="([^"]+)"([^>]*)>Оставить заявку</gu)].map((m) => [m[1], /^ data-pd-rq /u.test(m[2]!)]);
+        assert.deepEqual(cta, [['#request', true]]);
+        assert.equal((design.match(/<form /gu) ?? []).length, 1);
+        assert.doesNotMatch(design, new RegExp(`\\./${c.parentRoute}\\.html#request`, 'u'));
+        assert.ok(tsx.includes('href="#request" data-pd-rq={true}'));
+        return;
+      }
       assert.doesNotMatch(design, /<form|<input|<textarea|<select/u);
       const cta = [...design.matchAll(/<a href="([^"]+)"[^>]*>Оставить заявку</gu)].map((m) => m[1]);
       assert.deepEqual(cta, [`./${c.parentRoute}.html#request`, `./${c.parentRoute}.html#request`]);
@@ -165,7 +181,9 @@ for (const c of CLUSTERS) {
       assert.ok(read('app', 'src', 'app', 'sitemap.ts').includes(`{ path: '/${c.route}', priority: 0.8 },`));
       assert.ok(read('app', 'scripts', 'seo-sync.mjs').includes(`['/${c.route}', '${c.design}'],`));
       for (const file of [['.github', 'workflows', 'ci.yml'], ['CONTRIBUTING.md'], ['.claude', 'skills', 'prodisser-visual-style', 'scripts', 'sync-check.sh']]) {
-        assert.ok(read(...file).includes(`${c.design}:${c.design}:landing`), file.join('/'));
+        // Четвёртый аргумент конвертера — источник заявки: у страницы со своей формой — её адрес (Р-1046).
+        const source = FORM_PAGES.has(c.design) ? c.route : 'landing';
+        assert.ok(read(...file).includes(`${c.design}:${c.design}:${source}`), file.join('/'));
       }
       assert.ok(read('tools', 'dc-to-tsx.mjs').includes(`'./${c.route}.html': '/${c.route}'`));
       assert.ok(read('app', 'scripts', 'build-preview.mjs').includes(`'${c.route}'`));
@@ -220,7 +238,8 @@ describe('цены «от» на трёх посадочных — нижняя 
 
     it(`${c.design}: цена стоит на первом экране перед кнопкой и повторена в ответе о стоимости`, () => {
       assert.ok(design.indexOf('class="sv-price"') > design.indexOf('<h1'));
-      assert.ok(design.indexOf('class="sv-price"') < design.indexOf('>Оставить заявку<'));
+      // Кнопка первого экрана — первая в <main>: кнопка шапки (Р-1030) стоит выше цены и в счёт не идёт.
+      assert.ok(design.indexOf('class="sv-price"') < design.indexOf('>Оставить заявку<', design.indexOf('<main')));
       const faq = FAQ[`/${CLUSTERS.find((x) => x.design === c.design)!.route}`]!;
       const about = faq.filter(({ a }) => plain(a).includes(rub(c.amount)));
       assert.equal(about.length, 1, 'цена в ответах — ровно один раз');
