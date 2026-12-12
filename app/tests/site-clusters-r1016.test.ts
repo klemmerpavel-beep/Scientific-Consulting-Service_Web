@@ -470,3 +470,31 @@ describe('четыре кластера второй очереди не вво�
     assert.ok(read('design', 'ExpertisePage.dc.html').includes('href="./predzashchita-dissertacii.html"'));
   });
 });
+
+describe('нормоконтроль: автореферат назван на посадочной — её рекламирует объявление PG_NORM (Р-1028)', () => {
+  const norm = plain(read('design', 'NormPage.dc.html'));
+  const main = plain(read('design', 'MainPage.dc.html'));
+  const direct = JSON.parse(read('marketing', 'campaigns', 'direct.json')) as {
+    campaigns: { groups: { name: string; page?: string; phrases: string[]; ad: { headlines: string[] } }[] }[];
+  };
+  const group = direct.campaigns.flatMap((c) => c.groups).find((g) => g.name === 'PG_NORM')!;
+
+  it('объявление об автореферате ведёт на /normokontrol', () => {
+    assert.equal(group.page, '/normokontrol');
+    assert.ok(group.ad.headlines.includes('Нормоконтроль диссертации и автореферата'));
+    assert.ok(group.phrases.includes('оформление автореферата по ГОСТ'));
+  });
+
+  it('страница называет автореферат в описании, абзаце первого экрана и строке стандарта', () => {
+    assert.match(norm, /<meta name="description" content="Нормоконтроль диссертации, автореферата и ВКР:/u);
+    // Видимый текст без разметки: обозначение стандарта стоит в неразрывной обёртке.
+    const shown = plain(body(read('design', 'NormPage.dc.html')));
+    assert.match(shown, /ссылочный аппарат диссертации и автореферата проверяются по ГОСТ Р 7\.0\.11-2011/u);
+    assert.match(shown, /Диссертация и автореферат диссертации: структура, оформление, библиография, ссылочный аппарат ?ГОСТ Р 7\.0\.11-2011/u);
+  });
+
+  it('позиция «Автореферат диссертации» — из перечня услуг «Аспирантам»; срока и цены у неё на посадочной нет', () => {
+    assert.ok(main.includes("'Автореферат диссертации'"));
+    assert.doesNotMatch(norm.slice(norm.indexOf('</helmet>')), /автореферат[^.]{0,80}(?:от \d|₽|дн[ея])/iu);
+  });
+});

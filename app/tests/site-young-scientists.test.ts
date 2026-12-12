@@ -249,19 +249,26 @@ describe('главная: вход для молодых учёных', () => {
   });
 });
 
-describe('Директ: группы B и быстрая ссылка ведут на #articles (Р-570)', () => {
+describe('Директ: гранты и быстрая ссылка ведут на #articles (Р-570); статьи — на посадочную (Р-1027)', () => {
   const source = JSON.parse(read('marketing/campaigns/direct.json')) as {
-    campaigns: { page: string; sitelinks: { title: string; anchor: string }[]; groups: { name: string; set?: string; anchor: string }[] }[];
+    campaigns: { page: string; sitelinks: { title: string; anchor: string }[]; groups: { name: string; set?: string; page?: string; anchor: string }[] }[];
   };
   const pg = source.campaigns.find((c) => c.page === '/main');
 
-  it('PG_ARTICLES и PG_GRANTS — на /main#articles, якорь есть в макете', () => {
+  it('PG_GRANTS — на /main#articles, якорь есть в макете; PG_ARTICLES — на посадочную /statya-vak (Р-1027)', () => {
     assert.ok(pg, 'нет кампании «Аспирантам»');
-    for (const name of ['PG_ARTICLES', 'PG_GRANTS']) {
-      assert.equal(pg.groups.find((g) => g.name === name)?.anchor, 'articles', name);
-    }
-    for (const group of pg.groups.filter((g) => g.set === 'B')) assert.equal(group.anchor, 'articles', group.name);
+    const grants = pg.groups.find((g) => g.name === 'PG_GRANTS');
+    assert.equal(grants?.anchor, 'articles');
+    assert.equal(grants?.page, undefined);
     assert.match(MAIN, /<section id="articles"/u);
+    // Статьи с 29.11.2026 ведут на посадочную своего кластера; заявка с неё — на форму «Аспирантам».
+    const articles = pg.groups.find((g) => g.name === 'PG_ARTICLES');
+    assert.equal(articles?.page, '/statya-vak');
+    assert.equal(articles?.anchor, 'main');
+    const landing = read('design/ArticlePage.dc.html');
+    assert.ok(landing.includes('id="main"') && landing.includes('href="./main.html#request"'));
+    // Группы B — те же две, что и прежде.
+    assert.deepEqual(pg.groups.filter((g) => g.set === 'B').map((g) => g.name), ['PG_ARTICLES', 'PG_GRANTS']);
   });
 
   it('быстрая ссылка «Статьи к защите» (раздел «Публикации к защите», Р-808) — среди первых четырёх, на #articles', () => {
@@ -272,7 +279,7 @@ describe('Директ: группы B и быстрая ссылка ведут
 
   it('описание кампании для чтения совпадает с источником', () => {
     const doc = read('marketing/campaigns/direct-аспиранты.md');
-    assert.match(doc, /### PG_ARTICLES — `https:\/\/prodisser\.ru\/main#articles`/u);
+    assert.match(doc, /### PG_ARTICLES — `https:\/\/prodisser\.ru\/statya-vak`/u);
     assert.match(doc, /### PG_GRANTS — `https:\/\/prodisser\.ru\/main#articles`/u);
     assert.match(doc, /\| Статьи к защите \| `\/main#articles` \|/u);
   });
