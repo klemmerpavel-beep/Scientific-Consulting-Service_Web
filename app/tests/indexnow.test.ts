@@ -110,9 +110,11 @@ describe('IndexNow: шаг выката (Р-1024)', () => {
     assert.doesNotMatch(cli, /process\.exit\([1-9]/u);
   });
 
-  it('загружаются только два файла сценария; секреты шагу не передаются', () => {
+  it('загружаются два файла сценария и свёртки макетов, история — два коммита; секреты шагу не передаются', () => {
     const tail = deploy.slice(deploy.indexOf('name: Репозиторий для сценария IndexNow'));
-    assert.match(tail, /sparse-checkout: \|\n\s+tools\/indexnow\.mjs\n\s+app\/scripts\/indexnow\.mjs\n/u);
+    assert.match(tail, /sparse-checkout: \|\n\s+tools\/indexnow\.mjs\n\s+app\/scripts\/indexnow\.mjs\n\s+app\/content\/page-dates\.generated\.ts\n/u);
+    // Родитель выкаченного коммита нужен для сравнения свёрток (Р-1047).
+    assert.match(tail, /fetch-depth: 2\n/u);
     assert.doesNotMatch(tail, /secrets\./u);
   });
 
@@ -121,3 +123,44 @@ describe('IndexNow: шаг выката (Р-1024)', () => {
     assert.ok(cli.indexOf('${KEY}.txt') < cli.indexOf('fetch(ENDPOINT'));
   });
 });
+
+describe('IndexNow: страницы, изменённые выпуском (Р-1047)', () => {
+  const page = (sha256: string) => ({ layout: 'X', sha256, date: '2026-11-29' });
+  const previous = { '/': page('a'), '/main': page('b'), '/normokontrol': page('c') };
+
+  it('отправляется страница с изменившейся свёрткой макета — какой бы давней ни была её дата', () => {
+    const current = { ...previous, '/normokontrol': page('c2') };
+    assert.deepEqual(indexnow.changedSince(previous, current), ['https://prodisser.ru/normokontrol']);
+    // Случай 12.12.2026: дата страницы 29.11 вне окна восьми дней — окно её не отправило.
+    assert.deepEqual(indexnow.pickChanged([{ loc: 'https://prodisser.ru/normokontrol', lastmod: '2026-11-29' }], '2026-12-12'), []);
+  });
+
+  it('новая страница отправляется; главная — адресом со слешем; без изменений список пуст', () => {
+    assert.deepEqual(indexnow.changedSince(previous, { ...previous, '/grant': page('d') }), ['https://prodisser.ru/grant']);
+    assert.deepEqual(indexnow.changedSince(previous, { ...previous, '/': page('a2') }), ['https://prodisser.ru/']);
+    assert.deepEqual(indexnow.changedSince(previous, { ...previous }), []);
+  });
+
+  it('без прежнего состояния сравнение ничего не даёт: вся карта при сбое чтения не уходит', () => {
+    assert.deepEqual(indexnow.changedSince({}, previous), []);
+    assert.deepEqual(indexnow.changedSince(undefined, previous), []);
+    assert.deepEqual(indexnow.parsePageDates('не тот файл'), {});
+    assert.deepEqual(indexnow.parsePageDates('export const PAGE_DATES = {битый;'), {});
+  });
+
+  it('порождённый файл свёрток разбирается: маршруты карты сайта со свёртками sha256', () => {
+    const dates = indexnow.parsePageDates(read('app', 'content', 'page-dates.generated.ts'));
+    assert.ok(Object.keys(dates).length >= 20);
+    for (const entry of Object.values(dates) as { sha256: string }[]) assert.match(entry.sha256, /^[0-9a-f]{64}$/u);
+  });
+
+  it('сценарий объединяет изменённое выпуском с окном по датам и не шлёт адресов вне карты сайта', () => {
+    assert.match(cliText(), /const released = releaseChanges\(\)\.filter\(\(url\) => inMap\.has\(url\)\);/u);
+    assert.match(cliText(), /\[\.\.\.new Set\(\[\.\.\.released, \.\.\.pickChanged\(entries, today\(\)\)\]\)\]/u);
+    assert.match(cliText(), /execFileSync\('git', \['show', `HEAD\^1:\$\{DATES\}`\]/u);
+  });
+});
+
+function cliText(): string {
+  return read('tools', 'indexnow.mjs');
+}

@@ -3,7 +3,8 @@
  * Сообщить Яндексу об изменённых страницах по протоколу IndexNow (Р-1024).
  *
  * Запуск из корня репозитория:
- *   node tools/indexnow.mjs             адреса sitemap.xml, изменённые за восемь дней
+ *   node tools/indexnow.mjs             страницы, изменённые этим выпуском, и адреса
+ *                                       sitemap.xml с датой за последние восемь дней
  *   node tools/indexnow.mjs --all       все адреса sitemap.xml
  *   node tools/indexnow.mjs --dry-run   показать, что ушло бы, и ничего не отправлять
  *
@@ -12,7 +13,29 @@
  * sitemap.xml — код выхода всегда 0, причина пишется в журнал.
  */
 
-import { ENDPOINT, HOST, KEY, parseSitemap, payload, pickChanged, today } from '../app/scripts/indexnow.mjs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { ENDPOINT, HOST, KEY, changedSince, parsePageDates, parseSitemap, payload, pickChanged, today } from '../app/scripts/indexnow.mjs';
+
+const DATES = 'app/content/page-dates.generated.ts';
+
+/**
+ * Страницы, изменённые выпуском: свёртки макетов выкаченного коммита против
+ * его первого родителя — прежнего состояния `main` (Р-1047). Нет истории
+ * или файла — пустой список, остаётся окно по датам.
+ */
+function releaseChanges() {
+  try {
+    const root = path.resolve(import.meta.dirname, '..');
+    const current = parsePageDates(readFileSync(path.join(root, DATES), 'utf8'));
+    const previous = parsePageDates(execFileSync('git', ['show', `HEAD^1:${DATES}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    return changedSince(previous, current);
+  } catch {
+    return [];
+  }
+}
 
 const args = new Set(process.argv.slice(2));
 const base = `https://${HOST}`;
@@ -21,8 +44,12 @@ try {
   const sitemap = await fetch(`${base}/sitemap.xml`, { signal: AbortSignal.timeout(20000) });
   if (!sitemap.ok) throw new Error(`sitemap.xml отвечает ${sitemap.status}`);
   const entries = parseSitemap(await sitemap.text());
-  const urls = args.has('--all') ? entries.map(({ loc }) => loc) : pickChanged(entries, today());
-  console.log(`IndexNow: в карте ${entries.length} адресов, к отправке ${urls.length}`);
+  const inMap = new Set(entries.map(({ loc }) => loc));
+  // Изменённое выпуском — только то, что есть в карте сайта: закрытых от
+  // индексации страниц Яндексу не сообщают.
+  const released = releaseChanges().filter((url) => inMap.has(url));
+  const urls = args.has('--all') ? [...inMap] : [...new Set([...released, ...pickChanged(entries, today())])];
+  console.log(`IndexNow: в карте ${entries.length} адресов, изменено выпуском ${released.length}, к отправке ${urls.length}`);
   for (const url of urls) console.log(`  ${url}`);
   if (urls.length === 0 || args.has('--dry-run')) process.exit(0);
 

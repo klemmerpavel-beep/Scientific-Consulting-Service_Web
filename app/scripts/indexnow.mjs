@@ -8,10 +8,13 @@
  * в корне сайта — `app/public/<ключ>.txt`. Ключ не секрет: он опубликован
  * по самому протоколу.
  *
- * Что отправляется: адреса sitemap.xml, у которых `lastmod` не старше
- * WINDOW_DAYS дней. Дата страницы меняется только вместе с её макетом
- * (Р-1010), а выкат — субботний (Р-626): окно в восемь дней покрывает всё,
- * что изменилось за цикл, и не шлёт Яндексу страницы без изменений.
+ * Что отправляется (Р-1047): страницы, макет которых изменился между
+ * прежним состоянием `main` и выкаченным, — по свёрткам макетов из
+ * `app/content/page-dates.generated.ts`; и, как запас, адреса sitemap.xml с
+ * `lastmod` не старше WINDOW_DAYS дней. Одного окна мало: дата страницы —
+ * день правки макета (Р-1010), и выпуск, пролежавший дольше окна, не
+ * сообщал бы о своих страницах вовсе — так 12.12.2026 не ушла правка
+ * `/normokontrol` от 29.11.2026.
  *
  * Логика — здесь, запуск — `tools/indexnow.mjs` (как у `seo-sync.mjs`):
  * её импортирует тест, а образ приложения собирается из одного `app`.
@@ -42,6 +45,32 @@ export function pickChanged(entries, today, days = WINDOW_DAYS) {
   return entries
     .filter(({ loc, lastmod }) => lastmod && lastmod >= floor && lastmod <= today && new URL(loc).host === HOST)
     .map(({ loc }) => loc);
+}
+
+/**
+ * Объект `PAGE_DATES` из текста порождённого файла: `{ маршрут: { sha256 } }`.
+ * Пустой объект, если текст не разобрать: сравнение тогда ничего не даёт,
+ * и остаётся окно по датам.
+ */
+export function parsePageDates(text) {
+  try {
+    const start = text.indexOf('= {');
+    return start < 0 ? {} : JSON.parse(text.slice(start + 2, text.lastIndexOf(';')));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Адреса страниц, чей макет изменился или появился между двумя состояниями
+ * `PAGE_DATES`. Без прежнего состояния (первый выкат, сбой чтения) список
+ * пуст: «изменилось всё» означало бы отправку всей карты при каждом сбое.
+ */
+export function changedSince(previous, current) {
+  if (!previous || Object.keys(previous).length === 0) return [];
+  return Object.entries(current)
+    .filter(([route, page]) => previous[route]?.sha256 !== page.sha256)
+    .map(([route]) => `https://${HOST}${route === '/' ? '/' : route}`);
 }
 
 /** Тело запроса POST по справочнику Яндекса: host, key, urlList. */
