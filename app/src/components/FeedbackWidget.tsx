@@ -16,10 +16,25 @@ import {
   feedbackEnabled,
   pathTemplate,
 } from '../lib/feedback';
+import ContactButton, { CONTACT_CSS } from './ContactButton';
 
 /**
- * Кнопка замечаний справа внизу — на всех страницах сайта и на всех
- * экранах кабинета (решение Р-403).
+ * Правый нижний угол страниц: кнопка «Связаться» на сайте и кнопка
+ * замечаний (решения Р-403, Р-1036).
+ *
+ * На страницах сайта вместо кнопки замечаний стоит «Связаться»
+ * (`ContactButton`): Р-403 для сайта отменён (ответ владельца на В-4
+ * 30.11.2026). Кнопки «Связаться» нет на «Экспертам» (действие страницы —
+ * анкета) и в кабинете. Выключатель замечаний её не выключает, в
+ * статической витрине она есть.
+ *
+ * Замечания о страницах сайта (ответ владельца на В-8 30.11.2026 «По
+ * скрытому адресу»): кнопка замечаний появляется на странице сайта, открытой
+ * с `?zamechaniya` в адресе, и держится до закрытия вкладки
+ * (`sessionStorage`); стоит слева от «Связаться». В кабинете — как прежде,
+ * на каждом экране.
+ *
+ * Прежнее описание кнопки замечаний (Р-403):
  *
  * На время запуска руководитель и клиенты пишут сюда, что сломано или
  * неудобно; раз в неделю по замечаниям делаются точечные правки. Виджет
@@ -90,15 +105,86 @@ const FOCUSABLE =
 
 type Outcome = { tone: 'ok' | 'error'; text: string } | null;
 
+/** Метка вкладки: страницу открыли с `?zamechaniya` — замечания до закрытия вкладки. */
+export const REMARKS_PARAM = 'zamechaniya';
+const REMARKS_KEY = 'pd-zamechaniya';
+
+/** Страницы сайта без кнопки «Связаться»: анкета экспертов и прототип кабинета. */
+export function showsContact(pathname: string): boolean {
+  if (areaOf(pathname) !== 'SITE') return false;
+  const clean = pathname.replace(/\/+$/u, '') || '/';
+  return !['/experts', '/cabinet-preview'].some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
+/** Открыта ли вкладка с `?zamechaniya` — сейчас или раньше в этой вкладке. */
+function useRemarksAsked(): boolean {
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    let flag = false;
+    try {
+      if (new URLSearchParams(window.location.search).has(REMARKS_PARAM)) {
+        flag = true;
+        window.sessionStorage.setItem(REMARKS_KEY, '1');
+      } else {
+        flag = window.sessionStorage.getItem(REMARKS_KEY) === '1';
+      }
+    } catch {
+      // Хранилище закрыто (приватный режим): замечания — только по адресу с меткой.
+      flag = new URLSearchParams(window.location.search).has(REMARKS_PARAM);
+    }
+    setAsked(flag);
+  }, []);
+  return asked;
+}
+
+/**
+ * Уведомление о cookies стоит внизу во всю ширину телефона: пока оно
+ * открыто, кнопки поднимаются над ним, а не закрывают «Разрешить». Общее
+ * для «Связаться» и замечаний.
+ */
+function useConsentLift(): number {
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      const banner = document.querySelector('[data-pd-consent]');
+      setLift(banner === null ? 0 : Math.ceil(banner.getBoundingClientRect().height) + 12);
+    };
+    measure();
+    const watch = new MutationObserver(measure);
+    watch.observe(document.body, { childList: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  return lift;
+}
+
 export default function FeedbackWidget() {
   const pathname = usePathname() ?? '/';
+  const site = areaOf(pathname) === 'SITE';
+  const lift = useConsentLift();
+  const asked = useRemarksAsked();
+  const remarks = ENABLED && !PREVIEW && (!site || asked);
+  if (!showsContact(pathname)) return remarks ? <Remarks pathname={pathname} lift={lift} docked={false} /> : null;
+  return (
+    <div className="pd-ct-dock cab-no-print" style={{ ['--fb-lift' as string]: `${lift}px` }}>
+      <style dangerouslySetInnerHTML={{ __html: CONTACT_CSS }} />
+      {remarks ? <Remarks pathname={pathname} lift={lift} docked /> : null}
+      <ContactButton />
+    </div>
+  );
+}
+
+/** Кнопка и окно замечаний (Р-403); в ряду с «Связаться» — `docked`. */
+function Remarks({ pathname, lift, docked }: { pathname: string; lift: number; docked: boolean }) {
   const template = pathTemplate(pathname);
   const site = areaOf(pathname) === 'SITE';
 
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
-  const [lift, setLift] = useState(0);
 
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -113,24 +199,6 @@ export default function FeedbackWidget() {
   const hintId = `${ids}-hint`;
   const fileId = `${ids}-file`;
   const fileHintId = `${ids}-file-hint`;
-
-  // Уведомление о cookies стоит внизу во всю ширину телефона: пока оно
-  // открыто, кнопка поднимается над ним, а не закрывает «Разрешить».
-  useEffect(() => {
-    if (!ENABLED || PREVIEW) return;
-    const measure = () => {
-      const banner = document.querySelector('[data-pd-consent]');
-      setLift(banner === null ? 0 : Math.ceil(banner.getBoundingClientRect().height) + 12);
-    };
-    measure();
-    const watch = new MutationObserver(measure);
-    watch.observe(document.body, { childList: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      watch.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
 
   useEffect(() => {
     if (open) {
@@ -182,8 +250,6 @@ export default function FeedbackWidget() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
-
-  if (!ENABLED || PREVIEW) return null;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -238,7 +304,7 @@ export default function FeedbackWidget() {
   };
 
   return (
-    <div className="pd-fb cab-no-print" style={{ ['--fb-lift' as string]: `${lift}px` }}>
+    <div className="pd-fb cab-no-print" data-docked={docked ? '' : undefined} style={{ ['--fb-lift' as string]: `${lift}px` }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <button
         ref={toggleRef}

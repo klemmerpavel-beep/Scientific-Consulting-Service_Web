@@ -44,7 +44,9 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .ct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.ct-dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24px}
 @media (max-width:1024px){.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.ct-grid{grid-template-columns:minmax(0,1fr)}.ct-dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.ct-dl dd{margin-bottom:12px!important}}
-@media print{.ct-card{border:0!important;padding:0!important}}</style>
+@media print{.ct-card{border:0!important;padding:0!important}}/* Форма заявки (Р-1046) — копия нижней формы главной; до 768 px блок отметок — на всю строку, как на главной. */
+@media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
+</style>
 </helmet>
 <div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased">
 <a class="pd-skip" href="#main">Перейти к содержанию</a>
@@ -70,10 +72,51 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 
-<section aria-labelledby="ct-request" style="padding-bottom:40px;max-width:72ch">
+<!-- Р-1046: раздел заявки — своя форма, копия нижней формы главной (без поля направления); источник заявки — «contacts». Последнее предложение абзаца («Заявку принимает форма на главной странице») снято: форма — здесь. -->
+<section id="request" aria-labelledby="ct-request" style="padding-bottom:40px;max-width:72ch;scroll-margin-top:24px">
 <h2 id="ct-request" style="margin:0 0 16px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--pd-ink)">Заявка на первичную консультацию</h2>
-<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:var(--pd-ink)">Консультация не оплачивается: назовём объём работ, сроки и порядок сметы до согласования Задания. Заявку принимает форма на главной странице.</p>
-<a href="./index.html#request" style="appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:0 26px;border-radius:999px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:15px;line-height:1.2;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">Оставить заявку</a>
+<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:var(--pd-ink)">Консультация не оплачивается: назовём объём работ, сроки и порядок сметы до согласования Задания.</p>
+<form class="pd-bform" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" onSubmit="{{ submit }}">
+<input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
+<div role="group" aria-label="Способ связи для заявки" style="display:inline-flex;gap:4px;padding:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:999px;align-self:flex-start;flex:0 0 auto">
+<sc-for list="{{ contactTabs }}" as="c" hint-placeholder-count="2">
+<sc-if value="{{ c.active }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-pressed="true" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:var(--pd-ink);color:var(--pd-ink-inverse);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+<sc-if value="{{ c.inactive }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="false" onClick="{{ c.pick }}" style="appearance:none;border:0;cursor:pointer;background:transparent;color:var(--pd-ink-muted);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-surface-quiet);color:var(--pd-ink)" style-active="transform:scale(.97)">{{ c.label }}</button>
+</sc-if>
+</sc-for>
+</div>
+<input type="text" name="name" autocomplete="name" required="{{ true }}" placeholder="Ваше имя" aria-label="Ваше имя" style="flex:1 1 260px;min-width:0;box-sizing:border-box;height:56px;padding:0 18px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+<input type="{{ contactType }}" name="contact" autocomplete="{{ contactAuto }}" placeholder="{{ contactPlaceholder }}" aria-label="{{ contactPlaceholder }}" required="{{ true }}" style="flex:1 1 260px;min-width:0;box-sizing:border-box;height:56px;padding:0 18px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:16px;color:var(--pd-ink);background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:10px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)" style-focus="border-color:var(--pd-accent);box-shadow:0 0 0 3px rgba(20,65,122,.16)">
+<div style="display:flex;flex-direction:column;gap:0">
+<div class="pd-agree" style="display:flex;flex-direction:column;gap:0">
+<label for="ct-rq-privacy" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary);cursor:pointer"><input id="ct-rq-privacy" name="consent" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Даю <a href="./consent.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">согласие на обработку персональных данных</a></span></label>
+<label for="ct-rq-terms" style="display:flex;min-height:32px;align-items:center;gap:8px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary);cursor:pointer"><input id="ct-rq-terms" name="terms" type="checkbox" required="{{ true }}" style="width:16px;height:16px;flex:0 0 16px;margin:0;cursor:pointer"><span>Принимаю <a href="./offer.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">оферту</a> и <a href="./privacy.html" target="_blank" rel="noopener" style="color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">политику</a></span></label>
+</div>
+</div>
+<button type="submit" disabled="{{ pending }}" style="appearance:none;border:0;cursor:pointer;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 34px;min-height:52px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover)" style-active="transform:scale(.97)">Отправить заявку</button>
+<sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="flex:1 1 100%;display:flex;gap:8px;align-items:flex-start;background:var(--pd-err-bg);border:1px solid var(--pd-err-border);border-radius:10px;padding:12px 16px">
+<span style="font-size:14px;line-height:1.5;color:var(--pd-err-ink)">{{ error }}</span>
+</div>
+</sc-if>
+</form>
+<sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+<div role="status" tabindex="{{ -1 }}" data-sent="request" style="display:flex;gap:8px;align-items:flex-start;background:var(--pd-ok-bg);border:1px solid var(--pd-ok-border);border-radius:10px;padding:12px 16px">
+<span style="width:16px;height:16px;flex:0 0 16px;margin-top:2px;background:var(--pd-ok-ink);-webkit-mask:url('./assets/icons/check.svg') center/contain no-repeat;mask:url('./assets/icons/check.svg') center/contain no-repeat"></span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ok-ink)">Заявка принята.</span>
+</div>
+<div data-next="request" style="margin-top:12px;border:1px solid var(--pd-border);border-radius:10px;background:var(--pd-surface-quiet);padding:12px 16px">
+<span style="display:block;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink);margin-bottom:8px">Что будет дальше</span>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">
+<li>Менеджер разберёт заявку и ответит в течение рабочего дня</li>
+<li>Свяжемся удобным вам способом, чтобы уточнить задачу</li>
+<li>Менеджер откроет вам личный кабинет — ссылка придёт на почту; там вы приложите материалы по перечню «Что подготовить»</li>
+</ol>
+</div>
+</sc-if>
 </section>
 
 <section id="details" aria-labelledby="ct-details" style="scroll-margin-top:24px;padding-bottom:40px;max-width:72ch">
@@ -117,8 +160,21 @@ class Component extends DCLogic {
  componentDidMount(){
  document.documentElement.lang ='ru';
  }
+ state = { contact: 0, sent: false };
  renderVals(){
- return {};
+ return {
+      // Форма заявки (Р-1046) — копия нижней формы главной: поля, порядок и отметки согласия те же,
+      // без скрытого поля направления; источник — эта страница.
+      contactTabs: ['E-mail', 'Телефон'].map((label, i) => ({
+        label, active: i === this.state.contact, inactive: i !== this.state.contact,
+        pick: () => this.setState({ contact: i })
+      })),
+      contactType: this.state.contact === 0 ? 'email' : 'tel',
+      contactAuto: this.state.contact === 0 ? 'email' : 'tel',
+      contactPlaceholder: this.state.contact === 0 ? 'Ваш e-mail' : 'Ваш телефон',
+      sent: this.state.sent,
+      submit: e => { e.preventDefault(); this.setState({ sent: true }, () => { const el = document.querySelector('[data-sent="request"]'); if (el) el.focus(); }); },
+ };
  }
 }
 </script>

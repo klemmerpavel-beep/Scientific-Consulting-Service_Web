@@ -15,7 +15,9 @@ import StickyBar from './StickyBar';
  * на каждой странице форма своего направления, а состав полей, согласия и
  * путь заявки не меняются (CONTRIBUTING, правило 2).
  *
- * Заголовок окна — заголовок раздела заявки этой страницы. Закрыть окно
+ * Заголовок окна — метка `data-pd-rq-title` раздела заявки, без неё —
+ * заголовок раздела (Р-1034, уточняет Р-484): на посадочной окно называет
+ * услугу короче h2 раздела, одной строкой на телефоне и компьютере. Закрыть окно
  * можно крестиком, клавишей Esc или нажатием мимо формы. После успешной
  * отправки окно закрывается само, и поверх страницы встаёт благодарность
  * (`LeadThanks`, Р-406). Фокус переходит в первое поле, Tab не выходит за
@@ -23,11 +25,23 @@ import StickyBar from './StickyBar';
  * возвращается на кнопку в шапке (Р-510).
  *
  * Без скриптов ссылка остаётся якорем и прокручивает к форме, как прежде.
- * Остальные ссылки «#request» на странице (в тексте разделов) окно не
- * открывают: они ведут к форме рядом с местом чтения.
+ * Окно открывают ссылки «#request» шапки, закреплённой полосы и ссылки с
+ * меткой `data-pd-rq` (Р-1034: кнопка первого экрана посадочной, пункт
+ * кнопки связи). Остальные ссылки «#request» на странице (в тексте
+ * разделов) окно не открывают: они ведут к форме рядом с местом чтения.
+ *
+ * Кнопка отправки закреплена у низа окна (Р-1034): на телефоне длинная
+ * форма выше экрана, и кнопка уходила под край окна — на iPhone 13 у
+ * «Аспирантам» её низ стоял на 726 px при окне в 640 px. Прямой потомок
+ * формы, содержащий кнопку, на время окна получает класс `pd-rq-foot` и
+ * прилипает к низу (`sticky`) на белой подложке с линией сверху. Если
+ * кнопка сама — прямой потомок формы, её на время окна обёртывает
+ * подложка-обёртка: у кнопки-«таблетки» своей подложки нет. Ошибка
+ * отправки (Р-507) стоит под кнопкой в потоке — при её появлении окно
+ * прокручивается к ней, иначе её закрыла бы кнопка.
  *
  * Слой — под благодарностью (45) и уведомлением о cookies (50), над окном
- * отзыва (40) и кнопкой замечаний (30/31).
+ * отзыва (40), кнопок «Связаться» и замечаний (30/31, Р-1036).
  *
  * Оформление (Р-511). Положение формы держит `transform` с !important —
  * он перебивает стили макета; поэтому появление анимирует отдельное
@@ -46,9 +60,13 @@ form.pd-rq-open{position:fixed!important;z-index:44!important;left:50%!important
 .pd-rq-close{position:sticky;top:-12px;z-index:2;flex:none;align-self:flex-end;margin:-12px -10px -32px auto;appearance:none;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid transparent;border-radius:999px;background:var(--pd-ink-inverse,#FFFFFF);color:var(--pd-ink-secondary,#3D4450);cursor:pointer;transition:border-color 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1)}
 .pd-rq-close:hover{border-color:var(--pd-border,#E3E7EC);color:var(--pd-ink,#14161C)}
 .pd-rq-close:focus-visible{outline:2px solid var(--pd-accent,#14417A);outline-offset:2px}
+.pd-rq-foot{position:sticky!important;bottom:-22px!important;z-index:1!important;flex:none!important;align-self:stretch!important;box-sizing:border-box!important;margin:0 -22px!important;padding:12px 22px 22px!important;background:var(--pd-ink-inverse,#FFFFFF)!important;border-top:1px solid var(--pd-border,#E3E7EC)!important}
+.pd-rq-foot:last-child{margin-bottom:-22px!important}
+form.pd-rq-open.pd-rq-row .pd-rq-foot{flex:0 0 calc(100% + 44px)!important}
 .pd-rq-guard{position:fixed;top:0;left:0;width:1px;height:0;padding:0;overflow:hidden;outline:none}
 html.pd-rq-lock{overflow:hidden}
 html.pd-rq-lock.pd-rq-gutter{scrollbar-gutter:stable}
+@media (max-width:480px){form.pd-rq-open{padding:20px 16px 16px!important}.pd-rq-title{font-size:18px;line-height:1.3}.pd-rq-close{top:-8px;margin:-8px -4px -36px auto}.pd-rq-foot{bottom:-16px!important;margin:0 -16px!important;padding:12px 16px 16px!important}.pd-rq-foot:last-child{margin-bottom:-16px!important}form.pd-rq-open.pd-rq-row .pd-rq-foot{flex-basis:calc(100% + 32px)!important}}
 @keyframes pd-rq-fade{from{opacity:0}to{opacity:1}}
 @keyframes pd-rq-rise{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){.pd-rq-veil,form.pd-rq-open,.pd-rq-close{animation:none!important;transition:none!important}}
@@ -68,6 +86,46 @@ interface Open {
   readonly close: HTMLButtonElement;
   /** Стражи до и после формы: Tab от body не уходит из документа. */
   readonly guards: readonly [HTMLDivElement, HTMLDivElement];
+  /** Закреплённый низ окна с кнопкой отправки (Р-1034). */
+  readonly foot: Foot | null;
+  /** Следит за появлением ошибки отправки под кнопкой. */
+  readonly watch: MutationObserver;
+}
+
+interface Foot {
+  readonly el: HTMLElement;
+  /** Обёртка, созданная окном вокруг кнопки — прямого потомка формы. */
+  readonly wrap: boolean;
+}
+
+/**
+ * Низ окна: прямой потомок формы, содержащий кнопку отправки. Кнопка —
+ * сама прямой потомок формы: на время окна её обёртывает подложка.
+ */
+function pinFoot(form: HTMLFormElement): Foot | null {
+  const submit = form.querySelector<HTMLElement>('[type="submit"]');
+  if (submit === null) return null;
+  let el: HTMLElement = submit;
+  while (el.parentElement !== form) {
+    if (el.parentElement === null) return null;
+    el = el.parentElement;
+  }
+  const wrap = el === submit;
+  if (wrap) {
+    const div = document.createElement('div');
+    submit.replaceWith(div);
+    div.append(submit);
+    el = div;
+  }
+  el.classList.add('pd-rq-foot');
+  return { el, wrap };
+}
+
+/** Низ окна возвращается к виду страницы; обёртка снимается. */
+function unpinFoot(foot: Foot | null): void {
+  if (foot === null) return;
+  foot.el.classList.remove('pd-rq-foot');
+  if (foot.wrap && foot.el.firstElementChild !== null) foot.el.replaceWith(foot.el.firstElementChild);
 }
 
 /** Видимые элементы окна, до которых доходит Tab: ловушка поля-приманки не трогает. */
@@ -83,10 +141,13 @@ export default function RequestDialog() {
 
     const shut = (returnFocus: boolean) => {
       if (open === null) return;
-      const { form, opener, mark, veil, title, close, guards } = open;
+      const { form, opener, mark, veil, title, close, guards, foot, watch } = open;
       open = null;
+      watch.disconnect();
+      unpinFoot(foot);
       mark.replaceWith(form);
-      form.classList.remove('pd-rq-open');
+      form.classList.remove('pd-rq-open', 'pd-rq-row');
+      form.style.removeProperty('scroll-padding-bottom');
       form.removeAttribute('role');
       form.removeAttribute('aria-modal');
       form.removeAttribute('aria-labelledby');
@@ -143,7 +204,10 @@ export default function RequestDialog() {
     const show = (form: HTMLFormElement, opener: HTMLElement) => {
       if (open !== null) return;
       const section = form.closest('section');
-      const heading = section?.querySelector('h2')?.textContent?.trim() || 'Оставить заявку';
+      const heading =
+        section?.dataset.pdRqTitle?.trim() ||
+        section?.querySelector('h2')?.textContent?.trim() ||
+        'Оставить заявку';
 
       const veil = document.createElement('div');
       veil.className = 'pd-rq-veil';
@@ -196,10 +260,14 @@ export default function RequestDialog() {
       form.prepend(title);
       form.prepend(close);
       form.classList.add('pd-rq-open');
+      const foot = pinFoot(form);
       form.setAttribute('role', 'dialog');
       form.setAttribute('aria-modal', 'true');
       form.setAttribute('aria-labelledby', title.id);
       document.body.append(veil, guards[0], form, guards[1]);
+      // Форма в строку с переносом (главная): низ окна занимает строку целиком.
+      const shape = getComputedStyle(form);
+      form.classList.toggle('pd-rq-row', shape.display.endsWith('flex') && shape.flexDirection.startsWith('row'));
       // Крестик стоит в потоке перед заголовком: зазор формы между ними
       // снимается, заголовок остаётся на прежнем месте (Р-511).
       const gap = parseFloat(getComputedStyle(form).rowGap) || 0;
@@ -209,7 +277,20 @@ export default function RequestDialog() {
       const root = document.documentElement;
       root.classList.toggle('pd-rq-gutter', window.innerWidth > root.clientWidth);
       root.classList.add('pd-rq-lock');
-      open = { form, opener, mark, veil, title, close, guards };
+      // Поле, к которому перешёл Tab, не встаёт под закреплённую кнопку.
+      if (foot !== null) form.style.setProperty('scroll-padding-bottom', `${Math.ceil(foot.el.getBoundingClientRect().height)}px`);
+      // Ошибка отправки появляется под кнопкой: окно прокручивается к ней.
+      // Остальные перерисовки формы (вкладка «почта/телефон») окно не двигают.
+      const watch = new MutationObserver((records) => {
+        const alert = form.querySelector('[role="alert"]');
+        if (alert === null) return;
+        const touched = records.some(
+          (r) => alert.contains(r.target) || [...r.addedNodes].some((n) => n.contains(alert)),
+        );
+        if (touched) alert.scrollIntoView({ block: 'nearest' });
+      });
+      watch.observe(form, { childList: true, subtree: true, characterData: true });
+      open = { form, opener, mark, veil, title, close, guards, foot, watch };
       document.addEventListener('keydown', onKey, true);
 
       const first = focusables(form).find((el) => el !== close);
@@ -220,8 +301,10 @@ export default function RequestDialog() {
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element | null)?.closest?.('a[href="#request"]');
-      // Кнопка шапки и её копия в закреплённой полосе (Р-609).
-      if (!(link instanceof HTMLElement) || link.closest('header, .pd-stick') === null) return;
+      // Кнопка шапки, её копия в закреплённой полосе (Р-609) и ссылки с
+      // меткой data-pd-rq (Р-1034).
+      if (!(link instanceof HTMLElement)) return;
+      if (link.closest('header, .pd-stick') === null && !link.hasAttribute('data-pd-rq')) return;
       const form = document.querySelector<HTMLFormElement>('#request form');
       if (form === null) return;
       event.preventDefault();

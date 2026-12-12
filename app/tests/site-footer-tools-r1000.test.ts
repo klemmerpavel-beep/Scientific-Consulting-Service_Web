@@ -11,6 +11,10 @@
  *   неразрывным пробелом (Р-86): «в Telegram», «в рабочее время», «по всей
  *   России», «по ГОСТ»; с приёмки 22.11.2026 — и на «Инструментах», тексты
  *   подвалов шести страниц совпадают.
+ * - Р-1038 (решение владельца 29.11.2026, аудит конверсии, п. 1.5): на четырёх
+ *   клиентских страницах (`/`, `/main`, `/students`, `/business`) третьей в
+ *   строке, после «Контактов», стоит «Стать экспертом» → `/experts`; на самой
+ *   «Экспертам» и на «Инструментах» её нет. Шапки — `site-header-r1038`.
  */
 
 import assert from 'node:assert/strict';
@@ -24,6 +28,9 @@ const PAGES = [
   ['StartPage', 'StartPage'], ['MainPage', 'PostgradPage'], ['StudentsPage', 'StudentsPage'],
   ['BusinessPage', 'BusinessPage'], ['ExpertsPage', 'ExpertsPage'],
 ] as const;
+/** Р-1038: вход на «Экспертам» — в подвале четырёх клиентских страниц. */
+const EXPERT = 'Стать экспертом';
+const WITH_EXPERT = new Set<string>(['StartPage', 'MainPage', 'StudentsPage', 'BusinessPage']);
 const LABEL = 'Оформить список литературы по ГОСТ';
 /** Обычный пробел после предлога или союза в одну-две буквы. */
 const LOOSE_IN_FOOTER = /(?<![\p{L}\d])(?:в|во|на|по|к|с|со|и|о|об|у|а|за|из|от|до)[ \t][\p{L}\d]/giu;
@@ -52,6 +59,8 @@ describe('вход на «Инструменты» из подвала (Р-1000)
         ['./tools.html', LABEL],
         // Р-1015: вход на страницу контактов — вторым в строке.
         ['./contacts.html', 'Контакты'],
+        // Р-1038: третьей — «Стать экспертом» на четырёх клиентских страницах.
+        ...(WITH_EXPERT.has(page) ? [['./experts.html', EXPERT]] : []),
         ['./offer.html', 'Публичная оферта'],
         ['./privacy.html', 'Политика конфиденциальности'],
         ['./consent.html', 'Обработка персональных данных'],
@@ -64,8 +73,10 @@ describe('вход на «Инструменты» из подвала (Р-1000)
 
     it(`${page}: в компоненте подвал ведёт на /tools`, () => {
       const tsx = footer(read('app', 'src', 'components', 'pages', `${component}.tsx`));
-      // С Р-1015 между «Инструментами» и офертой стоит «Контакты».
-      assert.match(tsx, new RegExp(`<a className="[^"]+" href="/tools" style=\\{\\{[^}]*\\}\\}>${LABEL}</a><a className="[^"]+" href="/contacts" style=\\{\\{[^}]*\\}\\}>Контакты</a><a className="[^"]+" href="/offer"`, 'u'));
+      // С Р-1015 между «Инструментами» и офертой стоит «Контакты», с Р-1038 на
+      // четырёх клиентских страницах за ними — «Стать экспертом».
+      const expert = WITH_EXPERT.has(page) ? `<a className="[^"]+" href="/experts" style=\\{\\{[^}]*\\}\\}>${EXPERT}</a>` : '';
+      assert.match(tsx, new RegExp(`<a className="[^"]+" href="/tools" style=\\{\\{[^}]*\\}\\}>${LABEL}</a><a className="[^"]+" href="/contacts" style=\\{\\{[^}]*\\}\\}>Контакты</a>${expert}<a className="[^"]+" href="/offer"`, 'u'));
     });
 
     it(`${page}: предлоги в строках подвала не отрываются от слова`, () => {
@@ -92,9 +103,9 @@ describe('вход на «Инструменты» из подвала (Р-1000)
     assert.equal(loose, null, `обычный пробел после предлога: ${loose?.join(', ')}`);
   });
 
-  it('тексты подвалов шести страниц совпадают (кроме ссылки на «Инструменты»)', () => {
+  it('тексты подвалов шести страниц совпадают (кроме ссылок на «Инструменты» и «Экспертам», Р-1038)', () => {
     const words = (page: string) => footer(read('design', `${page}.dc.html`)).replace(/<[^>]+>/gu, '\n')
-      .split('\n').map((t) => t.trim()).filter((t) => t && t !== LABEL);
+      .split('\n').map((t) => t.trim()).filter((t) => t && t !== LABEL && t !== EXPERT);
     const tools = words('ToolsPage');
     for (const [page] of PAGES) assert.deepEqual(words(page), tools, `${page}: текст подвала расходится с «Инструментами»`);
   });

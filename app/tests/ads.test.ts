@@ -13,7 +13,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { ADS_REGISTRY } from '../content/ads-registry.generated.ts';
-import { funnelOf, sourceFunnels } from '../src/lib/cabinet/ads/funnel.ts';
+import { directionFunnels, funnelOf } from '../src/lib/cabinet/ads/funnel.ts';
 import { isExternal, parseInline, parseMarkdown } from '../src/lib/cabinet/ads/markdown.ts';
 import {
   budgetWithoutVat,
@@ -280,7 +280,11 @@ describe('воронка заявок с посадочных', () => {
       { source: 'students', status: 'CONSULTED', createdAt: new Date('2026-10-28T10:00:00Z') },
       { source: 'postgrad', status: 'NEW', createdAt: new Date('2026-11-30T10:00:00Z') },
     ];
-    const [students, postgrad] = sourceFunnels(rows, ['students', 'postgrad'], { from, to, baselineFrom });
+    const [students, postgrad] = directionFunnels(rows, { students: ['students'], postgrad: ['postgrad'] }, {
+      from,
+      to,
+      baselineFrom,
+    });
     assert.equal(students?.test.targeted, 1);
     assert.equal(students?.baselineWeekly, 1 / 6, 'спам до запуска в базовый уровень не входит');
     assert.equal(postgrad?.test.total, 0, 'заявка после теста в тест не входит');

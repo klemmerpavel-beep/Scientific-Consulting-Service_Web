@@ -1,6 +1,9 @@
 import nodemailer from 'nodemailer';
 import { leadNumberLabel } from './cabinet/lead-labels.ts';
 import type { Lead } from './lead-schema';
+// Названия страниц — из общего перечня (Р-1046): прежняя таблица здесь
+// называла «Компаниям» «Бизнесу», а кабинет — «Компаниям».
+import { leadSourceName } from './lead-sources.ts';
 
 /**
  * Доставка заявки ответственному. Каналов два — Telegram и почта, — и они
@@ -11,17 +14,11 @@ import type { Lead } from './lead-schema';
 
 type DeliveryResult = { channel: string; ok: boolean; error?: string };
 
-const SOURCE_NAMES: Record<string, string> = {
-  landing: 'Посадочная',
-  postgrad: 'Аспирантам',
-  students: 'Студентам',
-  business: 'Бизнесу',
-};
 
 /** Строки заявки в порядке, удобном для чтения с телефона */
 function fields(lead: Lead): [string, string][] {
   const rows: [string, string | undefined][] = [
-    ['Страница', SOURCE_NAMES[lead.source] ?? lead.source],
+    ['Страница', leadSourceName(lead.source)],
     // В отзыве поле `name` — роль автора, а не имя (Р-110).
     [lead.form === 'review' ? 'Автор' : 'Имя', lead.name],
     [lead.contactKind === 'email' ? 'E-mail' : 'Телефон', lead.contact],
@@ -92,7 +89,7 @@ const escapeHtml = (s: string) =>
  */
 export function telegramSignal(lead: Lead, id: string, number: number): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ?? '';
-  const where = SOURCE_NAMES[lead.source] ?? lead.source;
+  const where = leadSourceName(lead.source);
   const review = lead.form === 'review';
   const at = new Intl.DateTimeFormat('ru-RU', {
     dateStyle: 'short',
@@ -194,7 +191,7 @@ const yesNo = (v: boolean | undefined) => (v ? 'да' : 'нет');
  */
 export function leadMail(lead: Lead, id: string, number: number): { subject: string; html: string; text: string } {
   const review = lead.form === 'review';
-  const where = SOURCE_NAMES[lead.source] ?? lead.source;
+  const where = leadSourceName(lead.source);
   const base = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ?? '';
   const link = `${base}/cabinet/manage/leads/${encodeURIComponent(id)}`;
   const marks = review

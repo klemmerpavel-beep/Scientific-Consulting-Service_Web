@@ -143,11 +143,18 @@ export default async function AllLeadsScreen({
           <FormRow>
             <Select label="Страница сайта" name="source" defaultValue={filter.source}>
               <option value="">Любая</option>
+              {/* Восемнадцать значений (Р-1032): главная, три разводящие,
+                  одиннадцать посадочных, «Контакты», «Инструменты» и кабинет —
+                  порядком общего перечня страниц. Код, которого в перечне нет
+                  (пришёл адресом), остаётся выбранным и назван как есть. */}
               {Object.entries(LEAD_SOURCE_LABEL).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>
               ))}
+              {filter.source && !Object.hasOwn(LEAD_SOURCE_LABEL, filter.source) ? (
+                <option value={filter.source}>{filter.source}</option>
+              ) : null}
             </Select>
             <Field
               label="Поиск"
@@ -198,7 +205,7 @@ export default async function AllLeadsScreen({
         <Empty
           title="Ничего не найдено"
           filters={[
-            filter.source ? `страница — ${LEAD_SOURCE_LABEL[filter.source] ?? filter.source}` : '',
+            filter.source ? `страница — ${leadSourceLabel(filter.source)}` : '',
             filter.status ? `состояние — ${LEAD_STATUS_LABEL[filter.status] ?? filter.status}` : '',
             filter.query ? `поиск — «${filter.query}»` : '',
           ]}

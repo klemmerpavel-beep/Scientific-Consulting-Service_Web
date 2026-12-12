@@ -458,6 +458,19 @@ describe('устройство маршрута и виджета', () => {
     assert.match(widget, /\{site \? \(/u);
   });
 
+  it('на сайте замечания — только по адресу с ?zamechaniya до закрытия вкладки, в кабинете — всегда (Р-1036, В-8)', () => {
+    const widget = read('src', 'components', 'FeedbackWidget.tsx');
+    assert.match(widget, /export const REMARKS_PARAM = 'zamechaniya';/u);
+    assert.match(widget, /const remarks = ENABLED && !PREVIEW && \(!site \|\| asked\);/u);
+    assert.match(widget, /new URLSearchParams\(window\.location\.search\)\.has\(REMARKS_PARAM\)/u);
+    assert.match(widget, /window\.sessionStorage\.setItem\(REMARKS_KEY, '1'\)/u);
+    assert.doesNotMatch(widget, /localStorage/u);
+    // Выключатель снимает только замечания: «Связаться» от него не зависит.
+    const main = widget.slice(widget.indexOf('export default function FeedbackWidget'), widget.indexOf('function Remarks'));
+    assert.match(main, /if \(!showsContact\(pathname\)\) return remarks \? <Remarks[^>]*docked=\{false\} \/> : null;/u);
+    assert.match(main, /\{remarks \? <Remarks [^>]*docked \/> : null\}\s*<ContactButton \/>/u);
+  });
+
   it('виджет подключён в общей разметке рядом с Метрикой', () => {
     const layout = read('src', 'app', 'layout.tsx');
     assert.match(layout, /<Metrika \/>\s*\{\/\*[\s\S]*?\*\/\}\s*<FeedbackWidget \/>/u);

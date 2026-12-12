@@ -3,8 +3,9 @@
  *
  * Проверка по исходникам: макеты остаются источником текста, перенос
  * связывает каждую форму заявки с её благодарностью, окно держит правила
- * дизайн-системы (одна кривая движения, уменьшенное движение, цель 44 px)
- * и закрывается само в пределах 3–5 секунд, о которых просил заказчик.
+ * дизайн-системы (одна кривая движения, уменьшенное движение, цель 44 px).
+ * Окно не закрывается само — его закрывает посетитель (ответ владельца на
+ * В-3 30.11.2026, Р-1035; прежде — 3–5 секунд по Р-406).
  */
 
 import assert from 'node:assert/strict';
@@ -19,7 +20,6 @@ const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'ut
 // берутся из исходника.
 const COMPONENT = read('app', 'src', 'components', 'LeadThanks.tsx');
 const LEAD_SENT_EVENT = /export const LEAD_SENT_EVENT = '([^']+)';/u.exec(COMPONENT)![1]!;
-const LEAD_THANKS_MS = Number(/export const LEAD_THANKS_MS = (\d+);/u.exec(COMPONENT)![1]);
 
 const PAGES = [
   { design: 'StartPage', code: 'StartPage', forms: 2 },
@@ -65,15 +65,41 @@ describe('перенос: каждая форма заявки знает сво
 describe('окно благодарности', () => {
   const source = COMPONENT;
 
-  it('закрывается само через 3–5 секунд', () => {
-    assert.ok(LEAD_THANKS_MS >= 3000 && LEAD_THANKS_MS <= 5000);
+  it('не закрывается само: закрывает посетитель кнопкой, Esc или нажатием мимо (Р-1035, В-3)', () => {
+    assert.doesNotMatch(source, /LEAD_THANKS_MS|setTimeout\(close|onMouseEnter|onMouseLeave/u);
+    assert.match(source, /className="pd-lt-close" onClick=\{close\}/u);
+    assert.match(source, /if \(event\.target === event\.currentTarget\) close\(\);/u);
+  });
+
+  it('состав: «Спасибо!», текст формы, срок ответа, «Что подготовить к разговору», Telegram и «Закрыть» (Р-1035)', () => {
+    const order = ['pd-lt-mark', 'pd-lt-title', 'pd-lt-text', 'pd-lt-when', 'pd-lt-prep', 'pd-lt-tg', 'pd-lt-close'].map((cls) => {
+      const at = source.indexOf(`className="${cls}"`);
+      assert.ok(at > 0, `нет блока ${cls}`);
+      return at;
+    });
+    assert.deepEqual(order, [...order].sort((a, b) => a - b), 'порядок блоков окна');
+    assert.match(source, /when: replyLine\(new Date\(\)\), prepare: prepareItems\(window\.location\.pathname\)/u);
+    assert.match(source, /Что подготовить к\{'\\u00a0'\}разговору/u);
+    assert.match(source, /Написать в\{'\\u00a0'\}Telegram, если срочно/u);
+    // Ссылка — та же, что в подвале; новая вкладка; страница в мессенджер не передаётся.
+    assert.match(source, /href=\{PRACTICE_TELEGRAM\} target="_blank" rel="noopener noreferrer"/u);
+    const contacts = read('app', 'src', 'lib', 'practice-contacts.ts');
+    assert.match(contacts, /export const PRACTICE_TELEGRAM = 'https:\/\/t\.me\/prodisser';/u);
+    assert.doesNotMatch(source, /t\.me\/prodisser\?|[?&](text|start)=/u);
+    assert.match(source, /aria-describedby=\{`\$\{textId\} \$\{whenId\}`\}/u);
+  });
+
+  it('плашка до 440 px, прокрутка внутри при нехватке высоты; Tab ходит по двум кнопкам', () => {
+    assert.match(source, /\.pd-lt-card\{[^}]*width:min\(440px,100%\);max-height:calc\(100dvh - 32px\);overflow:auto/u);
+    assert.match(source, /querySelectorAll<HTMLElement>\('\.pd-lt-tg, \.pd-lt-close'\)/u);
+    assert.match(source, /\.pd-lt-close,\.pd-lt-tg\{[^}]*min-height:44px/u);
   });
 
   it('модальное: диалог с заголовком и текстом, Esc, ловушка Tab, возврат фокуса', () => {
     assert.match(source, /role="dialog"/u);
     assert.match(source, /aria-modal="true"/u);
     assert.match(source, /aria-labelledby=\{titleId\}/u);
-    assert.match(source, /aria-describedby=\{textId\}/u);
+    assert.match(source, /aria-describedby=\{`\$\{textId\} /u);
     assert.match(source, /event\.key === 'Escape'/u);
     assert.match(source, /event\.key !== 'Tab'/u);
     assert.match(source, /querySelector<HTMLElement>\('\[type="submit"\]'\)/u);
@@ -89,7 +115,6 @@ describe('окно благодарности', () => {
       assert.ok(value >= 180 && value <= 260, `длительность ${value} мс вне 180–260`);
     }
     assert.match(source, /prefers-reduced-motion:reduce/u);
-    assert.match(source, /\.pd-lt-close\{[^}]*min-height:44px/u);
     for (const size of source.matchAll(/font-size:(\d+)px/gu)) assert.ok(Number(size[1]) >= 12);
   });
 

@@ -49,6 +49,10 @@ export function robotsTxt(env: { demoStand: boolean; base: string | null }): str
     // другой путь. В выдаче ему делать нечего — снимки экранов перебили бы
     // настоящие страницы сайта.
     'Disallow: /cabinet-preview/',
+    // `/demo-cabinet/` — экраны клиента для посетителей сайта, кнопка
+    // «Открыть демо-кабинет» (Р-1033). Закрыта по той же причине: снимки
+    // на вымышленных данных не должны стоять в выдаче рядом с сайтом.
+    'Disallow: /demo-cabinet/',
     `Clean-param: ${CLEAN_PARAMS.join('&')}`,
   ];
   if (env.base) lines.push('', `Sitemap: ${env.base}/sitemap.xml`);

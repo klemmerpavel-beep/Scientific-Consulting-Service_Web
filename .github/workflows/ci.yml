@@ -70,13 +70,13 @@ jobs:
                    "StudentsPage:StudentsPage:students" "BusinessPage:BusinessPage:business" \
                    "OfferPage:OfferPage:landing" "PrivacyPage:PrivacyPage:landing" \
                    "ConsentPage:ConsentPage:landing" \
-                   "NotFoundPage:NotFoundPage:landing" "ExpertsPage:ExpertsPage:landing" "ToolsPage:ToolsPage:landing" \
-                   "ContactsPage:ContactsPage:landing" \
-                   "CandidatePage:CandidatePage:landing" "NiokrPage:NiokrPage:landing" \
-                   "MasterPage:MasterPage:landing" "ArticlePage:ArticlePage:landing" "NormPage:NormPage:landing" \
-                   "PatentPage:PatentPage:landing" "GrantPage:GrantPage:landing" \
-                   "PredefensePage:PredefensePage:landing" "ExpertisePage:ExpertisePage:landing" \
-                   "DefensePage:DefensePage:landing" "RemarksPage:RemarksPage:landing"; do
+                   "NotFoundPage:NotFoundPage:landing" "ExpertsPage:ExpertsPage:landing" "ToolsPage:ToolsPage:tools" \
+                   "ContactsPage:ContactsPage:contacts" \
+                   "CandidatePage:CandidatePage:kandidatskaya-dissertaciya" "NiokrPage:NiokrPage:niokr" \
+                   "MasterPage:MasterPage:magisterskaya-dissertaciya" "ArticlePage:ArticlePage:statya-vak" "NormPage:NormPage:normokontrol" \
+                   "PatentPage:PatentPage:patent" "GrantPage:GrantPage:grant" \
+                   "PredefensePage:PredefensePage:predzashchita-dissertacii" "ExpertisePage:ExpertisePage:ekspertiza-dissertacii" \
+                   "DefensePage:DefensePage:zashchita-diploma" "RemarksPage:RemarksPage:zamechaniya-k-diplomu"; do
             IFS=: read -r src name source <<< "$t"
             node tools/dc-to-tsx.mjs "design/$src.dc.html" \
               "app/src/components/pages/$name.tsx" "$name" "$source"

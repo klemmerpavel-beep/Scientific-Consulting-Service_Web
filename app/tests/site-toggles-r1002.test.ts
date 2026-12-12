@@ -9,6 +9,10 @@
  * `--pd-ink-muted`. До Р-1002 — 13 px / 1.4 на четырёх страницах и поля
  * `0 18px` на «Инструментах». Поля форм не меняются (152-ФЗ): правится
  * только вид кнопок переключателя.
+ *
+ * Р-1040: на «Аспирантам» третья группа — «Степень» в расчёте минимума
+ * публикаций (подпись — видимый текст, `aria-labelledby="mp-pubcheck-deg"`),
+ * того же исполнения.
  */
 
 import assert from 'node:assert/strict';
@@ -19,17 +23,19 @@ import { describe, it } from 'node:test';
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
 const PAGES = [
-  ['StartPage', 'StartPage', 2], ['MainPage', 'PostgradPage', 2], ['StudentsPage', 'StudentsPage', 2],
-  ['BusinessPage', 'BusinessPage', 2], ['ToolsPage', 'ToolsPage', 1],
+  ['StartPage', 'StartPage', 2], ['MainPage', 'PostgradPage', 3], ['StudentsPage', 'StudentsPage', 2],
+  // «Инструменты»: вид источника и способ связи формы заявки (Р-1046); «Контакты» и посадочные — копия формы образца.
+  ['BusinessPage', 'BusinessPage', 2], ['ToolsPage', 'ToolsPage', 2], ['ContactsPage', 'ContactsPage', 1],
+  ['CandidatePage', 'CandidatePage', 1], ['NormPage', 'NormPage', 1], ['DefensePage', 'DefensePage', 1], ['NiokrPage', 'NiokrPage', 1],
 ] as const;
 const TYPE = "font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.5;font-weight:600";
 const BOX = 'border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;justify-content:center';
 
 /** Группы переключателей макета: [подпись группы, [[aria-pressed, style]…]]. */
 export function toggleGroups(html: string): Array<[string, Array<[string, string]>]> {
-  return [...html.matchAll(/<div role="group" aria-label="((?:Способ связи|Вид источника)[^"]*)"[^>]*>([\s\S]*?)<\/sc-for>/gu)].map((g) => [
-    g[1],
-    [...g[2].matchAll(/<button type="button" aria-pressed="(true|false)" onClick="\{\{ c\.pick \}\}" style="([^"]*)"/gu)].map((b) => [b[1], b[2]]),
+  return [...html.matchAll(/<div role="group" aria-(?:label="((?:Способ связи|Вид источника)[^"]*)"|labelledby="(mp-pubcheck-deg)")[^>]*>([\s\S]*?)<\/sc-for>/gu)].map((g) => [
+    g[1] ?? g[2],
+    [...g[3].matchAll(/<button type="button" aria-pressed="(true|false)" onClick="\{\{ c\.pick \}\}" style="([^"]*)"/gu)].map((b) => [b[1], b[2]]),
   ]);
 }
 

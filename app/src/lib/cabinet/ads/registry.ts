@@ -9,6 +9,8 @@
  * (`funnel.ts`). Модуль чистый: проверяется без базы.
  */
 
+import { LEAD_SOURCES } from '../../lead-sources.ts';
+
 export type CampaignStatus = 'DRAFT' | 'MODERATION' | 'ACTIVE' | 'PAUSED' | 'FINISHED';
 export type WorkStatus = 'DONE' | 'IN_PROGRESS' | 'WAITING_OWNER' | 'PLANNED';
 export type ServiceStatus = 'NOT_CONNECTED' | 'REQUESTED' | 'READ_ONLY' | 'ACTIVE' | 'ERROR' | 'NOT_PLANNED';
@@ -122,10 +124,28 @@ export const DIRECTION_LABEL: Readonly<Record<string, string>> = {
   all: 'Оба направления',
 };
 
-/** Страница сайта, на которую ведёт реклама направления, — `Lead.source`. */
-export const DIRECTION_SOURCE: Readonly<Record<AdsDirection, string>> = {
-  students: 'students',
-  postgrad: 'postgrad',
+/** Страницы направления — коды `Lead.source` с этим направлением в общем перечне. */
+function pagesOf(direction: AdsDirection): readonly string[] {
+  return LEAD_SOURCES.filter((source) => source.group === direction).map((source) => source.code);
+}
+
+/**
+ * Страницы сайта, заявки с которых считаются заявками направления, —
+ * `Lead.source` (Р-550, Р-1032).
+ *
+ * До Р-1046 у направления была одна страница: формы на посадочных не было,
+ * и заявка с посадочной записывалась на разводящую. С Р-1046 у посадочной
+ * своя форма и свой код, а пять групп Директа с 07.12.2026 ведут на
+ * посадочные (Р-1027). Считай воронка по-прежнему одну разводящую, их
+ * заявки выпали бы из неё; поэтому направление — сумма его страниц:
+ * разводящей и посадочных услуг того же направления. Сумма сохраняет
+ * сопоставимость с базовым уровнем до запуска: тогда те же заявки
+ * приходили на разводящую. Перечень берётся из `lib/lead-sources.ts` —
+ * новая посадочная войдёт в воронку своего направления сама.
+ */
+export const DIRECTION_SOURCES: Readonly<Record<AdsDirection, readonly string[]>> = {
+  students: pagesOf('students'),
+  postgrad: pagesOf('postgrad'),
 };
 
 export const CAMPAIGN_STATUS_LABEL: Readonly<Record<CampaignStatus, string>> = {

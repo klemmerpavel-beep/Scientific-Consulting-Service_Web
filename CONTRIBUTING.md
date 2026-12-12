@@ -61,19 +61,19 @@ for t in "StartPage:StartPage:landing" \
          "ConsentPage:ConsentPage:landing" \
          "NotFoundPage:NotFoundPage:landing" \
          "ExpertsPage:ExpertsPage:landing" \
-         "ToolsPage:ToolsPage:landing" \
-         "ContactsPage:ContactsPage:landing" \
-         "CandidatePage:CandidatePage:landing" \
-         "NiokrPage:NiokrPage:landing" \
-         "MasterPage:MasterPage:landing" \
-         "ArticlePage:ArticlePage:landing" \
-         "NormPage:NormPage:landing" \
-         "PatentPage:PatentPage:landing" \
-         "GrantPage:GrantPage:landing" \
-         "PredefensePage:PredefensePage:landing" \
-         "ExpertisePage:ExpertisePage:landing" \
-         "DefensePage:DefensePage:landing" \
-         "RemarksPage:RemarksPage:landing"; do
+         "ToolsPage:ToolsPage:tools" \
+         "ContactsPage:ContactsPage:contacts" \
+         "CandidatePage:CandidatePage:kandidatskaya-dissertaciya" \
+         "NiokrPage:NiokrPage:niokr" \
+         "MasterPage:MasterPage:magisterskaya-dissertaciya" \
+         "ArticlePage:ArticlePage:statya-vak" \
+         "NormPage:NormPage:normokontrol" \
+         "PatentPage:PatentPage:patent" \
+         "GrantPage:GrantPage:grant" \
+         "PredefensePage:PredefensePage:predzashchita-dissertacii" \
+         "ExpertisePage:ExpertisePage:ekspertiza-dissertacii" \
+         "DefensePage:DefensePage:zashchita-diploma" \
+         "RemarksPage:RemarksPage:zamechaniya-k-diplomu"; do
   IFS=: read -r src name source <<< "$t"
   node tools/dc-to-tsx.mjs "design/$src.dc.html" \
     "app/src/components/pages/$name.tsx" "$name" "$source"
@@ -100,7 +100,8 @@ npm run build:preview # статическая витрина
 (адрес базы из `app/.env`). CI выполняет `npm test` на каждом запросе на
 слияние. Облик проверяется вручную и инструментально: axe-core на семи
 страницах, переполнения на ширинах 360, 390, 414, 480, 768, 1024 и 1440 px
-(`docs/DESIGN-SYSTEM.md`, раздел 6), отправка заявок со всех восьми форм,
+(`docs/DESIGN-SYSTEM.md`, раздел 6), отправка заявок со всех двадцати одной формы (восемь прежних и тринадцать
+своих форм посадочных, «Контактов» и «Инструментов», Р-1046),
 обход клавиатурой. Снимки кабинета обходятся на 1100, 1280, 1440, 1920, 390
 и 360 px (Р-320). Порядок описан в `docs/PLAN.md`, раздел 5.
 

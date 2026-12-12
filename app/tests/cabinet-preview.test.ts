@@ -18,6 +18,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { isExcluded } from '../scripts/cabinet-public.mjs';
+
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const PROTOTYPE = path.join(ROOT, 'design', 'cabinet-prototype');
 const PREVIEW = path.join(ROOT, 'app', 'public', 'cabinet-preview');
@@ -39,8 +41,8 @@ describe('копия прототипа для сайта', () => {
     );
   });
 
-  it('содержит все экраны снимка', () => {
-    const snapshot = files(PROTOTYPE, '.html');
+  it('содержит все экраны снимка, кроме неопубликуемых разделов (Р-1043)', () => {
+    const snapshot = files(PROTOTYPE, '.html').filter((name) => !isExcluded(name));
     const copy = new Set(files(PREVIEW, '.html'));
     const missing = snapshot.filter((name) => !copy.has(name));
     assert.deepEqual(missing, [], 'копия отстала от снимка');
