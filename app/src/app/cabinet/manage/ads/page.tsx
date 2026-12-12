@@ -46,6 +46,14 @@ import {
   testPhase,
   type AdsDoc,
 } from '../../../../lib/cabinet/ads/registry';
+import {
+  GOALS,
+  campaignStateLabel,
+  liveAds,
+  type LiveAds,
+  type MetrikaRow,
+  type Period,
+} from '../../../../lib/cabinet/ads/yandex';
 import { now as clockNow } from '../../../../lib/cabinet/clock';
 import { formatAmount } from '../../../../lib/cabinet/money';
 import { homeFor } from '../../../../lib/cabinet/nav';
@@ -64,6 +72,7 @@ const OWNER = 'Владелец';
 
 const TABS = [
   { key: 'summary', label: 'Сводка' },
+  { key: 'live', label: 'Данные Яндекса' },
   { key: 'proposals', label: 'Предложения' },
   { key: 'works', label: 'Работы и документы' },
   { key: 'services', label: 'Сервисы и MCP' },
@@ -102,7 +111,11 @@ function DocLink({ slug, docs, label }: { slug: string | null; docs: readonly Ad
  * кабинета. Предложения отмечаются тем же механизмом, что рекомендации:
  * принять, отклонить, отложить, поручить.
  */
-export default async function AdsScreen({ searchParams }: { searchParams: Promise<{ tab?: string; error?: string }> }) {
+export default async function AdsScreen({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; days?: string; error?: string }>;
+}) {
   const actor = await requireActor(HREF);
   if (!can(actor, 'ANALYTICS_VIEW')) redirect(homeFor(actor));
   const flags = await searchParams;
@@ -295,6 +308,18 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
           </TableScroll>
         </Card>
         <ButtonLink href={adsDocHref('mcp-spec')}>Спецификация агента</ButtonLink>
+      </Shell>
+    );
+  }
+
+  if (tab === 'live') {
+    const period: Period = flags.days === '28' ? 28 : 7;
+    const live = await liveAds(now, period);
+    return (
+      <Shell actor={actor} current={HREF}>
+        {head}
+        {tabs}
+        <LiveTab live={live} />
       </Shell>
     );
   }
@@ -603,5 +628,294 @@ export default async function AdsScreen({ searchParams }: { searchParams: Promis
         </div>
       </Card>
     </Shell>
+  );
+}
+
+/* ─── Вкладка «Данные Яндекса» (решение Р-1053) ───────────────────────── */
+
+/** Время по Москве (UTC+3 круглый год) — «19:47». */
+const clock = (at: Date) => new Date(at.getTime() + 3 * 3_600_000).toISOString().slice(11, 16);
+
+function SourceChip({ result }: { result: LiveAds['direct'] | LiveAds['metrika'] }) {
+  if (result.state === 'ok') return <Chip nowrap tone="accent">{`Данные на ${clock(result.at)}`}</Chip>;
+  if (result.state === 'pending') return <Chip nowrap>Отчёт готовится</Chip>;
+  if (result.state === 'error') return <Chip nowrap>Сбой</Chip>;
+  return <Chip nowrap>Нет токена</Chip>;
+}
+
+/** Порядок подключения — шаги, ещё не сделанные (по окружению сервера). */
+function Connect({ live }: { live: LiveAds }) {
+  const steps: { done: boolean; title: string; text: string }[] = [
+    {
+      done: live.metrika.state !== 'off',
+      title: 'Токен Метрики',
+      text:
+        'Приложение «ProDisser — статистика Метрики» с единственным правом «Получение статистики, чтение параметров своих и доверенных счётчиков»; токен — под учётной записью, которой принадлежит счётчик сайта.',
+    },
+    {
+      done: live.direct.state !== 'off',
+      title: 'Токен Директа',
+      text:
+        'Приложение «ProDisser — отчёты Директа» с правом direct:api и одобренная заявка на полный доступ к API в «Настройках API» Директа; токен — под учётной записью, где созданы кампании.',
+    },
+    {
+      done: live.metrika.state !== 'off' && live.direct.state !== 'off',
+      title: 'Токены на сервере',
+      text:
+        'Впишите в deploy/.env на сервере строки YANDEX_METRIKA_TOKEN и YANDEX_DIRECT_TOKEN (YANDEX_DIRECT_CLIENT_LOGIN — только для агентского аккаунта) и перезапустите приложение: docker compose up -d web. Пересборка не нужна.',
+    },
+  ];
+  const left = steps.filter((step) => !step.done);
+  if (left.length === 0) return null;
+  return (
+    <Card style={{ marginBottom: 20 }}>
+      <Heading level={2} size={3}>
+        Подключение показателей
+      </Heading>
+      <Text muted size={13} style={{ margin: '6px 0 14px' }}>
+        Экран только читает отчёты: токены хранятся на сервере и в браузер не передаются. Порядок по шагам —
+        marketing/launch/10-цели-и-показатели-в-кабинете.md и docs/DEPLOY.md, раздел 6.3.
+      </Text>
+      <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {left.map((step) => (
+          <li key={step.title}>
+            <Text size={14}>
+              <strong style={{ fontWeight: 600, color: 'var(--pd-ink)' }}>{step.title}.</strong> {step.text}
+            </Text>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+function Problem({ result }: { result: LiveAds['direct'] | LiveAds['metrika'] }) {
+  if (result.state === 'error') return <Notice tone="quiet">{result.message}</Notice>;
+  if (result.state === 'pending')
+    return (
+      <Notice tone="quiet">
+        {`Директ готовит отчёт за период. Обновите страницу через ${result.retryIn} ${plural(result.retryIn, 'секунду', 'секунды', 'секунд')}.`}
+      </Notice>
+    );
+  return null;
+}
+
+/** Достижения цели: «—», если цель в счётчике не заведена. */
+const reaches = (row: MetrikaRow, key: (typeof GOALS)[number]['key']) => {
+  const value = row.goals[key];
+  return value === null ? '—' : count(value);
+};
+
+function MetrikaTable({ rows, label, first }: { rows: readonly MetrikaRow[]; label: string; first: string }) {
+  return (
+    <TableScroll label={label}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead>
+          <tr>
+            <th scope="col" style={TABLE_HEAD}>{first}</th>
+            <th scope="col" style={TABLE_NUM_HEAD}>Визиты</th>
+            <th scope="col" style={TABLE_NUM_HEAD}>Посетители</th>
+            {GOALS.map((goal) => (
+              <th key={goal.key} scope="col" style={TABLE_NUM_HEAD}>
+                {goal.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name}>
+              <td style={{ ...TABLE_CELL, color: 'var(--pd-ink)' }}>{row.name}</td>
+              <td style={TABLE_NUM}>{count(row.visits)}</td>
+              <td style={TABLE_NUM}>{count(row.users)}</td>
+              {GOALS.map((goal) => (
+                <td key={goal.key} style={TABLE_NUM}>
+                  {reaches(row, goal.key)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
+  );
+}
+
+function LiveTab({ live }: { live: LiveAds }) {
+  const periods = (
+    <Tabs
+      label="Период"
+      items={([7, 28] as const).map((days) => ({
+        href: days === 7 ? `${HREF}?tab=live` : `${HREF}?tab=live&days=${days}`,
+        label: `${days} ${plural(days, 'день', 'дня', 'дней')}`,
+        active: live.period === days,
+      }))}
+    />
+  );
+  const direct = live.direct.state === 'ok' ? live.direct.data : null;
+  const metrika = live.metrika.state === 'ok' ? live.metrika.data : null;
+  const cost = direct === null ? null : direct.campaigns.reduce((acc, row) => acc + row.cost, 0);
+  const clicks = direct === null ? null : direct.campaigns.reduce((acc, row) => acc + row.clicks, 0);
+  const impressions = direct === null ? null : direct.campaigns.reduce((acc, row) => acc + row.impressions, 0);
+  const conversions = direct === null ? null : direct.campaigns.reduce((acc, row) => acc + row.conversions, 0);
+  const leads = metrika === null ? null : metrika.total.goals.lead;
+  const missing = metrika === null ? [] : metrika.missingGoals;
+
+  return (
+    <>
+      {periods}
+      <Card style={{ marginBottom: 20 }}>
+        <Heading level={2} size={3}>
+          {`Источники: ${day(live.dates.from)} — ${day(live.dates.to)}`}
+        </Heading>
+        <Text muted size={13} style={{ margin: '6px 0 14px' }}>
+          Данные обновляются не чаще раза в 15 минут. Деньги — в рублях без НДС, как в отчётах Директа.
+        </Text>
+        <TableScroll label="Состояние источников">
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead>
+              <tr>
+                <th scope="col" style={TABLE_HEAD}>Источник</th>
+                <th scope="col" style={TABLE_HEAD}>Что читается</th>
+                <th scope="col" style={TABLE_HEAD}>Состояние</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ ...TABLE_CELL, fontWeight: 500, color: 'var(--pd-ink)' }}>Яндекс Директ</td>
+                <td style={TABLE_CELL}>Состояние кампаний, показы, клики, расход, конверсии</td>
+                <td style={TABLE_CELL}>
+                  <SourceChip result={live.direct} />
+                </td>
+              </tr>
+              <tr>
+                <td style={{ ...TABLE_CELL, fontWeight: 500, color: 'var(--pd-ink)' }}>Яндекс Метрика</td>
+                <td style={TABLE_CELL}>Визиты по источникам и страницам входа, цели сайта</td>
+                <td style={TABLE_CELL}>
+                  <SourceChip result={live.metrika} />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </TableScroll>
+      </Card>
+      <Problem result={live.direct} />
+      <Problem result={live.metrika} />
+      <Connect live={live} />
+
+      {direct === null && metrika === null ? null : (
+        <div style={{ margin: '0 0 20px' }}>
+          <Tiles>
+            <Tile label="Расход" value={cost === null ? '—' : rub(cost)} note="Директ, без НДС" />
+            <Tile
+              label="Клики"
+              value={clicks === null ? '—' : count(clicks)}
+              note={impressions !== null && impressions > 0 && clicks !== null ? `CTR ${share(clicks / impressions)}` : 'Директ'}
+            />
+            <Tile
+              label="Цена клика"
+              value={cost !== null && clicks !== null && clicks > 0 ? rub(cost / clicks) : '—'}
+              note="Директ"
+            />
+            <Tile label="Конверсии" value={conversions === null ? '—' : count(conversions)} note="Директ, ключевые цели" />
+            <Tile label="Визиты" value={metrika === null ? '—' : count(metrika.total.visits)} note="Метрика, все источники" />
+            <Tile label="Заявки по Метрике" value={leads === null || leads === undefined ? '—' : count(leads)} note="цель lead" />
+          </Tiles>
+        </div>
+      )}
+
+      {direct === null ? null : (
+        <Card style={{ marginBottom: 20 }}>
+          <Heading level={2} size={3}>
+            Кампании Директа
+          </Heading>
+          {direct.campaigns.length === 0 ? (
+            <Text muted size={14} style={{ marginTop: 8 }}>
+              В учётной записи нет кампаний вне архива.
+            </Text>
+          ) : (
+            <div style={{ marginTop: 12 }}>
+              <TableScroll label="Кампании Директа">
+                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      <th scope="col" style={TABLE_HEAD}>Кампания</th>
+                      <th scope="col" style={TABLE_HEAD}>Состояние</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>Показы</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>Клики</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>CTR</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>Расход</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>Цена клика</th>
+                      <th scope="col" style={TABLE_NUM_HEAD}>Конверсии</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {direct.campaigns.map((row) => (
+                      <tr key={row.id}>
+                        <td style={{ ...TABLE_CELL, color: 'var(--pd-ink)' }}>
+                          {row.name}
+                          <Text muted size={13} style={{ marginTop: 2 }}>
+                            <Mono>{String(row.id)}</Mono>
+                          </Text>
+                        </td>
+                        <td style={TABLE_CELL}>
+                          <Chip nowrap tone={row.state === 'ON' && row.status === 'ACCEPTED' && row.paymentAllowed ? 'accent' : 'neutral'}>
+                            {campaignStateLabel(row)}
+                          </Chip>
+                        </td>
+                        <td style={TABLE_NUM}>{count(row.impressions)}</td>
+                        <td style={TABLE_NUM}>{count(row.clicks)}</td>
+                        <td style={TABLE_NUM}>{row.impressions > 0 ? share(row.clicks / row.impressions) : '—'}</td>
+                        <td style={TABLE_NUM}>{rub(row.cost)}</td>
+                        <td style={TABLE_NUM}>{row.clicks > 0 ? rub(row.cost / row.clicks) : '—'}</td>
+                        <td style={TABLE_NUM}>{count(row.conversions)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TableScroll>
+            </div>
+          )}
+          {direct.days.some((row) => row.cost > 0) ? (
+            <div style={{ marginTop: 16 }}>
+              <BarChart
+                title="Расход по дням, рубли без НДС"
+                data={direct.days.map((row) => ({ label: day(row.date).slice(0, 5), value: Math.round(row.cost) }))}
+                unit="₽"
+              />
+            </div>
+          ) : null}
+        </Card>
+      )}
+
+      {metrika === null ? null : (
+        <Card style={{ marginBottom: 20 }}>
+          <Heading level={2} size={3}>
+            Метрика: источники визитов
+          </Heading>
+          <Text muted size={13} style={{ margin: '6px 0 14px' }}>
+            Модель атрибуции — последний переход. Метрика видит только посетителей, согласившихся на cookies, поэтому
+            её заявок меньше, чем в кабинете; заявки кабинета по посадочным — на вкладке «Сводка».
+          </Text>
+          <MetrikaTable rows={metrika.sources} label="Визиты по источникам" first="Источник" />
+          {missing.length === 0 ? null : (
+            <Text muted size={13} style={{ marginTop: 12 }}>
+              {`Цели не заведены в счётчике: ${missing.join(', ')}. Их заводят целями «JavaScript-событие» с этими идентификаторами.`}
+            </Text>
+          )}
+        </Card>
+      )}
+
+      {metrika === null || metrika.landings.length === 0 ? null : (
+        <Card>
+          <Heading level={2} size={3}>
+            Страницы входа с рекламы
+          </Heading>
+          <div style={{ marginTop: 12 }}>
+            <MetrikaTable rows={metrika.landings} label="Страницы входа рекламных визитов" first="Страница" />
+          </div>
+        </Card>
+      )}
+    </>
   );
 }

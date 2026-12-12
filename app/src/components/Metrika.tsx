@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { LEAD_SENT_EVENT } from './LeadThanks';
 import { QUESTION_OPEN_EVENT } from './QuestionButton';
-import { STEP_GOALS, contactKind, contactPlace } from './metrika-goals';
+import { STEP_GOALS, contactKind, contactPlace } from '../lib/metrika-goals';
 import {
   dropCounterData,
   openCookieSettings,

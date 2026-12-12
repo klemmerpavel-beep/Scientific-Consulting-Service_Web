@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { STEP_GOALS, contactKind, contactPlace } from '../src/components/metrika-goals.ts';
+import { STEP_GOALS, contactKind, contactPlace } from '../src/lib/metrika-goals.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
@@ -59,7 +59,7 @@ describe('промежуточные цели Метрики (Р-1052)', () => {
   it('место ссылки без DOM — «page»; в DOM — окно вопросов, подвал или страница', () => {
     assert.equal(contactPlace(null), 'page');
     assert.equal(contactPlace({ closest: () => ({}) }), 'page');
-    const source = read('app', 'src', 'components', 'metrika-goals.ts');
+    const source = read('app', 'src', 'lib', 'metrika-goals.ts');
     assert.match(source, /link\.closest\('\.pd-qa'\) !== null\) return 'question';/u);
     assert.match(source, /link\.closest\('footer'\) !== null\) return 'footer';/u);
   });
