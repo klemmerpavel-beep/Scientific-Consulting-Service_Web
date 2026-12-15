@@ -19,3 +19,11 @@ export const PRACTICE_PHONE_HREF = `tel:${PRACTICE_PHONE.replace(/\s+/gu, '')}`;
  * страницы, ни текста (`?text=`, `?start=` не ставятся, Р-1035, Р-1036).
  */
 export const PRACTICE_TELEGRAM = 'https://t.me/prodisser';
+
+/**
+ * Личный Telegram руководителя практики — пункт «Написать в Telegram» окна
+ * «Связаться» (Р-1056, замечание владельца 15.12.2026: «написать в телеграмм
+ * привести прямой ссылкой на мой аккаунт @PavelKlemmer»). Как и у ссылки
+ * практики, сайт в мессенджер ничего не передаёт.
+ */
+export const DIRECT_TELEGRAM = 'https://t.me/PavelKlemmer';

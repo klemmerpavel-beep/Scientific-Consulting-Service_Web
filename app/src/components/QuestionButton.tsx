@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { FocusEvent as ReactFocusEvent, PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { areaOf } from '../lib/feedback';
-import { PRACTICE_PHONE, PRACTICE_PHONE_HREF, PRACTICE_TELEGRAM } from '../lib/practice-contacts';
+import { DIRECT_TELEGRAM, PRACTICE_PHONE, PRACTICE_PHONE_HREF } from '../lib/practice-contacts';
+import { REQUEST_OPEN_EVENT } from './RequestDialog';
 import { MANAGER_FACE } from './question-face';
 
 /**
- * Кнопка вопросов справа внизу страниц сайта (решение Р-1051).
+ * Кнопка «Связаться» с окном менеджера справа внизу страниц сайта
+ * (решения Р-1051, Р-1056).
  *
  * Заменяет кнопку «Связаться» (Р-1036) и кнопку замечаний (Р-403, снята
  * решением Р-1050). Указание владельца 12.12.2026: «кнопку вопросов,
@@ -31,14 +33,26 @@ import { MANAGER_FACE } from './question-face';
  *   мимо. Щелчок по кнопке, когда окно открыто наведением, тоже закрепляет
  *   его: окно не пропадает, когда указатель уходит.
  *
+ * Замечания владельца 15.12.2026 («Доработка», пп. 2—3; решение Р-1056):
+ * - подпись кнопки — «Связаться»; кнопка тёмно-синяя (`accent-deep`
+ *   #0D2B52), при наведении — синяя (`accent-soft` #2A63B4, белый текст
+ *   5,9:1) и раскрывает окно;
+ * - «Написать в Telegram» — прямая ссылка на личный аккаунт владельца
+ *   @PavelKlemmer;
+ * - «Оставить заявку» открывает полную форму страницы окном на любой
+ *   странице: где своей формы нет (правовые страницы, 404), сайт переходит
+ *   на главную и открывает окном её форму.
+ *
  * Действия (новых персональных данных сайт не собирает, политика и
  * согласие не меняются):
- * 1. «Задать вопрос в Telegram» — та же ссылка, что в подвале, в новой
- *    вкладке, без параметров: название страницы в мессенджер не уходит
- *    (пункт 3.8 ждёт юриста).
+ * 1. «Написать в Telegram» — `DIRECT_TELEGRAM`, в новой вкладке, без
+ *    параметров: название страницы в мессенджер не уходит (пункт 3.8 ждёт
+ *    юриста).
  * 2. «Позвонить: +7 495 456 43 23» с часами ответа.
  * 3. «Оставить заявку» — окно заявки страницы (`#request` с меткой
- *    `data-pd-rq`, Р-1034); без формы на странице — форма главной.
+ *    `data-pd-rq`, Р-1034); без формы на странице — переход на главную и
+ *    окно её формы (событие `REQUEST_OPEN_EVENT`, Р-1056); без скриптов —
+ *    якорь `/#request`.
  *
  * Открытие окна сообщает Метрике событием `pd-question-open` (Р-1052):
  * цель ставит `Metrika.tsx`, только у согласившихся на cookies.
@@ -59,6 +73,26 @@ export const HOVER_CLOSE_MS = 280;
 /** Событие для Метрики: посетитель открыл окно вопросов (Р-1052). */
 export const QUESTION_OPEN_EVENT = 'pd-question-open';
 
+/** Сколько ждать формы главной после перехода со страницы без формы. */
+export const FORM_WAIT_MS = 8000;
+
+/**
+ * Ждёт, пока на странице появится форма заявки, и просит окно заявки
+ * открыть её (Р-1056). Форма главной приходит после перехода клиентского
+ * маршрутизатора; не пришла за `FORM_WAIT_MS` — остаётся якорь `#request`.
+ */
+export function openFormWhenReady(opener: HTMLElement | null, wait = FORM_WAIT_MS): void {
+  const started = performance.now();
+  const tick = () => {
+    if (document.querySelector('#request form') !== null) {
+      window.dispatchEvent(new CustomEvent(REQUEST_OPEN_EVENT, { detail: { opener } }));
+      return;
+    }
+    if (performance.now() - started < wait) window.setTimeout(tick, 100);
+  };
+  tick();
+}
+
 /** Страницы сайта без кнопки вопросов: анкета экспертов и прототип кабинета. */
 export function showsQuestions(pathname: string): boolean {
   if (areaOf(pathname) !== 'SITE') return false;
@@ -68,8 +102,9 @@ export function showsQuestions(pathname: string): boolean {
 
 export const QUESTION_CSS = `
 .pd-qa{position:fixed;z-index:30;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--qa-lift,0px));font-family:var(--pd-sans,'Inter'),'Helvetica Neue',Arial,sans-serif;transition:bottom 220ms cubic-bezier(.2,0,.2,1)}
-.pd-qa-toggle{appearance:none;box-sizing:border-box;height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 20px;border:0;border-radius:999px;background:var(--pd-ink,#14161C);color:var(--pd-ink-inverse,#FFFFFF);font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 10px 20px rgba(20,22,28,.09),0 1px 2px rgba(20,22,28,.05);transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)}
-.pd-qa-toggle:hover,.pd-qa-toggle[aria-expanded=true]{background:var(--pd-button-hover,#262A33)}
+.pd-qa-toggle{appearance:none;box-sizing:border-box;height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:0 20px;border:0;border-radius:999px;background:var(--pd-accent-deep,#0D2B52);color:var(--pd-ink-inverse,#FFFFFF);font-family:inherit;font-size:15px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 10px 20px rgba(20,22,28,.09),0 1px 2px rgba(20,22,28,.05);transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)}
+.pd-qa-toggle:hover,.pd-qa-toggle[aria-expanded=true]{background:var(--pd-accent-soft,#2A63B4)}
+.pd-qa-toggle:active{background:var(--pd-accent,#14417A)}
 .pd-qa-toggle:active{transform:scale(.97)}
 .pd-qa :focus-visible{outline:2px solid var(--pd-accent,#14417A);outline-offset:2px}
 .pd-qa-pop{position:absolute;z-index:31;right:0;bottom:100%;box-sizing:border-box;padding-bottom:10px;animation:pd-qa-in 180ms cubic-bezier(.2,0,.2,1)}
@@ -123,6 +158,7 @@ export default function QuestionButton() {
 }
 
 function Questions({ lift }: { lift: number }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   /** На странице есть форма заявки — пункт открывает её окном. */
   const [hasForm, setHasForm] = useState(true);
@@ -244,7 +280,18 @@ function Questions({ lift }: { lift: number }) {
       Оставить заявку
     </a>
   ) : (
-    <Link className="pd-qa-item" href="/#request" onClick={done}>
+    <Link
+      className="pd-qa-item"
+      href="/#request"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        handedOff.current = true;
+        done();
+        router.push('/#request');
+        openFormWhenReady(toggle.current);
+      }}
+    >
       Оставить заявку
     </Link>
   );
@@ -265,7 +312,7 @@ function Questions({ lift }: { lift: number }) {
         className="pd-qa-toggle"
         aria-expanded={open}
         aria-controls={open ? popId : undefined}
-        aria-label="Задать вопрос"
+        aria-label="Связаться"
         onClick={onToggle}
       >
         {/* Облачко реплики со знаком вопроса, штрихом, как все значки системы. */}
@@ -275,7 +322,7 @@ function Questions({ lift }: { lift: number }) {
           <path d="M12 15.6h.01" />
         </svg>
         <span className="pd-qa-label" aria-hidden="true">
-          Задать вопрос
+          Связаться
         </span>
       </button>
 
@@ -293,8 +340,8 @@ function Questions({ lift }: { lift: number }) {
               </div>
             </div>
             <p className="pd-qa-lead">Подскажем по срокам, этапам и составу сопровождения.</p>
-            <a className="pd-qa-main" href={PRACTICE_TELEGRAM} target="_blank" rel="noopener noreferrer" onClick={done}>
-              Задать вопрос в{'\u00a0'}Telegram
+            <a className="pd-qa-main" href={DIRECT_TELEGRAM} target="_blank" rel="noopener noreferrer" onClick={done}>
+              Написать в{'\u00a0'}Telegram
             </a>
             <ul className="pd-qa-list">
               <li>

@@ -108,7 +108,7 @@
 .bp-support{display:grid;grid-template-columns:minmax(0,1fr)}
 @media (max-width:1024px){.bp-pack{grid-column:span 3!important}.bp-orbit{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;aspect-ratio:auto!important;width:100%}.bp-orbit>.bp-ring,.bp-orbit>.bp-dot,.bp-orbit>.bp-core{display:none!important}.bp-orbit>.bp-crew{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-width:0!important}.bp-cat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:768px){.bp-hero,.bp-trl,.bp-req,.bp-rights,.bp-support,.bp-team,.bp-faq,.bp-mech{grid-template-columns:minmax(0,1fr)}.bp-pack{grid-column:span 6!important}}
-/* Меню разделов уходит под кнопку ниже 1200 px (Р-588). Р-1038 снял пункт «Стать экспертом», порог прежний: возврат порогов — отдельная правка облика. */
+/* Меню разделов уходит под кнопку ниже 1200 px: с пунктами «Стать экспертом» и «Личный кабинет» строка шире (Р-588, пункт возвращён Р-1055). */
 @media (max-width:1200px){.bp-nav{position:absolute;right:30px;top:78px;flex-direction:column;align-items:stretch;gap:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);min-width:220px}.bp-nav[hidden]{display:none!important}.bp-burger{display:inline-flex}}
 /* Подпись раздела на узком экране — под заголовком слева, а не прижатой вправо строкой (Р-250). */
 @media (max-width:768px){.bp-sub{text-align:left!important;margin-left:0!important}}
@@ -241,8 +241,10 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (max-width:480px){.bp-topform{grid-template-columns:minmax(0,1fr)!important}.bp-topform>*{grid-column:auto!important}}
 /* Р-951: портреты ролей первого экрана под курсором крупнее на 28 %, как на посадочной (Р-947; замечание владельца 08.11.2026). Рост — от нижней точки круга, подпись роли остаётся открытой; на сенсорных экранах и при уменьшенном движении портрет стоит на месте. */
 .pd-zoom{position:relative;transform-origin:50% 100%;transition:transform 220ms cubic-bezier(.2,0,.2,1)}
-@media (hover:hover){.pd-zoom:hover{transform:scale(1.28);z-index:2}}
-@media (prefers-reduced-motion:reduce){.pd-zoom:hover{transform:none!important}}
+.pd-zoom>*{transform-origin:50% 40%;transition:transform 220ms cubic-bezier(.2,0,.2,1)}
+/* Р-1057 (замечание владельца 15.12.2026): круг растёт на 6 % от нижней точки и не заходит на текст над ним, снимок внутри круга — на 20 %; лицо крупнее на 27 % (Р-947, Р-951). */
+@media (hover:hover){.pd-zoom:hover{transform:scale(1.06);z-index:2}.pd-zoom:hover>*{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.pd-zoom:hover,.pd-zoom:hover>*{transform:none!important}}
 </style>
 </helmet>
 <div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip">
@@ -336,7 +338,8 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <a href="#packs" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Пять пакетов</a>
 <a href="#catalog" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Каталог работ</a>
 <a href="#rights" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink)">Права на результат</a>
-<!-- «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, Р-588). Р-1038: «Стать экспертом» из меню снят, вход на «Экспертам» — ссылкой в подвале. -->
+<!-- «Стать экспертом» и «Личный кабинет» — обводка проявляется при наведении (замечание владельца 14.10.2026, Р-588). Р-1055: «Стать экспертом» возвращён в меню по замечанию владельца 15.12.2026 («Доработка», п. 1), ссылка в подвале остаётся (Р-1038). -->
+<a href="./experts.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Стать экспертом</a>
 <a href="./cabinet.html" style="display:inline-flex;align-items:center;height:44px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:999px;font-size:13px;line-height:1.4;font-weight:500;color:var(--pd-ink-secondary);white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-ink);border-color:var(--pd-ink)">Личный кабинет</a>
 </nav>
 <a data-pd-stick-cta href="#request" class="bp-cta" style="display:inline-flex;align-items:center;min-height:44px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:13px;font-weight:600;padding:12px 24px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку</a>

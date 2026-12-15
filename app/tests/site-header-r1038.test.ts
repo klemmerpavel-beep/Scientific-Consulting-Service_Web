@@ -2,9 +2,10 @@
  * Шапка главной на телефоне и вход на «Экспертам» из подвала (Р-1038,
  * решение владельца 29.11.2026 — аудит конверсии, п. 1.5; находки Н-06, Н-14).
  *
- * - В шапках главной, «Аспирантам», «Студентам» и «Компаниям» ссылки на
- *   `/experts` нет (отменяет Р-588); в подвале каждой из них — одна, в строке
- *   ссылок (пересматривает Р-601: ссылка, не кнопка).
+ * - В шапках главной, «Аспирантам», «Студентам» и «Компаниям» — пункт
+ *   «Стать экспертом» перед «Личным кабинетом» (Р-588; снимался Р-1038,
+ *   возвращён Р-1055 по замечанию владельца 15.12.2026); в подвале каждой
+ *   из них — ещё одна ссылка, в строке ссылок (Р-1038, пересматривает Р-601).
  * - Кнопка «Оставить заявку» в шапке главной видна на любой ширине: ни одно
  *   правило `max-width` её не прячет (меняет Р-268 для главной). До 560 px
  *   шапка в две строки — вордмарк и кнопка, ниже «Личный кабинет»; до 430 px
@@ -56,20 +57,22 @@ export function hidesHeadCta(body: string): string[] {
     .map(([, sel]) => sel.trim());
 }
 
-describe('шапки без «Стать экспертом», вход на «Экспертам» в подвале (Р-1038)', () => {
+describe('«Стать экспертом» в шапке и в подвале (Р-1055, пересматривает Р-1038)', () => {
   for (const [page, component] of PAGES) {
     const src = bare(read('design', `${page}.dc.html`));
     const tsx = read('app', 'src', 'components', 'pages', `${component}.tsx`);
 
-    it(`${page}: в шапке нет ссылки на «Экспертам»`, () => {
-      assert.doesNotMatch(header(src), /experts\.html|Стать экспертом/u, 'макет');
-      assert.doesNotMatch(header(tsx), /href="\/experts"|Стать экспертом/u, 'компонент');
+    it(`${page}: в шапке одна ссылка «Стать экспертом» → /experts перед «Личным кабинетом»`, () => {
+      const head = header(src);
+      assert.equal((head.match(/<a href="\.\/experts\.html"[^>]*>Стать экспертом<\/a>/gu) ?? []).length, 1, 'макет');
+      assert.ok(head.indexOf('experts.html') < head.indexOf('cabinet.html'), 'порядок Р-588: «Стать экспертом», затем «Личный кабинет»');
+      assert.equal((header(tsx).match(/href="\/experts"/gu) ?? []).length, 1, 'компонент');
     });
 
     it(`${page}: в подвале одна ссылка «Стать экспертом» → /experts`, () => {
       assert.equal((footer(src).match(/<a href="\.\/experts\.html"[^>]*>Стать экспертом<\/a>/gu) ?? []).length, 1, 'макет');
       assert.equal((footer(tsx).match(/href="\/experts"/gu) ?? []).length, 1, 'компонент');
-      assert.equal((src.match(/experts\.html/gu) ?? []).length, 1, 'на странице других ссылок на «Экспертам» быть не должно');
+      assert.equal((src.match(/experts\.html/gu) ?? []).length, 2, 'ссылки на «Экспертам» — в шапке и в подвале, других нет');
     });
 
     it(`${page}: «Личный кабинет» в шапке остаётся (Р-268, Р-318)`, () => {
@@ -109,6 +112,14 @@ describe('шапка главной на телефоне (Р-1038)', () => {
   it('до 430 px — кнопка 12 px, поля 16 px', () => {
     const body = rules.filter(([w]) => w === 430).map(([, b]) => b).join('');
     assert.match(body, /\.pd-headcta\{font-size:12px!important;padding:0 16px!important\}/u);
+  });
+
+  it('до 380 px промежуток 12 px и поля пунктов 8 px, до 340 px поля кнопки 14 px (Р-1055)', () => {
+    const at380 = rules.filter(([w]) => w === 380).map(([, b]) => b).join('');
+    assert.match(at380, /header\.pd-pad\{column-gap:12px!important\}/u);
+    assert.match(at380, /\.pd-cabinet\{margin-left:-8px;padding:0 8px!important\}/u);
+    const at340 = rules.filter(([w]) => w === 340).map(([, b]) => b).join('');
+    assert.match(at340, /\.pd-headcta\{padding:0 14px!important\}/u);
   });
 
   it('проба: прежнее правило «до 480 px — скрыта» ловится', () => {

@@ -3,7 +3,10 @@
  * «Связаться» (Р-1036) и кнопки замечаний (Р-403, снята Р-1050). Указание
  * владельца 12.12.2026 и ответы на квиз: окно «Чем можем помочь?» с
  * портретом менеджера и тремя действиями без формы; окно появляется только
- * при обращении к кнопке, в остальное время скрыто. Проверка по исходникам;
+ * при обращении к кнопке, в остальное время скрыто. Замечания владельца
+ * 15.12.2026 (Р-1056): подпись «Связаться», тёмно-синяя кнопка, синяя при
+ * наведении; Telegram — прямая ссылка на @PavelKlemmer; «Оставить заявку»
+ * открывает окном полную форму на любой странице. Проверка по исходникам;
  * живая проверка в браузере — в записи решения.
  */
 
@@ -59,12 +62,13 @@ describe('кнопка вопросов: окно «Чем можем помоч
   });
 
   it('три действия по порядку: Telegram, звонок, заявка; полей и отправки нет', () => {
-    const telegram = POP.indexOf('href={PRACTICE_TELEGRAM}');
+    const telegram = POP.indexOf('href={DIRECT_TELEGRAM}');
     const phone = POP.indexOf('href={PRACTICE_PHONE_HREF}');
     const request = POP.indexOf('{request}');
     assert.ok(telegram > 0 && telegram < phone && phone < request, 'порядок действий');
-    assert.match(POP, /href=\{PRACTICE_TELEGRAM\} target="_blank" rel="noopener noreferrer"/u);
-    assert.match(POP, /Задать вопрос в\{'\\u00a0'\}Telegram/u);
+    assert.match(POP, /href=\{DIRECT_TELEGRAM\} target="_blank" rel="noopener noreferrer"/u);
+    assert.match(POP, /Написать в\{'\\u00a0'\}Telegram/u);
+    assert.doesNotMatch(CODE, /PRACTICE_TELEGRAM/u, 'в окне — личный аккаунт, не общий (Р-1056)');
     assert.match(POP, /Позвонить: \{PRACTICE_PHONE\.replace/u);
     assert.match(POP, /Пн—Пт 10:00—19:00 по\{'\\u00a0'\}Москве/u);
     const from = CODE.indexOf('const request');
@@ -80,6 +84,7 @@ describe('кнопка вопросов: окно «Чем можем помоч
     const contacts = read('src', 'lib', 'practice-contacts.ts');
     assert.match(contacts, /export const PRACTICE_PHONE = '\+7 495 456 43 23';/u);
     assert.match(contacts, /export const PRACTICE_TELEGRAM = 'https:\/\/t\.me\/prodisser';/u);
+    assert.match(contacts, /export const DIRECT_TELEGRAM = 'https:\/\/t\.me\/PavelKlemmer';/u);
     assert.doesNotMatch(BUTTON, /\?text=|\?start=|t\.me\/[^'"]*\?/u);
     assert.doesNotMatch(CODE, /document\.title|location\.pathname/u);
   });
@@ -117,7 +122,9 @@ describe('кнопка вопросов: окно скрыто, пока к кн
     assert.match(CODE, /addEventListener\('pointerdown', onPointer, true\)/u);
     assert.match(CODE, /aria-expanded=\{open\}/u);
     assert.match(CODE, /aria-controls=\{open \? popId : undefined\}/u);
-    assert.match(CODE, /aria-label="Задать вопрос"/u);
+    assert.match(CODE, /aria-label="Связаться"/u);
+    assert.match(CODE, /<span className="pd-qa-label" aria-hidden="true">\s*Связаться\s*<\/span>/u);
+    assert.doesNotMatch(CODE, /Задать вопрос/u);
     // Фокус ушёл Tab за пределы — окно закрывается; после окна заявки фокус возвращается на кнопку.
     assert.match(CODE, /onBlur=\{onBlur\}/u);
     assert.match(CODE, /attributeFilter: \['class'\]/u);
@@ -131,11 +138,13 @@ describe('кнопка вопросов: окно скрыто, пока к кн
 });
 
 describe('кнопка вопросов: вид и место', () => {
-  it('от 481 px — «таблетка» 48 px --pd-ink, 15 px / 600; до 480 px — круг 52 px с доступным именем', () => {
+  it('от 481 px — «таблетка» 48 px, тёмно-синяя, при наведении синяя (Р-1056); до 480 px — круг 52 px', () => {
     const toggle = rule('.pd-qa-toggle');
     assert.match(toggle, /height:48px/u);
     assert.match(toggle, /border-radius:999px/u);
-    assert.match(toggle, /background:var\(--pd-ink,#14161C\)/u);
+    assert.match(toggle, /background:var\(--pd-accent-deep,#0D2B52\)/u);
+    assert.match(rule('.pd-qa-toggle:hover,.pd-qa-toggle[aria-expanded=true]'), /^background:var\(--pd-accent-soft,#2A63B4\)$/u);
+    assert.match(rule('.pd-qa-toggle:active'), /background:var\(--pd-accent,#14417A\)/u);
     assert.match(toggle, /font-size:15px;font-weight:600/u);
     assert.match(BUTTON, /@media \(max-width:480px\)\{\.pd-qa-toggle\{width:52px;height:52px;padding:0;border-radius:50%\}/u);
     assert.match(BUTTON, /<svg width="18" height="18"/u);
@@ -199,5 +208,27 @@ describe('кнопка вопросов: где стоит', () => {
 
   it('нижней панели действий нет (ответ на В-5 «Полоса и кнопка»)', () => {
     assert.doesNotMatch(BUTTON, /pd-qa-bar|нижняя панель/u);
+  });
+});
+
+describe('«Оставить заявку» — полная форма окном на любой странице (Р-1056)', () => {
+  const DIALOG = read('src', 'components', 'RequestDialog.tsx');
+
+  it('без формы на странице: переход на главную и просьба окну открыть её форму', () => {
+    const from = CODE.indexOf('const request');
+    const block = CODE.slice(from, CODE.indexOf('return (', from));
+    assert.match(block, /event\.preventDefault\(\);\s*handedOff\.current = true;\s*done\(\);\s*router\.push\('\/#request'\);\s*openFormWhenReady\(toggle\.current\);/u);
+    assert.match(block, /if \(event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey\) return;/u, 'новая вкладка — обычной ссылкой');
+    assert.match(CODE, /export const FORM_WAIT_MS = 8000;/u);
+    assert.match(CODE, /window\.dispatchEvent\(new CustomEvent\(REQUEST_OPEN_EVENT, \{ detail: \{ opener \} \}\)\)/u);
+  });
+
+  it('окно заявки открывает форму страницы по событию, один раз', () => {
+    assert.match(DIALOG, /export const REQUEST_OPEN_EVENT = 'pd-rq-open-form';/u);
+    assert.match(DIALOG, /window\.addEventListener\(REQUEST_OPEN_EVENT, onAsk\);/u);
+    assert.match(DIALOG, /window\.removeEventListener\(REQUEST_OPEN_EVENT, onAsk\);/u);
+    const ask = DIALOG.slice(DIALOG.indexOf('const onAsk'), DIALOG.indexOf("document.addEventListener('click', onClick, true);"));
+    assert.match(ask, /if \(open !== null\) return;/u);
+    assert.match(ask, /document\.querySelector<HTMLFormElement>\('#request form'\)/u);
   });
 });

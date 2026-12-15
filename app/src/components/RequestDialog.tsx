@@ -135,6 +135,13 @@ function focusables(form: HTMLFormElement): HTMLElement[] {
   );
 }
 
+/**
+ * Просьба открыть окно заявки не щелчком по ссылке (Р-1056): кнопка
+ * «Связаться» на странице без формы переходит на главную и, когда форма
+ * появилась, присылает это событие; `detail.opener` — куда вернуть фокус.
+ */
+export const REQUEST_OPEN_EVENT = 'pd-rq-open-form';
+
 export default function RequestDialog() {
   useEffect(() => {
     let open: Open | null = null;
@@ -322,12 +329,22 @@ export default function RequestDialog() {
       shut(false);
     };
 
+    const onAsk = (event: Event) => {
+      if (open !== null) return;
+      const form = document.querySelector<HTMLFormElement>('#request form');
+      if (form === null) return;
+      const opener = (event as CustomEvent<{ opener?: unknown } | null>).detail?.opener;
+      show(form, opener instanceof HTMLElement && opener.isConnected ? opener : document.body);
+    };
+
     document.addEventListener('click', onClick, true);
     window.addEventListener(LEAD_SENT_EVENT, onSent, true);
+    window.addEventListener(REQUEST_OPEN_EVENT, onAsk);
     return () => {
       shut(false);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener(LEAD_SENT_EVENT, onSent, true);
+      window.removeEventListener(REQUEST_OPEN_EVENT, onAsk);
     };
   }, []);
 
