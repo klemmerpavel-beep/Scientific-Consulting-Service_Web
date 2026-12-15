@@ -4,7 +4,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import SiteMotion from '../components/SiteMotion';
 import Metrika from '../components/Metrika';
-import FeedbackWidget from '../components/FeedbackWidget';
+import QuestionButton from '../components/QuestionButton';
 import LeadThanks from '../components/LeadThanks';
 import RequestDialog from '../components/RequestDialog';
 
@@ -81,9 +81,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <SiteMotion />
         <Metrika />
-        {/* Кнопка замечаний — на всех страницах сайта и экранах кабинета,
-            как Метрика: на время запуска (решение Р-403). */}
-        <FeedbackWidget />
+        {/* Кнопка вопросов справа внизу страниц сайта: окно «Чем можем
+            помочь?» по наведению (решение Р-1051). В кабинете её нет. */}
+        <QuestionButton />
         {/* Благодарность за заявку — окном поверх страницы (решение Р-406). */}
         <LeadThanks />
         {/* Заявка из шапки — окном поверх страницы (решение Р-484). */}

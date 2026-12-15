@@ -118,10 +118,10 @@ describe('окно благодарности', () => {
     for (const size of source.matchAll(/font-size:(\d+)px/gu)) assert.ok(Number(size[1]) >= 12);
   });
 
-  it('стоит в общей разметке рядом с кнопкой замечаний', () => {
+  it('стоит в общей разметке рядом с кнопкой вопросов', () => {
     const layout = read('app', 'src', 'app', 'layout.tsx');
     assert.match(layout, /import LeadThanks from '\.\.\/components\/LeadThanks';/u);
-    assert.match(layout, /<FeedbackWidget \/>[\s\S]*<LeadThanks \/>/u);
+    assert.match(layout, /<QuestionButton \/>[\s\S]*<LeadThanks \/>/u);
   });
 });
 

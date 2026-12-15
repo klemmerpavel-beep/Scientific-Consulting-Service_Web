@@ -70,16 +70,6 @@ export const SCREENSHOT_TOO_BIG = 'Снимок больше 5 МБ — умен
 export const SCREENSHOT_BAD_TYPE = 'Снимок принимается только картинкой PNG, JPEG или WEBP.';
 export const THANKS = 'Спасибо, замечание записано.';
 
-/**
- * Включён ли виджет. Читается при сборке, как номер Метрики: `off` — кнопки
- * нет нигде и приём отвечает 404; любое другое значение или его отсутствие —
- * включено. Выключатель нужен, чтобы снять виджет после запуска, не трогая
- * кода (решение Р-403).
- */
-export function feedbackEnabled(value: string | undefined = process.env.NEXT_PUBLIC_FEEDBACK_WIDGET): boolean {
-  return (value ?? '').trim().toLowerCase() !== 'off';
-}
-
 // ───────────────────────────── Страница ──────────────────────────────────
 
 /** Кабинет — `/cabinet` и всё под ним; `/cabinet-preview` — уже сайт. */

@@ -41,7 +41,7 @@ import StickyBar from './StickyBar';
  * прокручивается к ней, иначе её закрыла бы кнопка.
  *
  * Слой — под благодарностью (45) и уведомлением о cookies (50), над окном
- * отзыва (40), кнопок «Связаться» и замечаний (30/31, Р-1036).
+ * отзыва (40) и кнопки вопросов (30/31, Р-1051).
  *
  * Оформление (Р-511). Положение формы держит `transform` с !important —
  * он перебивает стили макета; поэтому появление анимирует отдельное
@@ -134,6 +134,13 @@ function focusables(form: HTMLFormElement): HTMLElement[] {
     (el) => el.tabIndex !== -1 && el.getClientRects().length > 0,
   );
 }
+
+/**
+ * Просьба открыть окно заявки не щелчком по ссылке (Р-1056): кнопка
+ * «Связаться» на странице без формы переходит на главную и, когда форма
+ * появилась, присылает это событие; `detail.opener` — куда вернуть фокус.
+ */
+export const REQUEST_OPEN_EVENT = 'pd-rq-open-form';
 
 export default function RequestDialog() {
   useEffect(() => {
@@ -322,12 +329,22 @@ export default function RequestDialog() {
       shut(false);
     };
 
+    const onAsk = (event: Event) => {
+      if (open !== null) return;
+      const form = document.querySelector<HTMLFormElement>('#request form');
+      if (form === null) return;
+      const opener = (event as CustomEvent<{ opener?: unknown } | null>).detail?.opener;
+      show(form, opener instanceof HTMLElement && opener.isConnected ? opener : document.body);
+    };
+
     document.addEventListener('click', onClick, true);
     window.addEventListener(LEAD_SENT_EVENT, onSent, true);
+    window.addEventListener(REQUEST_OPEN_EVENT, onAsk);
     return () => {
       shut(false);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener(LEAD_SENT_EVENT, onSent, true);
+      window.removeEventListener(REQUEST_OPEN_EVENT, onAsk);
     };
   }, []);
 
