@@ -16,9 +16,7 @@ import { describe, it } from 'node:test';
 import {
   BUTTON_BASE,
   CABINET_CSS,
-  CONTAINER,
   FIELD_CONTROL,
-  GUTTER,
   ROOT_TOKENS,
 } from '../src/components/cabinet/tokens.ts';
 
@@ -334,13 +332,12 @@ describe('подвал кабинета без реквизитов', () => {
   });
 });
 
-describe('10. кнопка замечаний не закрывает ссылки подвала (Р-711)', () => {
-  // Кнопка 52 px закреплена в правом нижнем углу с отступом 16 px, а у
-  // подвала поле 10 px: у самого низа страницы она вставала на «Политику
-  // обработки данных». Поле подвала — 52 + 16 + 8 запаса, пока ссылки
-  // доходят до кнопки: до 1295 px (1220 + 2 × (52 + 16 − 30) = 1296).
-  it('у подвала нижнее поле под кнопку на всех ширинах, где ссылки доходят до неё', () => {
-    assert.match(CABINET_CSS, /@media \(max-width:1295px\)\{footer>\.cab-pad\{padding-bottom:76px!important\}\}/u);
-    assert.equal(CONTAINER + 2 * (52 + 16 - GUTTER), 1296);
+describe('10. запаса под кнопку замечаний у подвала нет (Р-711, снят Р-1053)', () => {
+  // Кнопка замечаний 52 px в правом нижнем углу закрывала «Политику
+  // обработки данных», и подвалу давалось нижнее поле 76 px (Р-711). С
+  // Р-1050 кнопки в кабинете нет — поле вернулось к своему.
+  it('правила с полем 76 px нет; угловой кнопки в кабинете нет', () => {
+    assert.doesNotMatch(CABINET_CSS, /footer>\.cab-pad\{padding-bottom:76px/u);
+    assert.doesNotMatch(read(COMPONENTS, 'Shell.tsx'), /QuestionButton|FeedbackWidget/u);
   });
 });
