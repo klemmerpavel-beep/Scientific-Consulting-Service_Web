@@ -10,9 +10,9 @@
 Файлы готовит этот скрипт — из тех же исходников, что отдаёт Google Fonts
 (репозиторий google/fonts), и так же, как отдаёт он: ось оптического
 кегля закреплена на значении по умолчанию, насыщенность ограничена
-начертаниями, которые сайт использует. Подмножество — основная и
-расширенная латиница (в ней знак рубля) и кириллица, с полными таблицами
-кернинга и лигатур. Повторный прогон с теми же исходниками даёт те же байты.
+начертаниями, которые сайт использует. Подмножество — основная
+латиница и кириллица со знаком рубля (ядро) и отдельным файлом расширенная
+латиница (Р-1060), с полными таблицами кернинга и лигатур. Повторный прогон с теми же исходниками даёт те же байты.
 
 Запуск (нужны fontTools и brotli):
 
@@ -56,16 +56,24 @@ FONTS = [
     ),
 ]
 
-# Диапазоны подмножеств Google Fonts: latin, latin-ext, cyrillic.
-UNICODES = (
+# Диапазоны подмножеств Google Fonts. Ядро — latin и cyrillic плюс знак
+# рубля: им набран весь сайт, и оно предзагружается. Расширение — остаток
+# latin-ext: браузер скачивает его, только если на странице встретился такой
+# знак (решение Р-1060). Прежде оба диапазона лежали в одном файле, и каждый
+# первый визит тянул 77 КБ глифов, которых на русских страницах нет.
+CORE = (
     'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,'
-    'U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,'
-    'U+FEFF,U+FFFD,'
-    'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,'
-    'U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,'
-    'U+2C60-2C7F,U+A720-A7FF,'
+    'U+0308,U+0329,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,'
+    'U+2215,U+FEFF,U+FFFD,'
     'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'
 )
+EXT = (
+    'U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,'
+    'U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20BC,'
+    'U+20BE-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'
+)
+# Те же строки стоят в `app/src/app/layout.tsx` (unicode-range); тест
+# `fonts-split` сверяет их.
 
 
 def fetch(name: str, digest: str) -> bytes:
@@ -77,7 +85,7 @@ def fetch(name: str, digest: str) -> bytes:
     return data
 
 
-def build(data: bytes, weights: tuple[int, int], out: pathlib.Path) -> None:
+def build(data: bytes, weights: tuple[int, int], out: pathlib.Path, unicodes: str) -> None:
     font = TTFont(io.BytesIO(data))
     options = subset.Options()
     options.layout_features = ['*']
@@ -86,7 +94,7 @@ def build(data: bytes, weights: tuple[int, int], out: pathlib.Path) -> None:
     options.notdef_outline = True
     options.glyph_names = False
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=subset.parse_unicodes(UNICODES))
+    subsetter.populate(unicodes=subset.parse_unicodes(unicodes))
     subsetter.subset(font)
 
     # Подмножество — до закрепления осей: в обратном порядке fontTools
@@ -106,9 +114,11 @@ def build(data: bytes, weights: tuple[int, int], out: pathlib.Path) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, digest, weights, target in FONTS:
-        out = OUT / target
-        build(fetch(name, digest), weights, out)
-        print(f'{target}: {out.stat().st_size} байт')
+        data = fetch(name, digest)
+        for unicodes, file in ((CORE, target), (EXT, target.replace('.woff2', '-ext.woff2'))):
+            out = OUT / file
+            build(data, weights, out, unicodes)
+            print(f'{file}: {out.stat().st_size} байт')
 
 
 if __name__ == '__main__':

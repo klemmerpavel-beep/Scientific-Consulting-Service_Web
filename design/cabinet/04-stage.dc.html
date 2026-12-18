@@ -20,15 +20,19 @@
   а не системной заменой (решение Р-204).
 -->
 <style>
-@font-face{font-family:Literata;src:url(fonts/05039c794d5c.woff2)format("woff2");font-display:swap;font-weight:400 600}
-@font-face{font-family:Inter;src:url(fonts/d5ebf85d2e1c.woff2)format("woff2");font-display:swap;font-weight:400 700}
-@font-face{font-family:JetBrains Mono;src:url(fonts/90c2d1c930c8.woff2)format("woff2");font-display:swap;font-weight:400 600}
+@font-face{font-family:Literata;unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD,U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;src:url(fonts/1b6e6c08f825.woff2)format("woff2");font-display:swap;font-weight:400 600}
+@font-face{font-family:Inter;unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD,U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;src:url(fonts/c4552a90daa7.woff2)format("woff2");font-display:swap;font-weight:400 700}
 @font-face{font-family:Inter Fallback;src:local(Arial);ascent-override:89.79%;descent-override:22.36%;line-gap-override:0%;size-adjust:107.89%}
 @font-face{font-family:Literata Fallback;src:local(Times New Roman);ascent-override:99.63%;descent-override:26.07%;line-gap-override:0%;size-adjust:118.14%}
-.hYKiZW_className{font-family:literata}
-.MS80na_className{font-family:inter}
-.IXaqbq_className{font-family:mono}
+@font-face{font-family:JetBrains Mono;unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD,U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116;src:url(fonts/368c40e770be.woff2)format("woff2");font-display:swap;font-weight:400 600}
+._5u7Rlq_className{font-family:literata}
+.rFuLXW_className{font-family:literataExt}
+._0SZWQW_className{font-family:inter}
+.t0IdBq_className{font-family:interExt}
 html,body{background:#fff;min-height:100%;margin:0;padding:0}body{font-family:var(--pd-sans), "Helvetica Neue", Arial, sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}:root{--pd-serif:"Literata", "Literata Fallback";--pd-sans:"Inter", "Inter Fallback";--pd-mono:"JetBrains Mono"}*,:before,:after{box-sizing:border-box}:focus-visible{outline-offset:2px;outline:2px solid #14417a}input[type=checkbox]{accent-color:#14417a}@media (prefers-reduced-motion:reduce){*,:before,:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}html{scroll-behavior:smooth}@media (prefers-reduced-motion:no-preference){.pd-js .pd-rise{opacity:0;transform:translateY(14px)}.pd-js .pd-rise.pd-in{opacity:1;transform:none}.pd-js .pd-rise{transition:opacity .52s cubic-bezier(.2,0,.2,1),transform .52s cubic-bezier(.2,0,.2,1)}.pd-js .pd-rise .pd-rise-kid{opacity:0;transform:translateY(10px)}.pd-js .pd-rise.pd-in .pd-rise-kid{opacity:1;transform:none}.pd-js .pd-rise .pd-rise-kid{transition:opacity .46s cubic-bezier(.2,0,.2,1),transform .46s cubic-bezier(.2,0,.2,1)}}.pd-progress{z-index:40;transform-origin:0;pointer-events:none;will-change:transform;background:#14417a;height:2px;position:fixed;inset:0 0 auto;transform:scaleX(0)}@media print{.pd-progress{display:none}}
+
+._2VoQaa_className{font-family:mono}
+._DCbrG_className{font-family:monoExt}
 
 
 :root{--pd-ink:#14161C;--pd-ink-secondary:#3D4450;--pd-ink-muted:#5C6474;--pd-ink-inverse:#FFFFFF;--pd-border:#E3E7EC;--pd-divider:#EFF1F4;--pd-surface-quiet:#F6F7F9;--pd-edge-neutral:#C4CAD4;--pd-accent:#14417A;--pd-accent-press:#0F3260;--pd-accent-deep:#0D2B52;--pd-accent-mark:#D8E4F3;--pd-accent-edge:#B4C9E5;--pd-accent-tint:#ECF1F8;--pd-button-hover:#262A33;--pd-accent-hover:#0A2145;--pd-accent-active:#081A38;--pd-ok-bg:#E6F9F1;--pd-ok-ink:#0E4E3C;--pd-err-bg:#FAE7E5;--pd-err-border:#F0C9C3;--pd-err-ink:#8E2C22;--pd-ok-border:#C5EEDD;--pd-accent-soft:#2A63B4;--pd-art-line:#E5EBF2;--pd-art-mark:#D3DEEC;--pd-art-dot:#D8DEE6;--pd-series-mid:#5C8FD6;--pd-series-quiet:#98A2B3;--pd-field-edge:#7D8697;--pd-lead-work-bg:#FFF3D6;--pd-lead-work-ink:#7A4A00;--pd-lead-work-edge:#F0D08A;--pd-lead-wait-bg:#F1ECFA;--pd-lead-wait-ink:#57399A;--pd-lead-wait-edge:#D3C6EE;--pd-lead-talk-bg:#E4F4F2;--pd-lead-talk-ink:#1C6A60;--pd-lead-talk-edge:#A8DAD2;--pd-lead-no-bg:#F5ECEE;--pd-lead-no-ink:#7B3A4A;--pd-lead-no-edge:#E2C7CE}

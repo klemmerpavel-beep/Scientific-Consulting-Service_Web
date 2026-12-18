@@ -20,31 +20,78 @@ import RequestDialog from '../components/RequestDialog';
 // постоянные не используются: правила и предзагрузку регистрирует сам
 // вызов, а присвоить его постоянной требует next/font.
 //
-// Антиква в заголовках, гротеск в тексте, моноширинный в лейблах —
-// решение Р-52. Все три гарнитуры несут полную кириллицу: без неё
+// Антиква в заголовках, гротеск в тексте, моноширинный в лейблах
+// кабинета — решение Р-52. Все три гарнитуры несут полную кириллицу: без неё
 // заголовок распадается на подставленные системные глифы.
+// Каждая гарнитура — два файла (решение Р-1060): ядро (латиница, кириллица,
+// знак рубля) предзагружается, расширенная латиница — нет и скачивается
+// браузером, только если на странице встретился такой знак. Диапазоны те
+// же, что в `tools/fonts-subset.py`; тест `fonts-split` их сверяет.
+// Значения записаны строками на месте: next/font принимает только литералы.
+//
+// Моноширинная гарнитура — только в кабинете и объявлена в его каркасе
+// (`cabinet/layout.tsx`, Р-1060): на страницах сайта её нет ни в одном
+// макете, а предзагрузка в корне тянула 35 КБ на каждой странице.
 const literata = localFont({
   src: '../fonts/literata.woff2',
   weight: '400 600',
-  declarations: [{ prop: 'font-family', value: "'Literata'" }],
+  declarations: [
+    { prop: 'font-family', value: "'Literata'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD, U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116',
+    },
+  ],
   display: 'swap',
   adjustFontFallback: false,
+});
+
+const literataExt = localFont({
+  src: '../fonts/literata-ext.woff2',
+  weight: '400 600',
+  declarations: [
+    { prop: 'font-family', value: "'Literata'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
+  display: 'swap',
+  adjustFontFallback: false,
+  preload: false,
 });
 
 const inter = localFont({
   src: '../fonts/inter.woff2',
   weight: '400 700',
-  declarations: [{ prop: 'font-family', value: "'Inter'" }],
+  declarations: [
+    { prop: 'font-family', value: "'Inter'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD, U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116',
+    },
+  ],
   display: 'swap',
   adjustFontFallback: false,
 });
 
-const mono = localFont({
-  src: '../fonts/jetbrains-mono.woff2',
-  weight: '400 600',
-  declarations: [{ prop: 'font-family', value: "'JetBrains Mono'" }],
+const interExt = localFont({
+  src: '../fonts/inter-ext.woff2',
+  weight: '400 700',
+  declarations: [
+    { prop: 'font-family', value: "'Inter'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
   display: 'swap',
   adjustFontFallback: false,
+  preload: false,
 });
 
 /**

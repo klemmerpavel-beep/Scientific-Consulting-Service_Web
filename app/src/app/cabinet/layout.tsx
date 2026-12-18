@@ -1,10 +1,48 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 import { CABINET_CSS } from '../../components/cabinet/tokens';
 import { Heading, Mono, Notice, Text } from '../../components/cabinet/ui';
 import { cabinetReadiness } from '../../lib/cabinet/readiness';
 import { PRACTICE_EMAIL } from '../../lib/practice-contacts';
+
+// Моноширинная гарнитура лейблов, сроков и долей — только у кабинета
+// (решение Р-1060): объявлена здесь, а не в корневом каркасе, поэтому
+// предзагружается на экранах кабинета и не скачивается страницами сайта.
+// Ядро и расширенная латиница — двумя файлами, как Literata и Inter в
+// `app/layout.tsx`; постоянные по имени не используются, правила и
+// предзагрузку регистрирует сам вызов.
+const mono = localFont({
+  src: '../../fonts/jetbrains-mono.woff2',
+  weight: '400 600',
+  declarations: [
+    { prop: 'font-family', value: "'JetBrains Mono'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20BD, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD, U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116',
+    },
+  ],
+  display: 'swap',
+  adjustFontFallback: false,
+});
+
+const monoExt = localFont({
+  src: '../../fonts/jetbrains-mono-ext.woff2',
+  weight: '400 600',
+  declarations: [
+    { prop: 'font-family', value: "'JetBrains Mono'" },
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20BC, U+20BE-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
+  display: 'swap',
+  adjustFontFallback: false,
+  preload: false,
+});
 
 /**
  * Разметка закрытого раздела. Общие правила оформления подключаются здесь

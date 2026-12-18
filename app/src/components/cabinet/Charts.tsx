@@ -25,8 +25,6 @@ import {
   smoothPath,
   ticks,
   topRoundedBar,
-  wavePath,
-  type WaveMood,
 } from '../../lib/cabinet/charts';
 import { MONO, RADIUS, SANS } from './tokens';
 
@@ -646,44 +644,85 @@ export function Legend({
 }
 
 /**
- * Шкала готовности работы: заполнение волной, а не ровной заливкой.
+ * Шкала готовности работы — стандартная полоса загрузки (решение Р-1058).
  *
- * Прямая полоса сообщает одну величину — долю. Волна сообщает вторую:
- * гребень у кромки заполнения поднимается, пока работа идёт, опадает до
- * ряби, когда она ждёт человека, и сходит в гладь, когда всё закрыто.
- * Форма считается из доли, поэтому у каждой работы свой рисунок.
+ * Прежняя волна (Р-186, Р-209) читалась как украшение, а не как шкала:
+ * владелец попросил привычную полосу. Полоса разбита на отрезки по числу
+ * этапов, завершённые залиты: по ней видно, сколько этапов пройдено и
+ * сколько осталось, не считая.
  *
- * Смысл на рисунке не держится: доля стоит числом рядом, а состояние —
- * словами в заголовке блока. Картинка помечена `aria-hidden`, потому что
- * читалке она не сообщает ничего сверх уже сказанного текстом.
+ * Полоса — `role="progressbar"` со значением и словесным описанием: так
+ * готовность прочтёт и читалка, а не только глаз. Число процентов рядом
+ * с полосой для читалки скрыто, чтобы не звучать дважды.
  *
- * Бесконечное покачивание гребня (3,2 с) снято решением Р-209: движение
- * в системе — появление и отклик на действие, 180—260 мс одной кривой, а
- * не фон, который шевелится, пока человек читает. Настроение работы
- * держит форма гребня, а не его ход.
+ * Пустая шкала рисуется засечкой у левого края: заказчик должен видеть,
+ * что счёт начат, а не что рисунка нет вовсе. Ширина считается из доли и
+ * числа этапов, без текущего времени: снимки прототипа совпадают
+ * побайтно при повторной съёмке (Р-186).
  */
-export function WaveBar({ share, mood }: { share: number; mood: WaveMood }) {
+export function StageProgressBar({
+  share,
+  done,
+  total,
+  label = 'Готовность работы',
+}: {
+  share: number;
+  done: number;
+  total: number;
+  label?: string;
+}) {
+  const value = Math.max(0, Math.min(100, Math.round(share)));
+  const text =
+    total === 0
+      ? 'План работы ещё составляется'
+      : `${value} %: завершено этапов ${done} из ${total}`;
+  // Полоса делится на столько отрезков, сколько в плане этапов: просвет
+  // между отрезками — фон карточки, поэтому деления читаются одинаково и
+  // на белой карточке, и на тонированной «ждёт вас». Пустой план — один
+  // отрезок с засечкой у левого края.
+  const parts = Math.max(1, total);
+  // Заливка считается из числа этапов, а не из округлённой доли: при 2 из 3
+  // «67 %» дало бы третьему отрезку лишнюю засечку.
+  const filled = total === 0 ? 0 : Math.max(0, Math.min(total, done));
   return (
     <span
-      aria-hidden="true"
-      style={{
-        display: 'block',
-        height: 26,
-        borderRadius: RADIUS.mark,
-        background: 'var(--pd-divider)',
-        overflow: 'hidden',
-      }}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      aria-valuetext={text}
+      style={{ display: 'flex', gap: 3, height: 10 }}
     >
-      <svg
-        viewBox="0 0 100 24"
-        preserveAspectRatio="none"
-        style={{ display: 'block', width: '100%', height: '100%' }}
-      >
-        <path
-          d={wavePath(share, mood)}
-          fill="var(--pd-accent)"
-        />
-      </svg>
+      {Array.from({ length: parts }, (_, index) => {
+        const part = Math.max(0, Math.min(1, filled - index));
+        return (
+          <span
+            key={index}
+            style={{
+              flex: '1 1 0',
+              minWidth: 0,
+              borderRadius: RADIUS.pill,
+              background: 'var(--pd-accent-mark)',
+              overflow: 'hidden',
+            }}
+          >
+            {total === 0 && index === 0 ? (
+              <span style={{ display: 'block', width: 6, height: '100%', background: 'var(--pd-accent)' }} />
+            ) : part === 0 ? null : (
+              <span
+                style={{
+                  display: 'block',
+                  width: `${(part * 100).toFixed(2)}%`,
+                  height: '100%',
+                  borderRadius: RADIUS.pill,
+                  background: 'var(--pd-accent)',
+                }}
+              />
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }

@@ -294,7 +294,7 @@ state = { navOpen: false, tab: 0, open: 0, step: 0, files: [], fileError: null, 
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.
       tabShots: TABS.map((t, i) => {
         const on = i === this.state.tab;
-        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: i === 0 ? undefined : 'lazy' };
+        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: 'lazy' };
       }),
       faq: faqData.map(([q, a], i) => ({
         id: 'ex-faq-' + i,

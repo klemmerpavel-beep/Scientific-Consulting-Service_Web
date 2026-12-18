@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-import { WaveBar } from './Charts.tsx';
+import { StageProgressBar } from './Charts.tsx';
 import { FilePick } from './FilePick.tsx';
 import OutcomeFocus from './OutcomeFocus.tsx';
 import {
@@ -14,7 +14,6 @@ import {
   SERIF,
   SHADOW,
 } from './tokens.ts';
-import type { WaveMood } from '../../lib/cabinet/charts';
 import { presentAuthor } from '../../lib/cabinet/access';
 import { approvalDueLabel } from '../../lib/cabinet/approval-text';
 import { BLOCKED_HINT } from '../../lib/cabinet/file-guard';
@@ -2662,11 +2661,6 @@ export function ProgressPanel({
   // работа стоит из-за него, и оно не должно теряться среди прочих.
   const waiting =
     waitingFor ?? (!staff && (current?.state === 'AWAITING_CLIENT' || current?.state === 'IN_APPROVAL'));
-  // Настроение шкалы: волна набегает, пока работа идёт, опадает до ряби,
-  // когда она ждёт человека, и сходит в гладь, когда всё закрыто. Считается
-  // из состояния, а не из текущего времени, — иначе снимок менялся бы ото
-  // дня ко дню (решение Р-186).
-  const mood: WaveMood = current === null && total > 0 ? 'done' : waiting ? 'waiting' : 'active';
   const answer = action ?? panelAnswer(current, total, staff, projectStatus, turnViewer, hasExpert);
   return (
     <section
@@ -2708,6 +2702,7 @@ export function ProgressPanel({
             плане «0 %» рядом с «план составляется» ничего не сообщал. */}
         {total === 0 ? null : (
           <span
+            aria-hidden="true"
             style={{
               marginLeft: 'auto',
               fontFamily: MONO,
@@ -2723,9 +2718,9 @@ export function ProgressPanel({
       </div>
 
       {/* Шкала стоит и при пустом плане: заказчик должен видеть, что счёт
-          начат, а не что рисунка нет вовсе. Ноль рисуется полоской у
-          левого края. */}
-      <WaveBar share={share} mood={mood} />
+          начат, а не что рисунка нет вовсе. Ноль рисуется засечкой у
+          левого края; деления — границы этапов (Р-1058). */}
+      <StageProgressBar share={share} done={done} total={total} />
 
       {/* Пустая фраза без кнопки — ряда нет: заголовок уже назвал и факт,
           и шаг (практике работы без плана, решение Р-743). */}

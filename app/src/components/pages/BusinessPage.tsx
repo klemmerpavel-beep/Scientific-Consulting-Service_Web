@@ -731,7 +731,7 @@ class BusinessPageView extends React.Component<any, any> {
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.
       inShots: IN_TABS.map((t, i) => {
         const on = i === this.state.inTab;
-        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: i === 0 ? undefined : 'lazy' };
+        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: 'lazy' };
       }),
       inCheckMask: "url('./assets/icons/check.svg') center/contain no-repeat",
       // Форма отзыва: раскрывается по кнопке, чтобы не занимать место у тех,

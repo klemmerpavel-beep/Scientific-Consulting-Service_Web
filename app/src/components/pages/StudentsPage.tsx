@@ -602,7 +602,7 @@ state = { inTab: 0, revFormOpen: false, sentReview: false, revAt: 0, situation: 
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.
       inShots: IN_TABS.map((t, i) => {
         const on = i === this.state.inTab;
-        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: i === 0 ? undefined : 'lazy' };
+        return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: 'lazy' };
       }),
       inStep: 'Экран ' + (this.state.inTab + 1) + ' из ' + IN_TABS.length,
       inNextLabel: 'Следующий: ' + IN_TABS[(this.state.inTab + 1) % IN_TABS.length].label,
