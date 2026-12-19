@@ -935,6 +935,7 @@ export default async function ManageQueue({
   // Плашки «Требует внимания» — одна разметка для «Моих» и «Контроля».
   const attentionList = (rows: typeof shownAttention) => (
     <ul
+      className="cab-pairs"
       style={{
         margin: 0,
         padding: 0,

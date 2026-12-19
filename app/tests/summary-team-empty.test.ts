@@ -68,13 +68,9 @@ describe('Р-887: плашка сотрудника по содержимому,
     assert.ok(team.length > 0, 'плашка «Команда» без класса cab-dash-team');
     assert.doesNotMatch(team, /marginTop: 'auto'/u, 'кнопки снова прижаты к низу растянутой плашки');
     assert.ok(tokens.includes('.cab-dash>.cab-dash-team{align-self:start}'), '«Команда» снова тянется по ряду');
-    // Сосед по ряду — без нижнего предела: справа от «Команды» и слева.
-    assert.ok(
-      tokens.includes('.cab-dash>.cab-dash-team,.cab-dash>.cab-dash-team:nth-child(odd)+*,.cab-dash>:has(+.cab-dash-team:nth-child(even)){min-height:0}'),
-      'у ряда «Команды» снова предел 540 px',
-    );
-    // Предел 540 px (Р-576) — у плашки, не у строки сетки: строке его не снять.
-    assert.ok(tokens.includes('.cab-dash>*{min-width:0;min-height:540px}'));
+    // Р-1075: предел 540 px (Р-576) снят у всех плашек — ряд встаёт по более высокой.
+    assert.ok(tokens.includes('.cab-dash>*{min-width:0}'));
+    assert.doesNotMatch(tokens, /\.cab-dash>\*\{[^}]*min-height:540px/u, 'у плашек «Сводки» снова предел 540 px');
     assert.doesNotMatch(tokens, /\.cab-dash\{[^}]*grid-auto-rows:minmax\(540px/u);
   });
 });
