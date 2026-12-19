@@ -158,6 +158,15 @@ describe('кнопка вопросов: вид и место', () => {
     for (const size of BUTTON.matchAll(/font-size:(\d+)px/gu)) assert.ok(Number(size[1]) >= 12);
   });
 
+  it('значок — облачко с двумя строками без знака вопроса; «Написать в Telegram» при наведении — белая надпись (Р-1064)', () => {
+    assert.doesNotMatch(BUTTON, /M10\.2 9\.6a2 2 0 1 1 2\.8 1\.8/u);
+    assert.match(BUTTON, /<path d="M8 9\.25h8" \/>/u);
+    // Общее a:hover страниц (цвет --pd-accent-press) не должно перекрашивать
+    // надпись тёмной кнопки: правило с большей специфичностью держит белый.
+    assert.match(rule('.pd-qa .pd-qa-main:is(:hover,:focus-visible,:active)'), /color:var\(--pd-ink-inverse,#FFFFFF\)/u);
+    assert.match(rule('.pd-qa .pd-qa-item:is(:hover,:focus-visible,:active)'), /color:var\(--pd-ink,#14161C\)/u);
+  });
+
   it('слой 30, окно 31; подъём над уведомлением о cookies', () => {
     assert.match(rule('.pd-qa'), /position:fixed;z-index:30;/u);
     assert.match(rule('.pd-qa'), /var\(--qa-lift,0px\)/u);

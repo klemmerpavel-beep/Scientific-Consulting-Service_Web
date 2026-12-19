@@ -117,6 +117,9 @@ export const QUESTION_CSS = `
 .pd-qa-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
 .pd-qa-main{box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;margin:0 0 6px;padding:0 18px;border-radius:999px;background:var(--pd-ink,#14161C);color:var(--pd-ink-inverse,#FFFFFF);font-size:15px;font-weight:600;line-height:1.3;text-align:center;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1)}
 .pd-qa-main:hover{background:var(--pd-button-hover,#262A33)}
+.pd-qa .pd-qa-main:is(:hover,:focus-visible,:active){color:var(--pd-ink-inverse,#FFFFFF);text-decoration:none}
+.pd-qa .pd-qa-item:is(:hover,:focus-visible,:active){color:var(--pd-ink,#14161C);text-decoration:none}
+.pd-qa-ico{flex:0 0 auto;display:block}
 .pd-qa-item{box-sizing:border-box;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 14px;border-radius:10px;color:var(--pd-ink,#14161C);font-size:15px;font-weight:600;line-height:1.3;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1)}
 .pd-qa-item:hover,.pd-qa-item:focus-visible{background:var(--pd-surface-quiet,#F6F7F9)}
 .pd-qa-note{font-size:13px;font-weight:400;line-height:1.4;color:var(--pd-ink-muted,#5C6474)}
@@ -315,11 +318,13 @@ function Questions({ lift }: { lift: number }) {
         aria-label="Связаться"
         onClick={onToggle}
       >
-        {/* Облачко реплики со знаком вопроса, штрихом, как все значки системы. */}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-          <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" />
-          <path d="M10.2 9.6a2 2 0 1 1 2.8 1.8c-.6.3-1 .8-1 1.4v.4" />
-          <path d="M12 15.6h.01" />
+        {/* Р-1064: облачко реплики с двумя строками текста — штрихом, как все
+            значки системы. Знак вопроса внутри круглого облачка при 18 px
+            съезжал к контуру (замечание владельца 19.12.2026). */}
+        <svg width="18" height="18" className="pd-qa-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v7.5A2.5 2.5 0 0 1 18 17h-6.2L7.5 20v-3H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z" />
+          <path d="M8 9.25h8" />
+          <path d="M8 12.75h5" />
         </svg>
         <span className="pd-qa-label" aria-hidden="true">
           Связаться
