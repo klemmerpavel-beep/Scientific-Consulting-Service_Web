@@ -228,7 +228,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <figure style="margin:clamp(48px,6.4vw,92px) auto 0;max-width:1100px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:10px">
 <img src="./assets/art/ex-cabinet.webp" alt="Карточка работы в кабинете куратора: ход этапа, план работ и блок «Ваша работа». Данные вымышленные." width="1600" height="1000" decoding="async" style="display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--pd-divider)">
-<figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Карточка работы в кабинете куратора. На снимке вымышленные данные.</figcaption>
+<figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Карточка работы в кабинете куратора.</figcaption>
 </figure>
 <!-- Р-880: вторая карточка — «Развитие · Растёте вместе с проектами» (выбор владельца 13.11.2026 вместо «Договор · Гражданско-правовой»); слова «гарантия» нет — ч. 3 ст. 5 ФЗ «О рекламе». Вопроса о назначении работ в «Вопросах» нет, поэтому карточка ведёт к разделу «Как устроена работа» (#how) обычным якорем; ответ о договоре и конфиденциальности (#ex-faq-6) не менялся. -->
 <div class="ex-metrics" style="gap:12px;max-width:1100px;margin:16px auto 0">
@@ -296,8 +296,6 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </article>
 </div>
 <p style="margin:20px 0 0;display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border:1px solid var(--pd-accent-mark);border-radius:14px;background:var(--pd-accent-tint);font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)"><span aria-hidden="true" style="width:20px;height:20px;flex:0 0 20px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/shield-check.svg') center/contain no-repeat;mask:url('./assets/icons/shield-check.svg') center/contain no-repeat;margin-top:2px"></span><span><b style="font-weight:600;color:var(--pd-ink)">Автором работы всегда остаётся клиент.</b> Куратор консультирует, разбирает и комментирует его текст, помогает с методологией и оформлением, готовит к защите. Писать работу за клиента куратор не берётся.</span></p>
-<!-- Р-981 (указание владельца 22.11.2026, С-7; вариант В-1 разбора): под полосой «Автором работы всегда остаётся клиент…» — кнопка раздела «Заполнить анкету» в исполнении Р-960 (как «География»), слева. Меняет принятый эталон Р-839: от первого экрана до тёмной панели было 3,9 экрана без кнопки. -->
-<a href="#anketa" style="align-self:flex-start;margin-top:24px;display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Заполнить анкету<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 </section>
 <section id="how" class="pd-pad" aria-labelledby="ex-how-title" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;margin-bottom:24px">
@@ -375,17 +373,18 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <img src="{{ shot.src }}" alt="{{ shot.alt }}" aria-hidden="{{ shot.hidden }}" width="1440" height="900" loading="{{ shot.loading }}" decoding="async" style="grid-area:1/1;display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--pd-divider);opacity:{{ shot.op }};transition:opacity 220ms cubic-bezier(.2,0,.2,1)">
 </sc-for>
 </div>
-<figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ tabCaption }}</figcaption>
+<sc-if value="{{ tabHasCaption }}" hint-placeholder-val="{{ true }}"><figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ tabCaption }}</figcaption></sc-if>
 </figure>
 </div>
 </section>
 <section class="pd-pad" aria-labelledby="ex-steps-title" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px">
 <div style="display:flex;flex-direction:column;gap:10px">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Как присоединиться</span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Путь куратора</span>
 <h2 id="ex-steps-title" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);text-wrap:balance;max-width:34ch">Три шага до первой работы</h2>
 </div>
 </div>
+<!-- Р-1068 (замечание владельца 19.12.2026): путь куратора — не только старт работы, но и вхождение в работу по проекту: к анкете, разговору и договору добавлены назначение, этапы со сдачей и вознаграждение; кнопки «Заполнить анкету» под разделами Р-981 сняты. -->
 <ol class="ex-steps" style="margin:0;padding:0;list-style:none;gap:16px">
 <li class="pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);transition:box-shadow 200ms cubic-bezier(.2,0,.2,1),border-color 200ms cubic-bezier(.2,0,.2,1);padding:22px 22px 22px;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span aria-hidden="true" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:44px;line-height:1.24;font-weight:600;letter-spacing:-.04em;color:var(--pd-accent);font-variant-numeric:tabular-nums">01</span><img src="./assets/art/ex-3d-form.webp" alt="" aria-hidden="true" width="72" height="72" decoding="async" loading="lazy" style="width:72px;height:72px;flex:0 0 72px;display:block;margin:-10px -6px -10px 0"></div>
@@ -402,9 +401,22 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Договор и кабинет</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Гражданско-правовой договор и договор поручения обработки персональных данных. Вход в кабинет — по ссылке из письма, без пароля.</p>
 </li>
+<li class="pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);transition:box-shadow 200ms cubic-bezier(.2,0,.2,1),border-color 200ms cubic-bezier(.2,0,.2,1);padding:22px 22px 22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span aria-hidden="true" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:44px;line-height:1.24;font-weight:600;letter-spacing:-.04em;color:var(--pd-accent);font-variant-numeric:tabular-nums">04</span><img src="./assets/art/pd-3d-laptop.webp" alt="" aria-hidden="true" width="72" height="72" decoding="async" loading="lazy" style="width:72px;height:72px;flex:0 0 72px;display:block;margin:-10px -6px -10px 0"></div>
+<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Назначение на работу</h3>
+<p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Менеджер назначает вас на работу по вашему направлению. Письмо приходит на почту, работа появляется в «Назначенных работах» с заданием и сроками этапов.</p>
+</li>
+<li class="pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);transition:box-shadow 200ms cubic-bezier(.2,0,.2,1),border-color 200ms cubic-bezier(.2,0,.2,1);padding:22px 22px 22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span aria-hidden="true" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:44px;line-height:1.24;font-weight:600;letter-spacing:-.04em;color:var(--pd-accent);font-variant-numeric:tabular-nums">05</span><img src="./assets/art/pd-3d-stairs.webp" alt="" aria-hidden="true" width="72" height="72" decoding="async" loading="lazy" style="width:72px;height:72px;flex:0 0 72px;display:block;margin:-10px -6px -10px 0"></div>
+<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Этапы и сдача</h3>
+<p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">На странице этапа — задание, срок и материалы клиента. Вы прикладываете свою версию и сдаёте этап менеджеру с запиской; чек-лист работы ведёт по шагам «Старт», «По ходу», «Сдача».</p>
+</li>
+<li class="pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);transition:box-shadow 200ms cubic-bezier(.2,0,.2,1),border-color 200ms cubic-bezier(.2,0,.2,1);padding:22px 22px 22px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span aria-hidden="true" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:44px;line-height:1.24;font-weight:600;letter-spacing:-.04em;color:var(--pd-accent);font-variant-numeric:tabular-nums">06</span><img src="./assets/art/pd-3d-badge.webp" alt="" aria-hidden="true" width="72" height="72" decoding="async" loading="lazy" style="width:72px;height:72px;flex:0 0 72px;display:block;margin:-10px -6px -10px 0"></div>
+<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Вознаграждение</h3>
+<p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Начисление по этапу или по работе целиком ставит руководитель практики. Начислено, выплачено и к выплате — на экране «Вознаграждение», о начислении приходит письмо.</p>
+</li>
 </ol>
-<!-- Р-981 (С-7, вариант В-1): под карточками «Трёх шагов» — кнопка раздела «Заполнить анкету» (Р-960), слева; ведёт к анкете, как прочие. -->
-<a href="#anketa" style="align-self:flex-start;margin-top:24px;display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Заполнить анкету<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 </section>
 <section id="faq" class="pd-pad" aria-labelledby="ex-faq-title" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:24px">
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:24px">
@@ -804,7 +816,7 @@ class Component extends DCLogic {
       { label: 'Вознаграждение', title: 'Вознаграждение', text: 'Начисления ставит практика по этапу или по работе целиком. На экране — сколько начислено, выплачено и осталось к выплате, по каждой работе отдельно.',
         points: ['Начисление и выплата — с датой и работой', 'Письмо приходит, когда практика ставит начисление', 'Размер вознаграждения обсуждается до заключения договора'],
         img: './assets/art/ex-tab-payout.webp', alt: 'Вознаграждение в кабинете куратора: начислено, выплачено и к выплате по работам. Суммы на снимке размыты.',
-        caption: 'На снимке вымышленные данные, суммы размыты: размер вознаграждения обсуждается до заключения договора.' },
+        caption: 'Суммы на снимке размыты: размер вознаграждения обсуждается до заключения договора.' },
     ];
     const tab = TABS[this.state.tab];
     // Ответы сверены с кабинетом (Р-589): кто ставит начисления, как
@@ -861,7 +873,7 @@ class Component extends DCLogic {
         this.setState({ tab: i }, () => { const el = document.getElementById('ex-tab-' + i); if (el) el.focus(); });
       },
       tabLabelledBy: 'ex-tab-' + this.state.tab,
-      tabTitle: tab.title, tabText: tab.text, tabCaption: tab.caption ?? 'На снимке вымышленные данные.',
+      tabTitle: tab.title, tabText: tab.text, tabCaption: tab.caption ?? '', tabHasCaption: (tab.caption ?? '') !== '',
       tabPoints: tab.points.map(text => ({ text })),
       // Р-881: снимки всех вкладок в разметке сразу; подпись alt — только у снимка
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.

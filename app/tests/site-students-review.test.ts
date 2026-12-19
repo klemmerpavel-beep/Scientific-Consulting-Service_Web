@@ -242,9 +242,10 @@ describe('«Студентам»: выравнивание оставленны�
     assert.match(section, /<div class="sp-geo-card" style="[^"]*display:flex;flex-direction:column">\n<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0">\n<div style="position:relative">\n<img class="sp-geo-map"/u);
   });
 
-  it('«Как это выглядит внутри»: поля текста и снимка по 24 px сверху и снизу — заголовок со снимком и подпись с его низом на одних линиях', () => {
-    assert.ok(PAGE.includes('.sp-in-text{padding:24px 28px;border-right:1px solid var(--pd-border)}'), 'поля текстовой панели');
-    assert.ok(PAGE.includes('.sp-in-shot{padding:24px}'), 'поля панели снимка');
+  it('«Как это выглядит внутри»: исполнение «Аспирантам» (Р-1065) — поля задаёт общий блок pd-in-body, карточки из двух панелей нет', () => {
+    assert.ok(!PAGE.includes('.sp-in-text{') && !PAGE.includes('.sp-in-shot{'), 'остались поля прежней карточки Р-845');
+    const at = PAGE.indexOf('<section id="inside"');
+    assert.match(PAGE.slice(at, PAGE.indexOf('</section>', at)), /class="pd-in-body"/u);
   });
 });
 
@@ -292,26 +293,26 @@ describe('«Студентам»: «Этапы» — горизонтальна�
   });
 
   it('прежняя раскладка «перечень слева, карточка справа» снята; кнопка «Оставить заявку» — в строке с условием приёмки (подпись — Р-959)', () => {
-    for (const source of [HTML, TSX]) assert.doesNotMatch(source, /pd-in-body|sp-rt-a|sp-rt-b|sp-rt-c|sp-duo/u);
+    // pd-in-body снова в разметке — это «Как это выглядит внутри» по образцу «Аспирантам» (Р-1065), не раскладка «Этапов».
+    for (const source of [HTML, TSX]) assert.doesNotMatch(source, /sp-rt-a|sp-rt-b|sp-rt-c|sp-duo/u);
+    assert.doesNotMatch(route, /pd-in-body/u);
     assert.match(route, /Каждый этап заканчивается приёмкой[^<]*<\/p>\n<a href="#request"[^>]*>Оставить заявку</u);
   });
 });
 
-describe('«Студентам»: «Как это выглядит внутри» — карточка из двух панелей (Р-845)', () => {
-  it('текст и снимок в одной карточке, внизу текста — «Экран N из 4» и переход к следующей вкладке', () => {
+describe('«Студентам»: «Как это выглядит внутри» — как на «Аспирантам» (Р-1065; прежде Р-845)', () => {
+  it('вкладки, текст с пунктами и стопка снимков — в pd-in-body; «Экрана N из 4» и перехода к следующей вкладке нет', () => {
     const at = PAGE.indexOf('<section id="inside"');
     const section = PAGE.slice(at, PAGE.indexOf('</section>', at));
-    assert.match(section, /<div id="pd-in-panel" role="tabpanel" aria-labelledby="\{\{ inTabLabelledBy \}\}" class="sp-in-card"/u);
-    assert.match(section, /<div class="sp-in-text"[\s\S]*\{\{ inStep \}\}[\s\S]*onClick="\{\{ inNext \}\}"[\s\S]*\{\{ inCaption \}\}[\s\S]*<div class="sp-in-shot"/u);
-    assert.doesNotMatch(section, /<figure/u, 'у снимка снова своя рамка');
-    assert.ok(PAGE.includes(".sp-in-card{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}"));
+    assert.match(section, /class="pd-in-body"[\s\S]*\{\{ inTitle \}\}[\s\S]*\{\{ inPoints \}\}[\s\S]*class="pd-in-shots"/u);
+    assert.doesNotMatch(section, /sp-in-card|inStep|inNext/u);
   });
 
-  it('четыре вкладки: карточка работы — на первом экране, вместо неё «Переписка с менеджером»', () => {
+  it('четыре вкладки: «Карточка работы» первой, «Переписка с менеджером» снята; снимки st-tab-* — в обеих папках', () => {
     const at = PAGE.indexOf('const IN_TABS = [');
     const data = PAGE.slice(at, PAGE.indexOf('];', at));
     const labels = [...data.matchAll(/\{ label: '([^']+)'/gu)].map((m) => m[1]);
-    assert.deepEqual(labels, ['Согласование этапа', 'Материалы и версии', 'Переписка с менеджером', 'Оплаты и документы']);
+    assert.deepEqual(labels, ['Карточка работы', 'Согласование этапа', 'Материалы и версии', 'Оплаты и документы']);
     const imgs = [...data.matchAll(/img: '\.\/assets\/art\/(st-tab-[a-z]+)\.webp', alt: '([^']+)'/gu)];
     assert.equal(imgs.length, 4);
     for (const [, name, alt] of imgs) {
@@ -422,7 +423,7 @@ describe('«Студентам»: якоря объявлений', () => {
   it('#norm раскрывает нормоконтроль при загрузке и по hashchange — в макете и в перенесённом компоненте (свёртка возвращена Р-853)', () => {
     for (const [name, source] of [['макет', HTML], ['StudentsPage.tsx', TSX]] as const) {
       const mount = source.slice(source.indexOf('componentDidMount(){'), source.indexOf('componentWillUnmount(){'));
-      assert.match(mount, /window\.location\.hash === '#norm'\) this\.setState\(\{ normOpen: true \}\)/u, name);
+      assert.match(mount, /window\.location\.hash === '#norm'\) this\.setState\(\{ tip: 0 \}\)/u, name);
       assert.match(mount, /this\.openNorm\(\);/u, `${name}: при загрузке не проверяется`);
       assert.match(mount, /window\.addEventListener\('hashchange', this\.openNorm\)/u, name);
       const unmount = source.slice(source.indexOf('componentWillUnmount(){'));
@@ -430,7 +431,8 @@ describe('«Студентам»: якоря объявлений', () => {
     }
     const at = PAGE.indexOf('<section id="cost"');
     const cost = PAGE.slice(at, PAGE.indexOf('</section>', at));
-    assert.match(cost, /<div id="norm" class="sp-normbox"[\s\S]*<button class="sp-normbtn" type="button" onClick="\{\{ toggleNorm \}\}" aria-expanded="\{\{ normOpenAttr \}\}" aria-controls="norm-panel"/u, 'свёртка «Нормоконтроль» — внутри «Сметы»');
+    // Р-1071: «Нормоконтроль» — первая из трёх плашек; #norm открывает её (tip: 0).
+    assert.match(cost, /<div id="norm" class="sp-tips"[\s\S]*<button id="sp-tip-0" class="sp-tipbtn"[^>]*aria-controls="norm-panel"/u, 'плашка «Нормоконтроль» — внутри «Сметы»');
     assert.match(text(cost), /Семь причин возврата с нормоконтроля/u);
   });
 });
@@ -505,11 +507,11 @@ describe('«Студентам», «Смета»: «Подбор сметы» б
     assert.match(PAGE, /estGo: \(\) => \{ const field = document\.getElementById\('rq-term'\); if \(field\) field\.value = EST_TERMS\[tm\]\[1\]; \}/u);
   });
 
-  it('цен и сумм нет (Р-03); тёмная панель в «Смете» одна, свёртка «Нормоконтроль» на месте', () => {
+  it('цен и сумм нет (Р-03); тёмная панель в «Смете» одна, плашка «Нормоконтроль» на месте (Р-1071)', () => {
     for (const source of [COST, LOGIC]) assert.doesNotMatch(nbsp(source), /₽|руб\.|рубл|\bот \d[\d ]*(?:₽|р\.)|стоимость от/iu);
     assert.equal((COST.match(/background:var\(--pd-accent-deep\)/gu) ?? []).length, 1);
     assert.match(text(COST), /Консультация 20 минут · не оплачивается/u);
-    assert.match(COST, /<div id="norm" class="sp-normbox"/u);
+    assert.match(COST, /<div id="norm" class="sp-tips"/u);
   });
 
   it('макет и компонент совпадают по устройству блока', () => {

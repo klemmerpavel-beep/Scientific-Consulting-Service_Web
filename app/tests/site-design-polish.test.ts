@@ -504,38 +504,33 @@ describe('Р-814: «Права и конфиденциальность» на «
       assert.doesNotMatch(source, /\.bp-rights\{[^}]*1\.3fr/u, `${where}: первая колонка снова шире`);
       assert.ok(source.includes('@media (max-width:1199px){.bp-rights{grid-template-columns:repeat(2,minmax(0,1fr))}}'), `${where}: на 769—1199 px не две колонки`);
       assert.match(source, /@media \(max-width:768px\)\{[^{}]*\.bp-rights[,{][^{}]*\{grid-template-columns:minmax\(0,1fr\)\}/u, `${where}: до 768 px не одна колонка`);
-      assert.ok(source.includes('.bp-right{display:flex;flex-direction:column;gap:20px;min-width:0;box-sizing:border-box;border-radius:14px;padding:clamp(20px,2vw,28px);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)}'), `${where}: устройство плитки`);
+      // Р-1073: поля и зазоры карточки — как у «Что входит в сопровождение» главной.
+      assert.ok(source.includes('.bp-right{display:flex;flex-direction:column;gap:10px;min-width:0;box-sizing:border-box;border-radius:14px;padding:18px 20px 20px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)}'), `${where}: устройство плитки`);
       for (const gone of ['bp-rightlead', 'bp-rightlist', 'bp-rightart', 'align-items:start}']) {
         assert.ok(!section(source).includes(gone) && !source.includes(`.${gone}`), `${where}: осталась раскладка Р-803 — «${gone}»`);
       }
     }
     const html = section(design('BusinessPage'));
-    assert.match(html, /<ul role="list" class="bp-rights" style="gap:16px">\n<li class="bp-right bp-right-lead pd-lift"/u, 'первая плитка — не первым пунктом сетки');
-    assert.match(html, /<sc-for list="\{\{ rightsRest \}\}" as="r" hint-placeholder-count="5">\n<li class="bp-right pd-lift" style="background:var\(--pd-ink-inverse\);border:1px solid var\(--pd-border\)">/u, 'пять светлых плиток — не в той же сетке');
-    assert.equal((html.match(/<li class="bp-right[ "]/gu) ?? []).length, 2, 'плитки размечены не двумя ветками (первая и цикл)');
+    assert.match(html, /<ul role="list" class="bp-rights" style="gap:16px">\n<sc-for list="\{\{ rights \}\}" as="r" hint-placeholder-count="6">\n<li class="bp-right pd-lift" style="background:var\(--pd-ink-inverse\);border:1px solid var\(--pd-border\)">/u, 'шесть белых плиток — не одним циклом');
+    assert.equal((html.match(/<li class="bp-right[ "]/gu) ?? []).length, 1, 'плитки размечены не одной веткой');
     assert.ok(!/<article|<svg/u.test(html), 'в разделе панель-статья или кольца');
   });
 
-  it('тёмная одна — первая плитка «Исключительные права»; у всех плиток значок 22 на плашке 44, номер и заголовок 17 px', () => {
+  it('Р-1073: тёмной плитки нет; крупный номер слева, объёмное изображение 72 px справа, заголовок 15 px', () => {
     for (const [where, source] of both('BusinessPage')) {
-      const html = section(source);
-      assert.equal((html.match(/accent-deep/gu) ?? []).length, 2, `${where}: в разделе не одна тёмная плитка (фон и рамка)`);
-      const split = html.indexOf('rightsRest');
-      assert.ok(split > 0, `${where}: нет цикла пяти светлых плиток`);
-      assert.ok(html.slice(0, split).includes('accent-deep'), `${where}: тёмная — не первая плитка`);
-      assert.ok(!html.slice(split).includes('accent-deep'), `${where}: тёмная плитка среди пяти светлых`);
+      assert.doesNotMatch(section(source), /accent-deep/u, `${where}: в разделе снова тёмная плитка`);
+      assert.ok(source.includes('return { rights };'), `${where}: плитки — не одним перечнем`);
     }
-    const jsx = section(read('app', 'src', 'components', 'pages', 'BusinessPage.tsx'));
-    assert.ok(jsx.includes('<li className="bp-right bp-right-lead pd-lift" style={{ background: "var(--pd-accent-deep)", border: "1px solid var(--pd-accent-deep)" }}>'), 'BusinessPage.tsx: первая плитка не тёмная');
-    assert.ok(jsx.includes('{(rightsRest ?? []).map((r: any, _i0: number) => (<React.Fragment key={_i0}><li className="bp-right pd-lift" style={{ background: "var(--pd-ink-inverse)", border: "1px solid var(--pd-border)" }}>'), 'BusinessPage.tsx: пять светлых плиток не циклом в той же сетке');
     const html = section(design('BusinessPage'));
-    const split = html.indexOf('rightsRest');
-    for (const [part, name] of [[html.slice(0, split), 'rightsLead'], [html.slice(split), 'r']] as const) {
-      assert.match(part, /<span aria-hidden="true" style="width:44px;height:44px;flex:0 0 44px;border-radius:10px;/u, `плашка значка не 44 px (${name})`);
-      assert.match(part, new RegExp(`<span style="width:22px;height:22px;display:block;[^"]*mask:\\{\\{ ${name}\\.icon \\}\\}"`, 'u'), `значок не 22 px (${name})`);
-      assert.match(part, new RegExp(`<div class="bp-righthead">\\n<span aria-hidden="true"[^\\n]*\\n<span style="[^"]*tabular-nums[^"]*">\\{\\{ ${name}\\.num \\}\\}</span>\\n</div>`, 'u'), `номер не справа от значка (${name})`);
-      assert.match(part, new RegExp(`<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1\\.4;font-weight:600;[^"]*">\\{\\{ ${name}\\.label \\}\\}</h3>`, 'u'), `заголовок плитки не 17 px (${name})`);
-      assert.match(part, new RegExp(`<p style="margin:0;font-size:14px;line-height:1\\.6;[^"]*">\\{\\{ ${name}\\.text \\}\\}</p>`, 'u'), `текст плитки не 14 px (${name})`);
+    assert.match(html, /<div class="bp-righthead">\n<span aria-hidden="true" style="[^"]*font-size:44px;[^"]*color:var\(--pd-accent\)[^"]*">\{\{ r\.num \}\}<\/span>\n<img src="\{\{ r\.art \}\}" alt="" aria-hidden="true" width="72" height="72"/u, 'шапка плитки — не номер и изображение 72 px');
+    assert.match(html, /<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1\.4;font-weight:600;[^"]*">\{\{ r\.label \}\}<\/h3>/u, 'заголовок плитки не 15 px');
+    assert.match(html, /<p style="margin:0;font-size:14px;line-height:1\.5;[^"]*">\{\{ r\.text \}\}<\/p>/u, 'текст плитки не 14 px / 1.5');
+    const source = design('BusinessPage');
+    const arts = /\[('[a-z0-9-]+'(?:, '[a-z0-9-]+'){5})\]\[i\] \+ '\.webp'/u.exec(source)?.[1]?.split(', ').map((x) => x.slice(1, -1)) ?? [];
+    assert.equal(new Set(arts).size, 6, 'изображений не шесть разных');
+    for (const art of arts) {
+      assert.equal(source.split(art).length - 1, 1, `${art} повторяется на странице (Р-633)`);
+      for (const dir of ['design/assets/art', 'app/public/assets/art']) assert.ok(read(...dir.split('/'), `${art}.webp`).length > 0, `${dir}/${art}.webp`);
     }
   });
 
@@ -553,7 +548,6 @@ describe('Р-814: «Права и конфиденциальность» на «
       const rows = [...data(source, 'const rights = [').matchAll(/\['([^']*)', '([^']*)', '([^']*)'\]/gu)].map((m) => [unbind(m[1]), unbind(m[2]), m[3]]);
       assert.deepEqual(rows, accepted, `${where}: тексты, значки или порядок пунктов изменились`);
       assert.ok(source.includes("label, text, num: '0' + (i + 1),"), `${where}: номера 01—06`);
-      assert.ok(source.includes('return { rightsLead: rights[0], rightsRest: rights.slice(1) };'), `${where}: первая плитка — не первый пункт`);
     }
     const head = visibleText(section(design('BusinessPage'))).map((t) => t.trim()).filter(Boolean);
     // Заголовок — в редакции Р-976 (указание владельца 22.11.2026, до 52 знаков); метка и подпись прежние.

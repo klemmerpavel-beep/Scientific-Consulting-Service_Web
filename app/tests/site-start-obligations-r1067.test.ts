@@ -1,13 +1,13 @@
 /**
- * Посадочная, «Обязательства и документы» — одна карточка-список вместо ленты
- * (Р-992, указание владельца 22.11.2026, С-8.3; ответ на квиз 20.11.2026 —
- * «Карточка-список»; разбор 20.11.2026, П-2).
+ * Посадочная, «Обязательства и документы» — снова лента отдельных карточек
+ * (Р-1067, замечание владельца 19.12.2026: «вернуть этот блок как было ранее,
+ * картинки svg заменить на более точные и понятные, как в блоке выше, только
+ * маленькие»). Отменяет карточку-список Р-992.
  *
- * Шесть пунктов одной белой карточкой (DESIGN-SYSTEM §7, «Карточка-список»):
- * от 769 px две колонки, до 768 px — одна; между пунктами линия
- * `--pd-border`, кромок снизу нет. Лента, её стрелки и полоса прогресса
- * сняты — с ними ушли доступные имена ленты (Р-957). Метки, заголовки и
- * тексты пунктов прежние. Проверка — по макету и перенесённому компоненту.
+ * Шесть карточек лентой со стрелками и полосой прогресса, как «Что входит в
+ * сопровождение»; у каждой — метка, объёмное изображение 56 px, заголовок и
+ * абзац. Изображения не повторяют изображения «Что входит» (Р-633, Р-810).
+ * Метки и заголовки пунктов прежние.
  */
 
 import assert from 'node:assert/strict';
@@ -26,61 +26,44 @@ function sectionBy(html: string, title: string): string {
   return html.slice(html.lastIndexOf('<section', head.index), html.indexOf('</section>', head.index));
 }
 
-export const OBL_RULES = [
-  '.pd-obl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}',
-  '.pd-obl>li+li+li{border-top:1px solid var(--pd-border)}',
-  '@media (max-width:768px){.pd-obl{grid-template-columns:minmax(0,1fr)}.pd-obl>li+li{border-top:1px solid var(--pd-border)}}',
-];
-
 const ITEMS: Array<[string, string, string]> = [
-  ['pd-contract', 'Договор об оказании услуг', 'Объём, сроки и порядок приёмки зафиксированы письменно'],
-  ['pd-refund', 'Возврат по заявлению', 'Этап не сдан в срок — оплата за него возвращается'],
-  ['pd-nda', 'Соглашение о неразглашении', 'Материалы не выходят за пределы проектной команды'],
-  ['pd-estimate', 'Смета', 'Смета считается после разбора материала'],
-  ['pd-stagepay', 'Оплата по этапам', 'Следующий этап оплачивается после приёмки предыдущего'],
-  ['pd-revision', 'Регламент правок', 'Правки в рамках этапа входят в стоимость'],
+  ['ex-3d-contract', 'Договор об оказании услуг', 'Объём, сроки и порядок приёмки зафиксированы письменно'],
+  ['ex-3d-envelope', 'Возврат по заявлению', 'Этап не сдан в срок — оплата за него возвращается'],
+  ['ex-3d-shield', 'Соглашение о неразглашении', 'Материалы не выходят за пределы проектной команды'],
+  ['pd-3d-sheets', 'Смета', 'Смета считается после разбора материала'],
+  ['pd-3d-calendar', 'Оплата по этапам', 'Следующий этап оплачивается после приёмки предыдущего'],
+  ['pd-3d-bubbles', 'Регламент правок', 'Правки в рамках этапа входят в стоимость'],
 ];
 
-describe('посадочная: «Обязательства и документы» — карточка-список (Р-992)', () => {
+describe('посадочная: «Обязательства и документы» — лента карточек с объёмными изображениями (Р-1067)', () => {
   const html = read('design', 'StartPage.dc.html');
   const tsx = read('app', 'src', 'components', 'pages', 'StartPage.tsx');
   const obl = () => sectionBy(html, 'Обязательства и документы');
 
-  it('правила двух колонок и линий стоят в макете и в компоненте', () => {
-    for (const rule of OBL_RULES) {
-      assert.ok(html.includes(rule), `в макете нет правила: ${rule}`);
-      assert.ok(tsx.includes(rule), `в компоненте нет правила: ${rule}`);
-    }
+  it('лента со стрелками и полосой прогресса; карточки-списка нет', () => {
+    const section = obl();
+    assert.match(section, /<div data-carousel="grt" class="pd-grt" tabindex="0" role="group"/u);
+    assert.match(section, /aria-label="Предыдущие карточки" onClick="\{\{ prevGrt \}\}"/u);
+    assert.match(section, /aria-label="Следующие карточки" onClick="\{\{ nextGrt \}\}"/u);
+    assert.match(html, /grtScale/u);
+    assert.doesNotMatch(section, /<ul class="pd-obl"/u);
+    assert.doesNotMatch(html, /\.pd-obl\{/u, 'правила карточки-списка остались');
+    assert.match(tsx, /data-carousel="grt"/u);
   });
 
-  it('одна белая карточка: рамка --pd-border, радиус 14, тень уровня 2, поля 4 × 24 px', () => {
-    const list = obl().match(/<ul class="pd-obl" style="([^"]*)">/u);
-    assert.ok(list, 'нет списка ul.pd-obl');
-    for (const part of ['list-style:none', 'padding:4px 24px', 'background:var(--pd-ink-inverse)', 'border:1px solid var(--pd-border)', 'border-radius:14px', 'box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)']) {
-      assert.ok(list[1].includes(part), `у карточки нет «${part}»`);
-    }
-    assert.match(tsx, /<ul className="pd-obl"/u);
-  });
-
-  it('шесть пунктов с прежними значками, метками и заголовками', () => {
-    const items = [...obl().matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gu)].map((m) => {
-      const icon = /assets\/icons\/([\w-]+)\.svg/u.exec(m[1])?.[1] ?? '';
+  it('шесть карточек: прежние метки и заголовки, объёмное изображение 56 px вместо значка', () => {
+    const items = [...obl().matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/gu)].map((m) => {
+      const art = /assets\/art\/([\w-]+)\.webp" alt="" aria-hidden="true" width="56" height="56"/u.exec(m[1])?.[1] ?? '';
       const label = plain(/<span style="font-family:'Inter'[^"]*text-transform:uppercase;color:var\(--pd-accent\)">([\s\S]*?)<\/span>/u.exec(m[1])?.[1] ?? '');
       const title = plain(/<h3\b[^>]*>([\s\S]*?)<\/h3>/u.exec(m[1])?.[1] ?? '');
-      return [icon, label, title];
+      return [art, label, title];
     });
     assert.deepEqual(items, ITEMS);
+    for (const card of obl().match(/<article\b[\s\S]*?<\/article>/gu) ?? []) assert.doesNotMatch(card, /assets\/icons\//u, 'в карточках остались значки-маски');
   });
 
-  it('ленты, стрелок, полосы и кромок снизу нет', () => {
-    const section = obl();
-    assert.doesNotMatch(section, /data-carousel|aria-label="Предыдущие|aria-label="Следующие|scaleX|<article/u);
-    assert.doesNotMatch(section, /inset 0 -3px 0/u, 'кромка снизу у пунктов осталась');
-    assert.doesNotMatch(html, /grtScale|prevGrt|nextGrt|onGrtScroll|grtFill/u, 'логика ленты осталась в макете');
-  });
-
-  it('проба: прежняя лента не проходит', () => {
-    const old = '<section><h2>Обязательства и документы</h2><div data-carousel="grt" tabindex="0" role="group" aria-label="Обязательства и документы — прокрутите стрелками"><article class="pd-card" style="box-shadow:inset 0 -3px 0 var(--pd-accent)"></article></div></section>';
-    assert.doesNotMatch(sectionBy(old, 'Обязательства и документы'), /<ul class="pd-obl"/u);
+  it('изображения не повторяют «Что входит в сопровождение» (Р-633, Р-810)', () => {
+    const scope = sectionBy(html, 'Что входит в сопровождение');
+    for (const [art] of ITEMS) assert.ok(!scope.includes(`${art}.webp`), `${art} стоит и в «Что входит»`);
   });
 });

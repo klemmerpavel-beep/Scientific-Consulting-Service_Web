@@ -4,8 +4,8 @@
  *
  * От 1025 px шесть карточек стоят сеткой 3 × 2, на 769—1024 px — 2 × 3,
  * промежуток 16 px; стрелки, полоса прогресса, остановка Tab и подпись
- * «прокрутите стрелками» на компьютере не показываются. Под сеткой — кнопка
- * раздела «Оставить заявку» (исполнение Р-960) к форме заявки посадочной.
+ * «прокрутите стрелками» на компьютере не показываются. Кнопку раздела под
+ * сеткой (Р-960) владелец снял 19.12.2026 (Р-1066): все карточки одной высоты.
  * До 768 px — прежняя лента со стрелками. Тексты шести карточек прежние.
  * Проверка идёт по макету и по перенесённому компоненту.
  */
@@ -21,7 +21,8 @@ const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'ut
 export const SCOPE_GRID = [
   '@media (min-width:769px){.pd-scope{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;scroll-snap-type:none!important}.pd-scope-nav{display:none!important}}',
   '@media (min-width:1025px){.pd-scope{grid-template-columns:repeat(3,minmax(0,1fr))}}',
-  '@media (max-width:768px){.pd-scope-cta{display:none!important}}',
+  '@media (min-width:769px){.pd-scope{grid-auto-rows:1fr}}',
+  '.pd-scope>article>p:last-child{min-height:4.5em}',
 ];
 
 const TITLES = [
@@ -45,7 +46,7 @@ export function sectionBy(html: string, title: string): string {
   return html.slice(at, html.indexOf('</section>', head.index));
 }
 
-describe('посадочная: «Что входит в сопровождение» — сетка от 769 px и кнопка под ней (Р-991)', () => {
+describe('посадочная: «Что входит в сопровождение» — сетка от 769 px одной высоты, без кнопки (Р-991, Р-1066)', () => {
   const html = read('design', 'StartPage.dc.html');
   const tsx = read('app', 'src', 'components', 'pages', 'StartPage.tsx');
   const scopeOf = () => sectionBy(html, 'Что входит в сопровождение');
@@ -77,16 +78,11 @@ describe('посадочная: «Что входит в сопровожден�
     assert.deepEqual(titles, TITLES);
   });
 
-  it('под сеткой — кнопка раздела «Оставить заявку» к форме заявки (исполнение Р-960)', () => {
+  it('кнопки под сеткой нет, карточки одной высоты (Р-1066, замечание владельца 19.12.2026)', () => {
     const scope = scopeOf();
-    const at = scope.indexOf('<div class="pd-scope-cta"');
-    assert.ok(at > scope.indexOf('class="pd-scope-nav"'), 'кнопки под лентой нет или она выше ряда стрелок');
-    const cta = scope.slice(at, scope.indexOf('</a>', at) + 4);
-    assert.match(cta, /<a href="#request" style="display:inline-flex;align-items:center;gap:12px;background:var\(--pd-ink\);color:var\(--pd-ink-inverse\);[^"]*font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;/u);
-    assert.doesNotMatch(cta, /min-height/u, 'у кнопки раздела нет min-height (Р-960)');
-    assert.match(cta, /mask:url\('\.\/assets\/icons\/arrow-right\.svg'\)/u, 'нет стрелки');
-    assert.equal(plain(cta), 'Оставить заявку');
-    assert.ok(html.includes('<section id="request"'), 'нет формы заявки, к которой ведёт кнопка');
+    assert.ok(!scope.includes('pd-scope-cta'), 'кнопка «Оставить заявку» под карточками снова стоит');
+    assert.ok(!html.includes('.pd-scope-cta'), 'правило кнопки под сеткой осталось');
+    assert.doesNotMatch(plain(scope), /Оставить заявку/u);
   });
 
   it('проба: прежняя лента без классов не проходит', () => {

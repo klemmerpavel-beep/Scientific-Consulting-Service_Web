@@ -77,13 +77,16 @@ body{margin:0;background:var(--pd-ink-inverse)}h1,h2,h3{text-wrap:balance}p,li{t
 .sp-estopt[aria-pressed="false"]:hover{border-color:var(--pd-accent)!important;color:var(--pd-ink)!important}
 .sp-estopt:active{transform:scale(.97)}
 .sp-eststeps>li+li{border-top:1px solid var(--pd-divider)}
-@media (max-width:480px){.sp-estpick,.sp-estcard,.sp-normbox>button,.sp-normbox>div{padding-left:20px!important;padding-right:20px!important}.sp-estopts{padding-left:0!important}}
+@media (max-width:480px){.sp-estpick,.sp-estcard,.sp-tippanel,.sp-consult{padding-left:20px!important;padding-right:20px!important}.sp-estopts{padding-left:0!important}}
 .sp-normlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 .sp-normlist>li{border-top:1px solid var(--pd-border)}
 @media (max-width:768px){.sp-normlist{grid-template-columns:minmax(0,1fr)}}
-.sp-normbox{transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1)}
-.sp-normbox:has(>.sp-normbtn[aria-expanded="false"]:hover),.sp-normbox:has(>.sp-normbtn[aria-expanded="false"]:focus-visible){transform:translateY(-5px);box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
-@media (prefers-reduced-motion:reduce){html .sp-normbox{transition:none!important}html .sp-normbox:has(>.sp-normbtn:hover),html .sp-normbox:has(>.sp-normbtn:focus-visible){transform:none!important}}
+/* Р-1071: три плашки советов — наведение поднимает закрытую плашку и красит рамку; открытая — подложка --pd-accent-tint и рамка --pd-accent. До 768 px — столбцом. */
+.sp-tipbtn[aria-expanded="false"]:hover,.sp-tipbtn[aria-expanded="false"]:focus-visible{transform:translateY(-4px);border-color:var(--pd-accent)!important;box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
+@media (max-width:768px){.sp-tiprow{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}#sp-tip-0{order:0}#sp-tip-1{order:2}#sp-tip-2{order:4}.sp-tipbox[data-at="0"]{order:1}.sp-tipbox[data-at="1"]{order:3}.sp-tipbox[data-at="2"]{order:5}}
+@media (prefers-reduced-motion:reduce){html .sp-tipbtn{transition:none!important}html .sp-tipbtn:hover,html .sp-tipbtn:focus-visible{transform:none!important}}
+/* Р-1070: полоса консультации — до 768 px кнопка под текстом на всю ширину. */
+@media (max-width:768px){.sp-consult{grid-template-columns:minmax(0,1fr)!important}.sp-consult-cta{width:100%;white-space:normal!important}}
 .sp-req{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 /* Р-885: шагам у формы — шире колонка на 1025—1199 px, до 1024 px форма и шаги одной колонкой: иначе карточки шагов выше формы. */
 @media (max-width:1199px){.sp-req{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
@@ -119,16 +122,21 @@ body{margin:0;background:var(--pd-ink-inverse)}h1,h2,h3{text-wrap:balance}p,li{t
 @media (min-width:769px){.pd-after .pd-afterflow{flex:1 1 auto;justify-content:space-between}}
 @media (max-width:480px){.pd-after{padding:20px 16px!important}.pd-afterflow>li{gap:10px}.pd-afterflow-card{padding:12px 14px!important}}
 /* «Шесть случаев» (Р-805, облик — Р-812): карточки-ссылки «случай → что делаем → куда ведёт» на светлой подложке --pd-accent-tint (поля clamp(16px, 2vw, 32px), радиус 14) сеткой 3 колонки от 1200 px, 2 на 769—1199 px, одна до 768 px. Зоны карточки — подсеткой (subgrid): в ряду случай, действие и подпись перехода стоят на общих линиях. Случай — рядом со значком 22 px на плашке 44 px: одна и две строки случая занимают одну высоту, пустоты под однострочным случаем нет; тихой полосы нет. До 480 px поля карточки ужаты. */
-.pd-tasks-tray{padding:clamp(16px,2vw,32px)}
-.pd-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
-.pd-tasks>li{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;min-width:0}
+.pd-tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;list-style:none;margin:0;padding:0}
+.pd-tasks>li{position:relative;display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;min-width:0}
 .pd-task{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;padding:20px 20px 0}
-.pd-task-head{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center}
+.pd-task-head{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:14px;align-items:center}
+.pd-task-icon{position:relative;width:56px;height:56px}
+.pd-task-num{position:absolute;right:-6px;bottom:-4px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--pd-accent);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:24px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--pd-ink-inverse)}
 .pd-task-does{padding-top:14px}
 .pd-task-to{margin-top:16px;padding:14px 0 18px}
-@media (max-width:1199px){.pd-tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:768px){.pd-tasks{grid-template-columns:minmax(0,1fr);gap:12px}}
-@media (max-width:480px){.pd-task{padding:16px 16px 0!important}.pd-task-does{padding-top:12px!important}.pd-task-to{margin-top:14px!important;padding:12px 0 16px!important}}
+/* Р-1072: линия маршрута — пунктир в промежутке между соседними карточками ряда на уровне изображения, с узлом посередине. */
+.pd-tasks>li::after{content:"";position:absolute;top:48px;left:100%;width:32px;border-top:2px dashed var(--pd-accent-edge);pointer-events:none}
+.pd-tasks>li::before{content:"";position:absolute;top:44px;left:calc(100% + 12px);width:8px;height:8px;border-radius:50%;background:var(--pd-accent);z-index:1;pointer-events:none}
+.pd-tasks>li:nth-child(3n)::after,.pd-tasks>li:nth-child(3n)::before,.pd-tasks>li:last-child::after,.pd-tasks>li:last-child::before{display:none}
+@media (max-width:1199px){.pd-tasks{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-tasks>li:nth-child(3n)::after,.pd-tasks>li:nth-child(3n)::before{display:block}.pd-tasks>li:nth-child(2n)::after,.pd-tasks>li:nth-child(2n)::before{display:none}}
+@media (max-width:768px){.pd-tasks{grid-template-columns:minmax(0,1fr);gap:24px}.pd-tasks>li::after,.pd-tasks>li:nth-child(n)::after{display:block;top:100%;left:48px;width:0;height:24px;border-top:0;border-left:2px dashed var(--pd-accent-edge)}.pd-tasks>li::before,.pd-tasks>li:nth-child(n)::before{display:block;top:calc(100% + 8px);left:45px}.pd-tasks>li:last-child::after,.pd-tasks>li:last-child::before{display:none}}
+@media (max-width:480px){.pd-task{padding:16px 16px 0!important}.pd-task-does{padding-top:12px!important}.pd-task-to{margin-top:14px!important;padding:12px 0 16px!important}.pd-tasks>li::after,.pd-tasks>li:nth-child(n)::after{left:44px}.pd-tasks>li::before,.pd-tasks>li:nth-child(n)::before{left:41px}}
 @media (max-width:1024px){.sp-orbit{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;aspect-ratio:auto!important;width:100%}.sp-orbit>.sp-ring,.sp-orbit>.sp-dot,.sp-orbit>.sp-core{display:none!important}.sp-orbit>.sp-crew{position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-width:0!important}.sp-offer{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:768px){.sp-hero,.sp-req,.sp-faq,.sp-team{grid-template-columns:minmax(0,1fr)}.sp-after{grid-template-columns:minmax(0,1fr)}}
 /* Меню разделов уходит под кнопку ниже 1200 px: с пунктами «Стать экспертом» и «Личный кабинет» строка шире (Р-588, пункт возвращён Р-1055). */
@@ -184,11 +192,9 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 .pd-in-tablist{display:inline-flex;gap:4px;padding:4px;background:var(--pd-surface-quiet);border:1px solid var(--pd-border);border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .pd-in-tablist::-webkit-scrollbar{display:none}
 @media (max-width:768px){.pd-in-tablist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border-radius:14px!important}.pd-in-tablist [role=tab]{justify-content:center;text-align:center;white-space:normal!important;padding:6px 12px!important;border-radius:10px!important}.sp-sit>button{justify-content:center;text-align:center;white-space:normal!important;padding:6px 12px!important;border-radius:10px!important}}
-.sp-in-card{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
-.sp-in-text{padding:24px 28px;border-right:1px solid var(--pd-border)}
-.sp-in-shot{padding:24px}
-@media (max-width:1024px){.sp-in-card{grid-template-columns:minmax(0,1fr)}.sp-in-text{border-right:0;border-bottom:1px solid var(--pd-border)}}
-@media (max-width:480px){.sp-in-text{padding:20px}.sp-in-shot{padding:12px}}
+/* Р-1065: панель вкладок — как на главной и «Аспирантам»: слева текст, справа снимок в рамке. */
+.pd-in-body{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)}
+@media (max-width:1024px){.pd-in-body{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:768px){.pd-in-sub{text-align:left!important;margin-left:0!important}}
 /* Отзывы на узком экране (Р-940): карточка шириной 84vw держит семь-восемь строк отзыва — высота 236 px до 430 px мала. */
 @media (max-width:430px){.pd-revstage{height:304px!important}.pd-revstage>article{height:272px!important}}
@@ -556,22 +562,65 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </div>
 </div>
+<!-- Р-1070 (замечание владельца 19.12.2026, п. 9): полоса «Консультация 20 минут» той же высоты, но с действием — справа белая кнопка записи (на тёмной панели действие белое, §7); вся полоса откликается на наведение, кнопка открывает окно заявки (data-pd-rq, Р-1034). До 768 px кнопка уходит под текст на всю ширину. -->
 <div style="margin-top:16px">
-<div style="background:var(--pd-accent-deep);border-radius:14px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;min-width:0">
+<div class="sp-consult" style="background:var(--pd-accent-deep);border-radius:14px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 28px;min-width:0">
+<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent-edge)">Консультация 20 минут · не оплачивается</span>
 <p style="margin:0;font-size:16px;line-height:1.5;color:var(--pd-ink-inverse);max-width:44ch">Читаем работу, называем объём правок и срок. После этого считаем смету — до согласования Задания и до оплаты.</p>
 </div>
+<a class="sp-consult-cta" href="#request" data-pd-rq style="display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;box-sizing:border-box;white-space:nowrap;background:var(--pd-ink-inverse);color:var(--pd-ink);font-size:15px;font-weight:600;padding:14px 28px;border-radius:999px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-accent-mark);color:var(--pd-ink)" style-active="transform:scale(.97)">Записаться на консультацию<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a>
 </div>
-<div id="norm" class="sp-normbox" style="margin-top:16px;scroll-margin-top:24px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
-<button class="sp-normbtn" type="button" onClick="{{ toggleNorm }}" aria-expanded="{{ normOpenAttr }}" aria-controls="norm-panel" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;border:0;background:transparent;border-radius:14px;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;transition:opacity 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Нормоконтроль · ГОСТ 7.32</span>
+</div>
+<!-- Р-1071 (замечание владельца 19.12.2026, п. 10): одна широкая свёртка «Нормоконтроль» (Р-853) заменена тремя плашками в ряд — нормоконтроль, научный руководитель, предзащита. Плашка — кнопка aria-expanded; открытой бывает одна, её перечень раскрывается под рядом на всю ширину (на телефоне — сразу под выбранной плашкой). Якорь #norm по-прежнему раскрывает нормоконтроль. До 768 px плашки идут столбцом. -->
+<div id="norm" class="sp-tips" style="margin-top:16px;scroll-margin-top:24px">
+<div class="sp-tiprow" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch">
+<sc-if value="{{ tip0On }}" hint-placeholder-val="{{ false }}">
+<button id="sp-tip-0" class="sp-tipbtn" data-on="true" type="button" onClick="{{ tip0Toggle }}" aria-expanded="true" aria-controls="norm-panel" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-accent-tint);border:1px solid var(--pd-accent);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Нормоконтроль · ГОСТ 7.32</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;transform:rotate(180deg);background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Семь причин возврата с нормоконтроля</span>
-</span>
-<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ normMask }};mask:{{ normMask }}"></span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Поля, нумерация, таблицы, ссылки и список литературы.</span>
 </button>
-<sc-if value="{{ normOpen }}" hint-placeholder-val="{{ false }}">
-<div id="norm-panel" style="border-top:1px solid var(--pd-border);padding:20px 24px 24px">
+</sc-if>
+<sc-if value="{{ tip0Off }}" hint-placeholder-val="{{ true }}">
+<button id="sp-tip-0" class="sp-tipbtn" type="button" onClick="{{ tip0Toggle }}" aria-expanded="false" aria-controls="norm-panel" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Нормоконтроль · ГОСТ 7.32</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Семь причин возврата с нормоконтроля</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Поля, нумерация, таблицы, ссылки и список литературы.</span>
+</button>
+</sc-if>
+<sc-if value="{{ tip1On }}" hint-placeholder-val="{{ false }}">
+<button id="sp-tip-1" class="sp-tipbtn" data-on="true" type="button" onClick="{{ tip1Toggle }}" aria-expanded="true" aria-controls="tip-panel-1" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-accent-tint);border:1px solid var(--pd-accent);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Научный руководитель</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;transform:rotate(180deg);background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Как работать с замечаниями руководителя</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Перевести замечания в правки и согласовать их.</span>
+</button>
+</sc-if>
+<sc-if value="{{ tip1Off }}" hint-placeholder-val="{{ true }}">
+<button id="sp-tip-1" class="sp-tipbtn" type="button" onClick="{{ tip1Toggle }}" aria-expanded="false" aria-controls="tip-panel-1" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Научный руководитель</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Как работать с замечаниями руководителя</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Перевести замечания в правки и согласовать их.</span>
+</button>
+</sc-if>
+<sc-if value="{{ tip2On }}" hint-placeholder-val="{{ false }}">
+<button id="sp-tip-2" class="sp-tipbtn" data-on="true" type="button" onClick="{{ tip2Toggle }}" aria-expanded="true" aria-controls="tip-panel-2" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-accent-tint);border:1px solid var(--pd-accent);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Предзащита</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;transform:rotate(180deg);background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Что спрашивает комиссия на предзащите</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Шесть вопросов, к которым готовятся заранее.</span>
+</button>
+</sc-if>
+<sc-if value="{{ tip2Off }}" hint-placeholder-val="{{ true }}">
+<button id="sp-tip-2" class="sp-tipbtn" type="button" onClick="{{ tip2Toggle }}" aria-expanded="false" aria-controls="tip-panel-2" style="appearance:none;cursor:pointer;width:100%;min-height:44px;text-align:left;box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),border-color 180ms cubic-bezier(.2,0,.2,1)" style-active="opacity:.82">
+<span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Предзащита</span><span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ downMask }};mask:{{ downMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Что спрашивает комиссия на предзащите</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Шесть вопросов, к которым готовятся заранее.</span>
+</button>
+</sc-if>
+<sc-if value="{{ tipAny }}" hint-placeholder-val="{{ false }}">
+<div class="sp-tipbox" data-at="{{ tipAt }}" style="grid-column:1/-1;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<sc-if value="{{ tip0On }}" hint-placeholder-val="{{ false }}">
+<div id="norm-panel" class="sp-tippanel" role="region" aria-labelledby="sp-tip-0" style="padding:20px 24px 24px">
 <p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:66ch">Нормоконтроль проверяет оформление: поля, нумерацию, таблицы, ссылки и список литературы. Каждый возврат сокращает время до защиты.</p>
 <ul class="sp-normlist" style="list-style:none;margin:0;padding:0">
 <sc-for list="{{ normchecks }}" as="n" hint-placeholder-count="7">
@@ -593,6 +642,51 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Список литературы по ГОСТ Р 7.0.100-2018 можно оформить бесплатно: <a href="./tools.html" style="color:var(--pd-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">оформитель списка</a>.</p>
 </div>
 </sc-if>
+<sc-if value="{{ tip1On }}" hint-placeholder-val="{{ false }}">
+<div id="tip-panel-1" class="sp-tippanel" role="region" aria-labelledby="sp-tip-1" style="padding:20px 24px 24px">
+<p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:66ch">Замечания руководителя — основной источник доработок до нормоконтроля. Работа идёт быстрее, когда каждое замечание переведено в конкретную правку и согласовано.</p>
+<ul class="sp-normlist" style="list-style:none;margin:0;padding:0">
+<sc-for list="{{ advisorTips }}" as="n" hint-placeholder-count="5">
+<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px 0;min-width:0">
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">{{ n.num }}</span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<span style="font-size:14px;line-height:1.5;font-weight:600;color:var(--pd-ink)">{{ n.cause }}</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">{{ n.fix }}</span>
+</span>
+</li>
+</sc-for>
+</ul>
+<a class="pd-lift" href="#request" style="margin:8px -10px 0;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:14px 16px 14px 10px;display:grid;grid-template-columns:28px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:44px;box-sizing:border-box;text-decoration:none;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:{{ talkMask }};mask:{{ talkMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Разобрать замечания руководителя</span>
+<span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink-muted);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span>
+</a>
+</div>
+</sc-if>
+<sc-if value="{{ tip2On }}" hint-placeholder-val="{{ false }}">
+<div id="tip-panel-2" class="sp-tippanel" role="region" aria-labelledby="sp-tip-2" style="padding:20px 24px 24px">
+<p style="margin:0 0 8px;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:66ch">Предзащита проверяет готовность работы и доклада. Вопросы комиссии повторяют структуру исследования, поэтому ответы на них готовятся заранее.</p>
+<ul class="sp-normlist" style="list-style:none;margin:0;padding:0">
+<sc-for list="{{ defenseTips }}" as="n" hint-placeholder-count="5">
+<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px 0;min-width:0">
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.6;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">{{ n.num }}</span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0">
+<span style="font-size:14px;line-height:1.5;font-weight:600;color:var(--pd-ink)">{{ n.cause }}</span>
+<span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">{{ n.fix }}</span>
+</span>
+</li>
+</sc-for>
+</ul>
+<a class="pd-lift" href="#request" style="margin:8px -10px 0;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:14px 16px 14px 10px;display:grid;grid-template-columns:28px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:44px;box-sizing:border-box;text-decoration:none;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:15px;height:15px;display:block;background:var(--pd-accent);-webkit-mask:{{ talkMask }};mask:{{ talkMask }}"></span></span>
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Подготовиться к предзащите</span>
+<span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink-muted);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span>
+</a>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
 </div>
 </section>
 
@@ -696,39 +790,30 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </sc-if>
 </sc-for>
 </div>
-<!-- Р-845: текст вкладки и снимок — одна карточка из двух панелей (как .pd-flow, Р-836): слева на тихой подложке заголовок, текст и пункты сверху, внизу — «Экран N из 4», переход к следующей вкладке и подпись о вымышленных данных; справа снимок без второй рамки. Колонки одной высоты — текст не висит в воздухе (замечание владельца 08.11.2026). -->
-<div id="pd-in-panel" role="tabpanel" aria-labelledby="{{ inTabLabelledBy }}" class="sp-in-card" style="margin-top:24px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;overflow:hidden;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
-<div class="sp-in-text" style="background:var(--pd-surface-quiet);display:flex;flex-direction:column;gap:20px;min-width:0">
+<div id="pd-in-panel" role="tabpanel" aria-labelledby="{{ inTabLabelledBy }}" class="pd-in-body" style="gap:32px;align-items:center;margin-top:24px">
 <div style="display:flex;flex-direction:column;gap:14px">
-<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:20px;line-height:1.4;font-weight:600;color:var(--pd-ink)">{{ inTitle }}</h3>
+<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">{{ inTitle }}</h3>
 <p style="margin:0;font-size:15px;line-height:1.6;color:var(--pd-ink-secondary);max-width:44ch">{{ inText }}</p>
 <ul style="margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
 <sc-for list="{{ inPoints }}" as="p" hint-placeholder-count="3">
-<li style="display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--pd-ink)"><span aria-hidden="true" style="width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--pd-ink-inverse);display:flex;align-items:center;justify-content:center;margin-top:-1px"><span style="width:12px;height:12px;display:block;background:var(--pd-accent);-webkit-mask:{{ inCheckMask }};mask:{{ inCheckMask }}"></span></span><span>{{ p.text }}</span></li>
+<li style="display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--pd-ink)"><span aria-hidden="true" style="width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center;margin-top:-1px"><span style="width:12px;height:12px;display:block;background:var(--pd-accent);-webkit-mask:{{ inCheckMask }};mask:{{ inCheckMask }}"></span></span><span>{{ p.text }}</span></li>
 </sc-for>
 </ul>
-</div>
 <!-- Р-1041 (решение владельца 29.11.2026, предложение аудита 3.6; ответы 30.11 и 02.12.2026): «Открыть демо-кабинет» — вторичная кнопка (Р-627) под вкладками, ссылка в новой вкладке на копию кабинета с экранами клиента (Р-1033, Р-1044). Адрес относительный: от страницы в корне сайта и от страницы витрины в подпапке он приводит в /demo-cabinet/ своего сайта. -->
-<div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
-<a class="pd-demo" href="../demo-cabinet/projects/index.html" target="_blank" rel="noopener" aria-describedby="pd-demo-note" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;box-sizing:border-box;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;text-decoration:none;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Открыть демо-кабинет<span aria-hidden="true" style="width:15px;height:15px;flex:0 0 15px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/external-link.svg') center/contain no-repeat;mask:url('./assets/icons/external-link.svg') center/contain no-repeat"></span></a>
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 12px"><a href="#request" style="display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a><a class="pd-demo" href="../demo-cabinet/projects/index.html" target="_blank" rel="noopener" aria-describedby="pd-demo-note" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;box-sizing:border-box;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;text-decoration:none;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Открыть демо-кабинет<span aria-hidden="true" style="width:15px;height:15px;flex:0 0 15px;display:block;background:var(--pd-ink);-webkit-mask:url('./assets/icons/external-link.svg') center/contain no-repeat;mask:url('./assets/icons/external-link.svg') center/contain no-repeat"></span></a></div>
 <p id="pd-demo-note" class="pd-demo-note" style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">Демонстрация на вымышленных данных, откроется в новой вкладке</p>
 </div>
-<div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--pd-border);display:flex;flex-direction:column;gap:8px">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">{{ inStep }}</span>
-<button type="button" onClick="{{ inNext }}" style="appearance:none;border:0;background:transparent;cursor:pointer;min-height:44px;padding:0;display:inline-flex;align-items:center;gap:8px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-accent);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">{{ inNextLabel }}<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></button>
 </div>
-<span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ inCaption }}</span>
-</div>
-</div>
-<div class="sp-in-shot" style="display:flex;align-items:center;min-width:0">
+<figure style="margin:0;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:10px">
 <!-- Р-881: снимки всех вкладок — стопкой в одной области: виден снимок выбранной вкладки (opacity 1), остальные прозрачны и скрыты от читалки; смена — 220 мс. Прежде у единственного img менялся src, и на медленной сети браузер показывал снимок прежней вкладки, пока не загрузится новый. Все снимки, и первый тоже, грузятся с приближением раздела (Р-1061): раздел стоит в нескольких экранах от первого, и первый снимок отнимал 50—67 КБ у загрузки страницы. -->
 <div class="pd-in-shots" style="display:grid;width:100%;border-radius:10px;background:var(--pd-surface-quiet)">
 <sc-for list="{{ inShots }}" as="shot" hint-placeholder-count="4">
 <img src="{{ shot.src }}" alt="{{ shot.alt }}" aria-hidden="{{ shot.hidden }}" width="1440" height="900" loading="{{ shot.loading }}" decoding="async" style="grid-area:1/1;display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--pd-divider);opacity:{{ shot.op }};transition:opacity 220ms cubic-bezier(.2,0,.2,1)">
 </sc-for>
 </div>
-</div>
+<sc-if value="{{ inHasCaption }}" hint-placeholder-val="{{ false }}"><figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ inCaption }}</figcaption></sc-if>
+</figure>
 </div>
 </section>
 
@@ -741,20 +826,20 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <span class="sp-sub" style="font-size:14px;line-height:1.5;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Карточка ведёт к разделу, оформителю или заявке</span>
 </div>
-<div class="pd-tasks-tray" style="background:var(--pd-accent-tint);border-radius:14px">
+<!-- Р-1072 (замечание владельца 19.12.2026, п. 12): подложка --pd-accent-tint снята; знаки-маски заменены объёмными изображениями 56 px из общего набора (не повторяют четыре изображения «Что входит в сопровождение» этой страницы, Р-633); карточки соединены пунктирной линией маршрута с номерами 01—06 — по ряду на десктопе, по столбцу на телефоне. -->
 <ul class="pd-tasks" role="list">
 <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="6">
 <li>
 <sc-if value="{{ t.here }}" hint-placeholder-val="{{ true }}">
 <a class="pd-lift pd-task" href="{{ t.href }}" onClick="{{ t.go }}" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;min-height:44px;box-sizing:border-box;text-decoration:none;color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
-<span class="pd-task-head"><span aria-hidden="true" class="pd-task-icon" style="width:44px;height:44px;flex:0 0 44px;box-sizing:border-box;border-radius:10px;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:22px;height:22px;flex:0 0 22px;display:block;background:var(--pd-accent);-webkit-mask:{{ t.icon }};mask:{{ t.icon }}"></span></span><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:500;color:var(--pd-ink);text-wrap:balance">«{{ t.say }}»</span></span>
+<span class="pd-task-head"><span aria-hidden="true" class="pd-task-icon"><img src="{{ t.art }}" alt="" width="56" height="56" decoding="async" loading="lazy" style="display:block;width:56px;height:56px;object-fit:contain"><span class="pd-task-num">{{ t.num }}</span></span><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:500;color:var(--pd-ink);text-wrap:balance">«{{ t.say }}»</span></span>
 <span class="pd-task-does" style="display:block;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)"><sc-for list="{{ t.doesParts }}" as="d" hint-placeholder-count="1"><span style="white-space:{{ d.ws }}">{{ d.text }}</span></sc-for></span>
 <span class="pd-task-to" style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--pd-divider);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-accent)">{{ t.to }}<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></span>
 </a>
 </sc-if>
 <sc-if value="{{ t.tool }}" hint-placeholder-val="{{ false }}">
 <a class="pd-lift pd-task" href="./tools.html" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;min-height:44px;box-sizing:border-box;text-decoration:none;color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
-<span class="pd-task-head"><span aria-hidden="true" class="pd-task-icon" style="width:44px;height:44px;flex:0 0 44px;box-sizing:border-box;border-radius:10px;background:var(--pd-accent-tint);display:flex;align-items:center;justify-content:center"><span style="width:22px;height:22px;flex:0 0 22px;display:block;background:var(--pd-accent);-webkit-mask:{{ t.icon }};mask:{{ t.icon }}"></span></span><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:500;color:var(--pd-ink);text-wrap:balance">«{{ t.say }}»</span></span>
+<span class="pd-task-head"><span aria-hidden="true" class="pd-task-icon"><img src="{{ t.art }}" alt="" width="56" height="56" decoding="async" loading="lazy" style="display:block;width:56px;height:56px;object-fit:contain"><span class="pd-task-num">{{ t.num }}</span></span><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:500;color:var(--pd-ink);text-wrap:balance">«{{ t.say }}»</span></span>
 <span class="pd-task-does" style="display:block;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)"><sc-for list="{{ t.doesParts }}" as="d" hint-placeholder-count="1"><span style="white-space:{{ d.ws }}">{{ d.text }}</span></sc-for></span>
 <span class="pd-task-to" style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--pd-divider);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-accent)">{{ t.to }}<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></span>
 </a>
@@ -762,7 +847,6 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </li>
 </sc-for>
 </ul>
-</div>
 </section>
 
 <!-- Р-849: «География» по указанию владельца 08.11.2026 («внизу карту России с отметками в Питере и Москве… небольшую карту, наши охваты и счётчик»): схема без контура государственных границ — точечное поле, узлы Москва и Санкт-Петербург и связи (изображение границ регулирует ФЗ № 431-ФЗ, рекомендованное решение принято); счётчик — статичное число (Р-43), «430+» — по книге заказов практики со слов владельца (Р-54), подпись-носитель снята по указанию владельца (Р-857); «команды», а не «офисы»: адресов приёма на сайте нет. Узлы мягко пульсируют (transform, opacity), при уменьшенном движении стоят. -->
@@ -1054,7 +1138,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280}}">
 class Component extends DCLogic {
-  state = { inTab: 0, revFormOpen: false, sentReview: false, revAt: 0, situation: 1, step: 0, open: 0, sentTop: false, sentMain: false, contactTop: 0, contactBottom: 0, offerOpen: false, normOpen: false, navOpen: false, estKind: 0, estStage: 1, estTerm: 1, revWide: false };
+  state = { inTab: 0, revFormOpen: false, sentReview: false, revAt: 0, situation: 1, step: 0, open: 0, sentTop: false, sentMain: false, contactTop: 0, contactBottom: 0, offerOpen: false, tip: -1, navOpen: false, estKind: 0, estStage: 1, estTerm: 1, revWide: false };
   componentDidMount(){
     // Шаги после заявки (Р-885) проявляются по очереди, когда панель доходит
     // до чтения, — один раз. Если панель уже на экране, при уменьшенном
@@ -1117,8 +1201,8 @@ class Component extends DCLogic {
     // меню «Нормоконтроль» — раскрывает раздел: при загрузке страницы, при
     // смене якоря и при повторном нажатии ссылки, когда якорь уже стоит
     // в адресе (С-6). Свернуть раздел можно, как и прежде, его кнопкой.
-    this.openNorm = () => { if (window.location.hash === '#norm') this.setState({ normOpen: true }); };
-    this.onNormLink = e => { if (e.target instanceof Element && e.target.closest('a[href="#norm"]')) this.setState({ normOpen: true }); };
+    this.openNorm = () => { if (window.location.hash === '#norm') this.setState({ tip: 0 }); };
+    this.onNormLink = e => { if (e.target instanceof Element && e.target.closest('a[href="#norm"]')) this.setState({ tip: 0 }); };
     this.openNorm();
     window.addEventListener('hashchange', this.openNorm);
     document.addEventListener('click', this.onNormLink);
@@ -1383,28 +1467,28 @@ class Component extends DCLogic {
         hidden: a === 0 || this.state.revWide ? undefined : 'true'
       };
     });
-    // «Как это выглядит внутри» — кабинет клиента вкладками (С-1, Р-591;
-    // Р-845: карточка работы — снимок первого экрана, здесь не повторяется,
-    // вместо неё — «Переписка с менеджером»). Снимки — кабинет клиента на
-    // вымышленных данных (порядок Р-837); суммы на снимке оплат размыты:
-    // цены на сайте не публикуются (Р-03).
+    // «Как это выглядит внутри» — кабинет клиента вкладками (С-1, Р-591).
+    // Р-1065: вид и вкладки — как на главной и «Аспирантам» (замечание
+    // владельца 19.12.2026): «Карточка работы» первой, «Переписка с
+    // менеджером» снята; снимки st-tab-* — своя вымышленная ВКР, не
+    // копии cl-tab-*. Суммы на снимке оплат размыты (Р-03).
     const IN_TABS = [
+      { label: 'Карточка работы', title: 'Карточка работы', text: 'План этапов, ход работы и то, что ждут от вас, — на одной карточке. Рядом — переписка с менеджером.',
+        points: ['Что нужно от вас — первой строкой, со сроком', 'Пройденные этапы отмечены на шкале', 'Переписка ведётся в кабинете и остаётся при работе'],
+        img: './assets/art/st-tab-card.webp', alt: 'Карточка выпускной квалификационной работы в кабинете клиента: этап на согласовании, план работ и переписка с менеджером. Данные вымышленные.',
+        caption: '' },
       { label: 'Согласование этапа', title: 'Согласование этапа', text: 'Когда этап готов, менеджер публикует итог: что сделано и что дальше. Вы согласуете этап или возвращаете его с замечаниями.',
         points: ['Итог этапа и последние версии материалов — на одной странице', 'Срок согласования виден заранее', 'Этап можно вернуть с замечаниями'],
         img: './assets/art/st-tab-stage.webp', alt: 'Страница этапа в кабинете клиента: итог этапа, срок согласования, кнопки «Согласовать этап» и «Вернуть с замечаниями». Данные вымышленные.',
-        caption: 'Этап на согласовании. На снимке вымышленные данные.' },
+        caption: '' },
       { label: 'Материалы и версии', title: 'Материалы и версии', text: 'Главы и другие материалы хранятся версиями: каждая загрузка — отдельная версия, прежние остаются доступными.',
         points: ['Версии одного материала — по порядку, с датой и автором', 'Замечание оставляется к конкретной версии', 'Свои файлы вы прикладываете здесь же'],
         img: './assets/art/st-tab-materials.webp', alt: 'Материалы работы в кабинете клиента: редакция главы, замечания куратора и загрузка новой версии. Данные вымышленные.',
-        caption: 'Материалы работы. На снимке вымышленные данные.' },
-      { label: 'Переписка с менеджером', title: 'Переписка с менеджером', text: 'Вопросы по работе вы задаёте менеджеру прямо в кабинете — переписка хранится вместе с работой.',
-        points: ['Один канал — переписка с менеджером в кабинете', 'Ответы — в рабочее время, Пн⁠—⁠Пт 10:00⁠—⁠19:00', 'История сообщений остаётся при работе'],
-        img: './assets/art/st-tab-messages.webp', alt: 'Переписка с менеджером в кабинете клиента: сообщения менеджера и клиента, поле нового сообщения. Данные вымышленные.',
-        caption: 'Переписка с менеджером. На снимке вымышленные данные.' },
+        caption: '' },
       { label: 'Оплаты и документы', title: 'Оплаты и документы', text: 'Договор, платежи по нему и документы — на одном экране: что оплачено, что ожидается и каким документом закрыт платёж.',
         points: ['Номер и дата договора', 'Платежи со сроками и состоянием', 'Счета и акты приложены к платежам'],
         img: './assets/art/st-tab-payments.webp', alt: 'Оплаты и документы в кабинете клиента: договор, доля оплаченного и платежи; суммы скрыты. Данные вымышленные.',
-        caption: 'Оплаты и документы. Суммы на снимке скрыты: смета считается для каждой работы.' },
+        caption: 'Суммы на снимке скрыты: смета считается для каждой работы.' },
     ];
     const inTab = IN_TABS[this.state.inTab];
     return {
@@ -1426,7 +1510,7 @@ class Component extends DCLogic {
         this.setState({ inTab: i }, () => { const el = document.getElementById('pd-in-tab-' + i); if (el) el.focus(); });
       },
       inTabLabelledBy: 'pd-in-tab-' + this.state.inTab,
-      inTitle: inTab.title, inText: inTab.text, inCaption: inTab.caption,
+      inTitle: inTab.title, inText: inTab.text, inCaption: inTab.caption, inHasCaption: inTab.caption !== '',
       inPoints: inTab.points.map(text => ({ text })),
       // Р-881: снимки всех вкладок в разметке сразу; подпись alt — только у снимка
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.
@@ -1434,9 +1518,6 @@ class Component extends DCLogic {
         const on = i === this.state.inTab;
         return { src: t.img, alt: on ? t.alt : '', hidden: on ? undefined : 'true', op: on ? '1' : '0', loading: 'lazy' };
       }),
-      inStep: 'Экран ' + (this.state.inTab + 1) + ' из ' + IN_TABS.length,
-      inNextLabel: 'Следующий: ' + IN_TABS[(this.state.inTab + 1) % IN_TABS.length].label,
-      inNext: () => this.setState(s => ({ inTab: (s.inTab + 1) % IN_TABS.length })),
       inCheckMask: "url('./assets/icons/check.svg') center/contain no-repeat",
       // Форма отзыва: раскрывается по кнопке, чтобы не занимать место у тех,
       // кто пришёл читать. Контакт обязателен — не для связи ради связи, а
@@ -1555,30 +1636,31 @@ class Component extends DCLogic {
         // и форма #request. Карточка этапов переключает маршрут на ситуацию
         // по её названию в situationData. Формы и отправки нет (Р-96).
         const TASKS = [
-          { icon: 'clipboard-list', say: 'Руководитель не согласовал план ВКР',
+          { art: 'pd-3d-checklist', icon: 'clipboard-list', say: 'Руководитель не согласовал план ВКР',
             does: 'Проверяем план и логику глав: как цель и задачи раскрываются в главах и выводах.',
             to: 'Состав работ', href: '#services' },
-          { icon: 'pd-revision', say: 'Руководитель вернул работу с замечаниями',
+          { art: 'ex-3d-question', icon: 'pd-revision', say: 'Руководитель вернул работу с замечаниями',
             does: 'Разбираем замечания по пунктам и проверяем ваши правки по каждому из них.',
             to: 'Этапы доработки', href: '#route', route: 'Работу вернули на доработку' },
-          { icon: 'file-text', say: 'Нужно оформить список литературы по ГОСТ',
+          { art: 'pd-3d-sheets', icon: 'file-text', say: 'Нужно оформить список литературы по ГОСТ',
             does: 'Оформитель составляет записи по ГОСТ Р 7.0.100-2018 в браузере. Список целиком сверяем с методичкой кафедры.',
             to: 'Оформитель списка', tool: true },
-          { icon: 'pd-gost', say: 'Работу вернули с нормоконтроля',
+          { art: 'pd-3d-badge', icon: 'pd-gost', say: 'Работу вернули с нормоконтроля',
             does: 'Проверяем оформление по ГОСТ 7.32 и методичке кафедры: поля, нумерацию, таблицы и ссылки.',
             to: 'Нормоконтроль', href: '#norm' },
-          { icon: 'calendar-days', say: 'До защиты осталось меньше месяца',
+          { art: 'pd-3d-stairs', icon: 'calendar-days', say: 'До защиты осталось меньше месяца',
             does: 'Определяем, какие этапы укладываются в ваш срок. Календарный план до сдачи фиксируем в Задании.',
             to: 'Этапы на короткий срок', href: '#route', route: 'До защиты меньше месяца' },
-          { icon: 'message-circle', say: 'Нужно подготовить доклад и презентацию к защите',
+          { art: 'pd-3d-bubbles', icon: 'message-circle', say: 'Нужно подготовить доклад и презентацию к защите',
             does: 'Разбираем ваш доклад и презентацию под регламент защиты и репетируем вопросы комиссии.',
             to: 'Обсудить доклад', href: '#request' }
         ];
-        return { tasks: TASKS.map(t => {
+        return { tasks: TASKS.map((t, i) => {
           const at = t.route ? situationData.findIndex(([label]) => label === t.route) : -1;
           return {
             say: t.say, does: t.does, to: t.to, href: t.href || '', route: t.route || '',
             icon: this.mask(t.icon),
+            art: './assets/art/' + t.art + '.webp', num: String(i + 1).padStart(2, '0'),
             // Обозначение стандарта с годом («7.0.100-2018») не переносится по дефису
             // (Р-812): текст тот же, номер — неразрывной частью.
             doesParts: t.does.split(/(\d[\d.]*-\d{4})/u).filter(Boolean)
@@ -1617,10 +1699,31 @@ class Component extends DCLogic {
       offerToggleLabel: this.state.offerOpen ? 'Свернуть список' : 'Полный список услуг',
       offerToggleMask: this.mask(this.state.offerOpen ? 'arrow-left' : 'arrow-down'),
       toggleOffer: () => this.setState(s => ({ offerOpen: !s.offerOpen })),
-      normOpen: this.state.normOpen,
-      normOpenAttr: this.state.normOpen ? 'true' : 'false',
-      normMask: this.mask(this.state.normOpen ? 'arrow-left' : 'arrow-down'),
-      toggleNorm: () => this.setState(s => ({ normOpen: !s.normOpen })),
+      // Р-1071: три плашки «Нормоконтроль», «Научный руководитель», «Предзащита»;
+      // открыта одна или ни одной (tip = -1), перечень — под рядом на всю ширину.
+      tip0On: this.state.tip === 0, tip0Off: this.state.tip !== 0,
+      tip1On: this.state.tip === 1, tip1Off: this.state.tip !== 1,
+      tip2On: this.state.tip === 2, tip2Off: this.state.tip !== 2,
+      tipAny: this.state.tip >= 0, tipAt: String(this.state.tip),
+      tip0Toggle: () => this.setState(s => ({ tip: s.tip === 0 ? -1 : 0 })),
+      tip1Toggle: () => this.setState(s => ({ tip: s.tip === 1 ? -1 : 1 })),
+      tip2Toggle: () => this.setState(s => ({ tip: s.tip === 2 ? -1 : 2 })),
+      downMask: this.mask('arrow-down'),
+      advisorTips: [
+        { num: '01', cause: 'Замечание без конкретики', fix: 'Уточнить на встрече, какой результат ожидается: перечень пунктов, пример, объём, — и записать договорённость письменно.' },
+        { num: '02', cause: 'Замечания приходят частями', fix: 'Вести один список замечаний с датой и статусом; исправленную версию отправлять целиком вместе с перечнем правок.' },
+        { num: '03', cause: 'Замечание расходится с методичкой', fix: 'Сверить его с методическими указаниями кафедры и обсудить с руководителем со ссылкой на пункт.' },
+        { num: '04', cause: 'До сдачи мало времени', fix: 'Согласовать порядок: сначала замечания, от которых зависит допуск, затем оформление.' },
+        { num: '05', cause: 'Правки не видны в тексте', fix: 'Включить режим исправлений и примечания: руководитель видит, что изменено и почему.' }
+      ],
+      defenseTips: [
+        { num: '01', cause: 'Актуальность и новизна', fix: 'Сформулировать в двух-трёх фразах, чем работа отличается от известных решений.' },
+        { num: '02', cause: 'Цель и задачи', fix: 'Показать, в какой главе решена каждая задача и какой результат она дала.' },
+        { num: '03', cause: 'Методы', fix: 'Объяснить, почему выбран метод, и назвать его ограничения.' },
+        { num: '04', cause: 'Практическая значимость', fix: 'Назвать, где и кем может использоваться результат.' },
+        { num: '05', cause: 'Источники', fix: 'Знать ключевые работы из списка литературы: авторов, год, основной вывод.' },
+        { num: '06', cause: 'Доклад и презентация', fix: 'Уложить доклад в регламент кафедры; на слайдах — результаты и выводы, а не текст глав.' }
+      ],
       terms: ['Срок пока не назначен', 'До защиты меньше месяца', '1—2 месяца', '2—3 месяца', 'Больше трёх месяцев'].map(label => ({ label })),
       // Шаги после заявки (Р-885): название, кто действует, пояснение. Круг и метка
       // шага «Вы» — светлые, остальных — тёмный круг и серая метка, как на «Экспертам».
