@@ -149,6 +149,7 @@ export default async function AnalyticsOverview() {
           </Text>
           {/* Не больше двух плашек в ряду (решение Р-189). */}
           <div
+            className="cab-pairs"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(min(440px,100%),1fr))',

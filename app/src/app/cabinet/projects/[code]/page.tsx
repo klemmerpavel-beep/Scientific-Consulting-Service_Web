@@ -10,6 +10,7 @@ import {
   Outcome,
   Board,
   BoardColumn,
+  BOARD_FOLLOW_MIN,
   Button,
   Checkbox,
   ButtonLink,
@@ -1234,6 +1235,9 @@ export default async function ProjectScreen({
       <Board columns={2}>
         <BoardColumn
           follow
+          // Р-1075: предел в три этапа — только когда этапов три и больше;
+          // короткий план встаёт по высоте соседней колонки.
+          followMin={roadmap.length >= 3 ? BOARD_FOLLOW_MIN : 0}
           title="План работ"
           href={`/cabinet/projects/${project.code}/materials`}
           hrefLabel={
@@ -1281,6 +1285,8 @@ export default async function ProjectScreen({
                   : undefined
             }
             anchor="end"
+            // Р-1075: пустая переписка — строка над формой, без поля в 200 px.
+            bodyMin={thread.length === 0 ? 72 : 200}
             footer={
               <div id="message">
                 {/* Отказ — у формы, набранное — в поле (решение Р-722). */}

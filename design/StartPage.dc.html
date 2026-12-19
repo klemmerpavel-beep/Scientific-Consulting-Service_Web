@@ -105,15 +105,14 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (min-width:769px) and (max-width:1100px){.pd-metrics{grid-template-columns:minmax(0,1fr)!important}.pd-metrics>a{min-height:0!important}}
 @media (min-width:481px) and (max-width:768px){.pd-metrics>a:last-child{grid-column:1/-1}}
 @media (max-width:768px){.pd-roles{justify-content:center!important;gap:40px!important}.pd-bform>div:not([role]){flex:1 1 100%}}
-/* Р-991: «Что входит в сопровождение» — от 1025 px шесть карточек сеткой 3 × 2, на 769—1024 px — 2 × 3, промежуток 16 px, высота ряда — по самой высокой карточке ряда; стрелок и полосы прогресса нет, у сетки нет остановки Tab и подписи «прокрутите стрелками». Под сеткой — кнопка раздела «Оставить заявку» к форме заявки (Р-960). До 768 px — прежняя лента со стрелками, кнопки под ней нет: на телефоне заявку держит полоса (Р-948). */
+/* Р-991: «Что входит в сопровождение» — от 1025 px шесть карточек сеткой 3 × 2, на 769—1024 px — 2 × 3, промежуток 16 px, высота ряда — по самой высокой карточке ряда (с Р-1066 — все ряды одной высоты); стрелок и полосы прогресса нет, у сетки нет остановки Tab и подписи «прокрутите стрелками». Под сеткой — кнопка раздела «Оставить заявку» к форме заявки (Р-960; снята Р-1066). До 768 px — прежняя лента со стрелками, кнопки под ней нет: на телефоне заявку держит полоса (Р-948). */
 @media (min-width:769px){.pd-scope{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;scroll-snap-type:none!important}.pd-scope-nav{display:none!important}}
 @media (min-width:1025px){.pd-scope{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:768px){.pd-scope-cta{display:none!important}}
-/* Р-992: «Обязательства и документы» — карточка-список: от 769 px две колонки по три пункта (порядок — по строкам), промежуток 32 px; линия --pd-border над каждым пунктом, кроме первой строки; до 768 px — одна колонка, до 480 px поля карточки 20 px. */
-.pd-obl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-.pd-obl>li+li+li{border-top:1px solid var(--pd-border)}
-@media (max-width:768px){.pd-obl{grid-template-columns:minmax(0,1fr)}.pd-obl>li+li{border-top:1px solid var(--pd-border)}}
-@media (max-width:480px){.pd-obl{padding-left:20px!important;padding-right:20px!important}}
+/* Р-1066 (замечание владельца 19.12.2026): все шесть карточек одной высоты в обоих рядах (grid-auto-rows:1fr) и на 769—1024 px; нижняя строка карточки — не ниже трёх строк текста, поэтому разделители стоят на одном уровне; кнопки под сеткой нет. */
+@media (min-width:769px){.pd-scope{grid-auto-rows:1fr}}
+.pd-scope>article>p:last-child{min-height:4.5em}
+/* Р-1067: «Обязательства и документы» — лента карточек (как Р-953); полоса прокрутки скрыта. */
+.pd-grt::-webkit-scrollbar{display:none}
 /* Р-996: первый экран по образцу «Студентам» (Р-852, Р-855; вариант А, макет утверждён владельцем 22.11.2026): над h1 — плашка-доказательство «Научный коллектив с 2016 года» с тремя портретами ролей 32 px, справа над портретами — метка «Кто сопровождает работу», три плашки с числами — строками одна под другой (число слева, пояснение и ссылка справа), как на «Студентам» и «Компаниям»; до 480 px внутри плашки — столбцом. От 1101 px колонки 1.12fr / .88fr, как на «Студентам»: h1 встаёт в четыре строки, и кнопка формы остаётся в первом окне 1440 × 900 вместе с плашкой над заголовком. */
 @media (min-width:1101px){.pd-hero{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}}
 @media (max-width:480px){.pd-metrics>a{grid-template-columns:minmax(0,1fr)!important}.pd-metrics>a>span:first-child{grid-row:auto!important}}
@@ -357,7 +356,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <img src="{{ shot.src }}" alt="{{ shot.alt }}" aria-hidden="{{ shot.hidden }}" width="1440" height="900" loading="{{ shot.loading }}" decoding="async" style="grid-area:1/1;display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--pd-divider);opacity:{{ shot.op }};transition:opacity 220ms cubic-bezier(.2,0,.2,1)">
 </sc-for>
 </div>
-<figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ inCaption }}</figcaption>
+<sc-if value="{{ inHasCaption }}" hint-placeholder-val="{{ false }}"><figcaption style="padding:10px 6px 2px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">{{ inCaption }}</figcaption></sc-if>
 </figure>
 </div>
 </section>
@@ -416,7 +415,6 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <button type="button" aria-label="Следующие карточки" onClick="{{ nextScope }}" style="appearance:none;cursor:pointer;width:44px;height:44px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);display:flex;align-items:center;justify-content:center;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent)" style-active="transform:scale(.97)"><span aria-hidden="true" style="width:16px;height:16px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></button>
 </div>
 </div>
-<div class="pd-scope-cta" style="display:flex;margin-top:24px"><a href="#request" style="display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></a></div>
 </section>
 
 <section class="pd-pad" style="position:relative;z-index:1;max-width:1220px;margin:70px auto 0;padding:0 30px">
@@ -427,57 +425,48 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <span class="pd-sub" style="font-size:14px;line-height:1.6;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Все документы доступны до оплаты</span>
 </div>
-<!-- Р-992: шесть обязательств — одна белая карточка-список (DESIGN-SYSTEM §7, «Карточка-список»; образец — «Студентам», Р-798, Р-799): от 769 px две колонки, промежуток 32 px, до 768 px — одна; между пунктами линия --pd-border, кромок снизу нет. Лента со стрелками снята вместе с её доступными именами (Р-957). -->
-<ul class="pd-obl" style="list-style:none;margin:0;padding:4px 24px;box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-contract.svg') center/contain no-repeat;mask:url('./assets/icons/pd-contract.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Договор об оказании услуг</span>
+<!-- Р-1067 (замечание владельца 19.12.2026: «вернуть этот блок как было ранее, картинки svg заменить на более точные и понятные, как в блоке выше, только маленькие»): шесть обязательств — снова лентой отдельных карточек со стрелками и полосой прогресса, как в принятом состоянии Р-953/Р-971 (на 1440 px видно 3 из 6); вместо линейных значков 22 px — объёмные изображения 56 px, не повторяющие изображения «Что входит» (Р-633, Р-810). Карточка-список Р-992 снята. -->
+<div data-carousel="grt" class="pd-grt" tabindex="0" role="group" aria-label="Обязательства и документы — прокрутите стрелками" onScroll="{{ onGrtScroll }}" style="display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none;align-items:stretch;padding:8px 2px;margin:-8px -2px">
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Договор об оказании услуг</span><img src="./assets/art/ex-3d-contract.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Объём, сроки и порядок приёмки зафиксированы письменно</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">В Задании зафиксированы этапы, состав работ, требования к результату и календарный план. Изменение объёма оформляется дополнительным соглашением к Заданию.</p>
-</span>
-</li>
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-refund.svg') center/contain no-repeat;mask:url('./assets/icons/pd-refund.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Возврат по заявлению</span>
+</article>
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Возврат по заявлению</span><img src="./assets/art/ex-3d-envelope.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Этап не сдан в срок — оплата за него возвращается</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Возврат касается конкретного этапа и оформляется заявлением. Решение диссовета мы не гарантируем и в договор не выносим. Сумму вы видите в Задании, до оплаты.</p>
-</span>
-</li>
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-nda.svg') center/contain no-repeat;mask:url('./assets/icons/pd-nda.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Соглашение о неразглашении</span>
+</article>
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Соглашение о неразглашении</span><img src="./assets/art/ex-3d-shield.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Материалы не выходят за пределы проектной команды</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">NDA подписывают все участники проекта. Тема, текст и данные не передаются третьим лицам и не используются в других работах.</p>
-</span>
-</li>
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-estimate.svg') center/contain no-repeat;mask:url('./assets/icons/pd-estimate.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Смета</span>
+</article>
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Смета</span><img src="./assets/art/pd-3d-sheets.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Смета считается после разбора материала</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Стоимость зависит от объёма, стадии и срока работы. Смета фиксируется в Задании.</p>
-</span>
-</li>
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-stagepay.svg') center/contain no-repeat;mask:url('./assets/icons/pd-stagepay.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Оплата по этапам</span>
+</article>
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Оплата по этапам</span><img src="./assets/art/pd-3d-calendar.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Следующий этап оплачивается после приёмки предыдущего</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Каждый этап оплачивается отдельно. Пока результат этапа не принят, работа по следующему не начинается.</p>
-</span>
-</li>
-<li style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:16px 0;min-width:0">
-<span aria-hidden="true" style="width:22px;height:22px;margin-top:-2px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/pd-revision.svg') center/contain no-repeat;mask:url('./assets/icons/pd-revision.svg') center/contain no-repeat"></span>
-<span style="display:flex;flex-direction:column;gap:6px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Регламент правок</span>
+</article>
+<article class="pd-card pd-lift" style="scroll-snap-align:start;flex:0 0 clamp(300px,calc((100% - 32px) / 3),400px);box-sizing:border-box;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Регламент правок</span><img src="./assets/art/pd-3d-bubbles.webp" alt="" aria-hidden="true" width="56" height="56" decoding="async" loading="lazy" style="width:56px;height:56px;flex:0 0 56px;display:block;margin:-8px -4px -8px 0"></div>
 <h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Правки в рамках этапа входят в стоимость</h3>
 <p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Замечания по сданному этапу отрабатываем без доплаты в рамках согласованного объёма. Срок ответа на правку — в договоре.</p>
-</span>
-</li>
-</ul>
+</article>
+</div>
+<div style="display:flex;align-items:center;gap:24px;margin-top:24px">
+<div style="flex:1 1 auto;height:4px;border-radius:999px;background:var(--pd-divider);overflow:hidden">
+<div style="height:100%;border-radius:999px;background:var(--pd-accent);transform-origin:left center;transition:transform 220ms cubic-bezier(.2,0,.2,1);transform:{{ grtScale }}"></div>
+</div>
+<div style="display:flex;gap:10px;flex:0 0 auto">
+<button type="button" aria-label="Предыдущие карточки" onClick="{{ prevGrt }}" style="appearance:none;cursor:pointer;width:44px;height:44px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);display:flex;align-items:center;justify-content:center;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent)" style-active="transform:scale(.97)"><span aria-hidden="true" style="width:16px;height:16px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-left.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-left.svg') center/contain no-repeat"></span></button>
+<button type="button" aria-label="Следующие карточки" onClick="{{ nextGrt }}" style="appearance:none;cursor:pointer;width:44px;height:44px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);display:flex;align-items:center;justify-content:center;transition:border-color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent)" style-active="transform:scale(.97)"><span aria-hidden="true" style="width:16px;height:16px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></button>
+</div>
+</div>
 </section>
 
 <section id="request" class="pd-pad" style="max-width:1220px;margin:0 auto;padding:122px 30px 0;position:relative;z-index:1;scroll-margin-top:24px">
@@ -585,17 +574,18 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;leadVariant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Замечания диссовета&quot;,&quot;Срыв сроков по главам&quot;,&quot;Подготовка к защите&quot;],&quot;default&quot;:&quot;Подготовка к защите&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Текст hero&quot;},&quot;showPortraits&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Текст hero&quot;}}">
 class Component extends DCLogic {
-  state = { inTab: 0, sentTop: false, sentBottom: false, contactTop: 0, contactBottom: 0, direction: 'Научная степень', scopePage: 0, scopePages: 1, scopeFill: 1, scopeWide: false, };
+  state = { inTab: 0, sentTop: false, sentBottom: false, contactTop: 0, contactBottom: 0, direction: 'Научная степень', scopePage: 0, scopePages: 1, scopeFill: 1, scopeWide: false, grtPage: 0, grtPages: 1, grtFill: 1, };
   componentDidMount(){
     this.measure = () => {
       const count = n => {
         const t = document.querySelector('[data-carousel="' + n + '"]');
         return t ? Math.max(1, Math.round(t.scrollWidth / Math.max(t.clientWidth, 1))) : 1;
       };
-      this.setState({ scopePages: count('scope') });
+      this.setState({ scopePages: count('scope'), grtPages: count('grt') });
     };
     this.measure();
     this.track('scope', 'scopePage', 'scopeFill');
+    this.track('grt', 'grtPage', 'grtFill');
     this.onResize = () => {
       if (this.raf) return;
       this.raf = requestAnimationFrame(() => { this.raf = 0; this.measure(); });
@@ -646,19 +636,19 @@ class Component extends DCLogic {
       { label: 'Карточка работы', title: 'Карточка работы', text: 'План этапов, ход работы и то, что ждут от вас, — на одной карточке. Рядом — переписка с менеджером.',
         points: ['Что нужно от вас — первой строкой, со сроком', 'Пройденные этапы отмечены на шкале', 'Переписка ведётся в кабинете и остаётся при работе'],
         img: './assets/art/cl-tab-card.webp', alt: 'Карточка работы в кабинете клиента: этап на согласовании, план работ и переписка с менеджером. Данные вымышленные.',
-        caption: 'Карточка работы. На снимке вымышленные данные.' },
+        caption: '' },
       { label: 'Согласование этапа', title: 'Согласование этапа', text: 'Когда этап готов, менеджер публикует итог: что сделано и что дальше. Вы согласуете этап или возвращаете его с замечаниями.',
         points: ['Итог этапа и последние версии материалов — на одной странице', 'Срок согласования виден заранее', 'Этап можно вернуть с замечаниями'],
         img: './assets/art/cl-tab-stage.webp', alt: 'Страница этапа в кабинете клиента: итог этапа, срок согласования, кнопки «Согласовать этап» и «Вернуть с замечаниями». Данные вымышленные.',
-        caption: 'Этап на согласовании. На снимке вымышленные данные.' },
+        caption: '' },
       { label: 'Материалы и версии', title: 'Материалы и версии', text: 'Главы и другие материалы хранятся версиями: каждая загрузка — отдельная версия, прежние остаются доступными.',
         points: ['Версии одного материала — по порядку, с датой и автором', 'Замечание оставляется к конкретной версии', 'Свои файлы вы прикладываете здесь же'],
         img: './assets/art/cl-tab-materials.webp', alt: 'Материалы работы в кабинете клиента: редакция главы, замечания куратора и загрузка новой версии. Данные вымышленные.',
-        caption: 'Материалы работы. На снимке вымышленные данные.' },
+        caption: '' },
       { label: 'Оплаты и документы', title: 'Оплаты и документы', text: 'Договор, платежи по нему и документы — на одном экране: что оплачено, что ожидается и каким документом закрыт платёж.',
         points: ['Номер и дата договора', 'Платежи со сроками и состоянием', 'Счета и акты приложены к платежам'],
         img: './assets/art/cl-tab-payments.webp', alt: 'Оплаты и документы в кабинете клиента: договор, доля оплаченного и платежи; суммы скрыты. Данные вымышленные.',
-        caption: 'Оплаты и документы. Суммы на снимке скрыты: смета считается для каждой работы.' },
+        caption: 'Суммы на снимке скрыты: смета считается для каждой работы.' },
     ];
     const inTab = IN_TABS[this.state.inTab];
     return {
@@ -680,7 +670,7 @@ class Component extends DCLogic {
         this.setState({ inTab: i }, () => { const el = document.getElementById('pd-in-tab-' + i); if (el) el.focus(); });
       },
       inTabLabelledBy: 'pd-in-tab-' + this.state.inTab,
-      inTitle: inTab.title, inText: inTab.text, inCaption: inTab.caption,
+      inTitle: inTab.title, inText: inTab.text, inCaption: inTab.caption, inHasCaption: inTab.caption !== '',
       inPoints: inTab.points.map(text => ({ text })),
       // Р-881: снимки всех вкладок в разметке сразу; подпись alt — только у снимка
       // выбранной вкладки, прочие прозрачны и скрыты от читалки.
@@ -710,6 +700,10 @@ class Component extends DCLogic {
       prevScope: () => this.goTrack('scope', 'scopePage', 'scopePages', -1),
       nextScope: () => this.goTrack('scope', 'scopePage', 'scopePages', 1),
       onScopeScroll: () => this.track('scope', 'scopePage', 'scopeFill'),
+      grtScale: 'scaleX(' + this.state.grtFill + ')',
+      prevGrt: () => this.goTrack('grt', 'grtPage', 'grtPages', -1),
+      nextGrt: () => this.goTrack('grt', 'grtPage', 'grtPages', 1),
+      onGrtScroll: () => this.track('grt', 'grtPage', 'grtFill'),
       scopeTab: this.state.scopeWide ? undefined : 0,
       scopeLabel: this.state.scopeWide ? 'Что входит в сопровождение' : 'Что входит в сопровождение — прокрутите стрелками',
       lead: 'Разбираем методологию, проводим научную экспертизу текста и готовим к защите — автором работы остаётесь вы.',

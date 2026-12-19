@@ -18,11 +18,11 @@
  *   в отправку заявки), сетевых вызовов и хранилищ нет (Р-96);
  * - место (Р-812, решение по умолчанию): после «Как это выглядит внутри»,
  *   перед «Вопросами»;
- * - облик (Р-812): текст раздела прежний дословно; карточки на светлой
- *   подложке без тихой полосы, у каждого случая свой значок на плашке
- *   44 px (файл в обеих папках ассетов), объёмных изображений нет (Р-633);
- *   зоны — подсеткой, сетка 3 → 2 → 1 колонки; номер стандарта с годом
- *   не переносится по дефису.
+ * - облик (Р-812, Р-1072): текст раздела прежний дословно; подложки нет,
+ *   у каждого случая своё объёмное изображение 56 px с номером 01—06 (файл в
+ *   обеих папках ассетов, на странице не повторяется, Р-633), карточки связаны
+ *   пунктиром маршрута; зоны — подсеткой, сетка 3 → 2 → 1 колонки; номер
+ *   стандарта с годом не переносится по дефису.
  *
  * Логика живёт в макете и переносится в компонент дословно, поэтому
  * выполняется сам сценарий макета с заглушкой DCLogic.
@@ -175,7 +175,8 @@ describe('«Шесть случаев»: текст и границы блока
     assert.match(tsx, /<a className="pd-lift pd-task" href=\{t\.href\} onClick=\{t\.go\}/u);
     assert.match(tsx, /<a className="pd-lift pd-task" href="\/tools"/u);
     assert.match(tsx, /const TASKS = \[/u);
-    assert.match(tsx, /className="pd-tasks-tray"/u);
+    assert.doesNotMatch(tsx, /pd-tasks-tray/u);
+    assert.match(tsx, /<img src=\{t\.art\}/u);
     assert.match(tsx, /\(t\.doesParts \?\? \[\]\)\.map\(\(d: any, _i1: number\) => \(<React\.Fragment key=\{_i1\}><span style=\{\{ whiteSpace: d\.ws \}\}>\{d\.text\}<\/span>/u);
   });
 });
@@ -201,7 +202,7 @@ describe('«Шесть случаев»: облик без смены текст
   it('текст карточек и шапки — прежний, в прежнем порядке', () => {
     const { tasks } = fresh();
     assert.deepEqual(tasks.map((t) => [plain(t.say), plain(t.does), plain(t.to)]), TEXTS);
-    const head = plain(section.slice(0, section.indexOf('<div class="pd-tasks-tray"')).replace(/<[^>]+>/gu, '\n')).split('\n').map((x) => x.trim()).filter(Boolean);
+    const head = plain(section.slice(0, section.indexOf('<ul class="pd-tasks"')).replace(/<!--[\s\S]*?-->/gu, '').replace(/<[^>]+>/gu, '\n')).split('\n').map((x) => x.trim()).filter(Boolean);
     assert.deepEqual(head, ['С чего начать', 'Шесть случаев и первый шаг в каждом', 'Карточка ведёт к разделу, оформителю или заявке']);
     for (const t of tasks) assert.equal(t.doesParts.map((d: any) => d.text).join(''), t.does, `${plain(t.say)}: части действия не складываются в прежний текст`);
   });
@@ -214,43 +215,43 @@ describe('«Шесть случаев»: облик без смены текст
     assert.match(section, /<sc-for list="\{\{ t\.doesParts \}\}" as="d"[^>]*><span style="white-space:\{\{ d\.ws \}\}">\{\{ d\.text \}\}<\/span><\/sc-for>/u);
   });
 
-  it('у каждого случая свой значок на плашке 44 px, файл — в обеих папках ассетов', () => {
-    const { c, tasks } = fresh();
+  // Р-1072 (замечание владельца 19.12.2026, п. 12): подложка снята, знаки-маски
+  // заменены объёмными изображениями из общего набора, карточки связаны линией
+  // маршрута с номерами 01—06.
+  it('у каждого случая своё объёмное изображение 56 px с номером; файлы — в обеих папках, на странице не повторяются (Р-633, Р-1072)', () => {
+    const { tasks } = fresh();
     const files = tasks.map((t) => {
-      const m = String(t.icon).match(/^url\('\.\/assets\/icons\/([\w-]+)\.svg'\) center\/contain no-repeat$/u);
-      assert.ok(m, `${plain(t.say)}: значок не по образцу mask()`);
-      assert.equal(t.icon, c.mask(m[1]));
-      for (const dir of ['design/assets/icons', 'app/public/assets/icons']) assert.ok(existsSync(path.join(ROOT, dir, `${m[1]}.svg`)), `${dir}/${m[1]}.svg нет`);
-      return m[1];
+      const m = String(t.art).match(/^\.\/assets\/art\/([\w-]+)\.webp$/u);
+      assert.ok(m, `${plain(t.say)}: изображение не из assets/art`);
+      for (const dir of ['design/assets/art', 'app/public/assets/art']) assert.ok(existsSync(path.join(ROOT, dir, `${m[1]}.webp`)), `${dir}/${m[1]}.webp нет`);
+      return m[1]!;
     });
-    assert.equal(new Set(files).size, 6, 'значки повторяются');
-    const tiles = [...section.matchAll(/<span aria-hidden="true" class="pd-task-icon" style="([^"]+)"><span style="([^"]+)"><\/span><\/span>/gu)];
-    assert.equal(tiles.length, 2, 'плашка значка — в обеих ветках разметки');
-    for (const [, tile, glyph] of tiles) {
-      assert.match(tile!, /width:44px;height:44px/u);
-      assert.match(tile!, /border-radius:10px;background:var\(--pd-accent-tint\)/u);
-      assert.match(glyph!, /width:22px;height:22px/u);
-      assert.match(glyph!, /background:var\(--pd-accent\);-webkit-mask:\{\{ t\.icon \}\};mask:\{\{ t\.icon \}\}/u);
-    }
+    assert.equal(new Set(files).size, 6, 'изображения повторяются');
+    assert.deepEqual(tasks.map((t) => t.num), ['01', '02', '03', '04', '05', '06']);
+    const outside = html.slice(0, html.indexOf('<section id="tasks"')) + html.slice(html.indexOf('</section>', html.indexOf('<section id="tasks"')));
+    for (const f of files) assert.ok(!outside.includes(`${f}.webp`), `${f}.webp уже стоит в другом блоке «Студентам»`);
+    const tiles = [...section.matchAll(/<span aria-hidden="true" class="pd-task-icon"><img src="\{\{ t\.art \}\}" alt="" width="56" height="56"[^>]*><span class="pd-task-num">\{\{ t\.num \}\}<\/span><\/span>/gu)];
+    assert.equal(tiles.length, 2, 'изображение с номером — в обеих ветках разметки');
   });
 
-  it('тихой полосы нет, объёмных изображений нет (Р-633), подложка — светлая', () => {
-    assert.doesNotMatch(section, /--pd-surface-quiet|--pd-accent-deep/u, 'в разделе тихая полоса или тёмная панель');
-    assert.doesNotMatch(section, /<img|image-slot|assets\/art\//u, 'объёмные изображения на «Студентам» — только в блоке ролей');
-    assert.match(section, /<div class="pd-tasks-tray" style="background:var\(--pd-accent-tint\);border-radius:14px">\s*<ul class="pd-tasks" role="list">/u);
+  it('подложки и тихой полосы нет; карточки белые; между соседними — пунктир маршрута с узлом (Р-1072)', () => {
+    assert.doesNotMatch(section, /--pd-surface-quiet|--pd-accent-deep|pd-tasks-tray|background:var\(--pd-accent-tint\)/u, 'в разделе подложка, тихая полоса или тёмная панель');
     for (const a of cards) {
       assert.match(a, /background:var\(--pd-ink-inverse\);border:1px solid var\(--pd-border\);border-radius:14px/u);
       assert.doesNotMatch(a, /overflow:hidden/u);
     }
+    assert.match(rule(styles, '.pd-tasks>li::after'), /border-top:2px dashed var\(--pd-accent-edge\)/u);
+    assert.match(rule(styles, '.pd-tasks>li::before'), /border-radius:50%;background:var\(--pd-accent\)/u);
+    assert.match(styles, /\.pd-tasks>li:last-child::after,\.pd-tasks>li:last-child::before\{display:none\}/u, 'у последней карточки линия не обрывается в пустоту');
   });
 
   it('зоны — подсеткой, случай рядом со значком, сетка 3 → 2 → 1', () => {
     assert.match(rule(styles, '.pd-tasks>li'), /grid-row:span 3;grid-template-rows:subgrid/u);
     assert.match(rule(styles, '.pd-task'), /grid-row:span 3;grid-template-rows:subgrid/u);
-    assert.match(rule(styles, '.pd-task-head'), /grid-template-columns:44px minmax\(0,1fr\);column-gap:12px;align-items:center/u);
+    assert.match(rule(styles, '.pd-task-head'), /grid-template-columns:56px minmax\(0,1fr\);column-gap:14px;align-items:center/u);
     assert.match(rule(styles, '.pd-tasks'), /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/u);
-    assert.match(styles, /@media \(max-width:1199px\)\{\.pd-tasks\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/u);
-    assert.match(styles, /@media \(max-width:768px\)\{\.pd-tasks\{grid-template-columns:minmax\(0,1fr\);gap:12px\}\}/u);
+    assert.match(styles, /@media \(max-width:1199px\)\{\.pd-tasks\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/u);
+    assert.match(styles, /@media \(max-width:768px\)\{\.pd-tasks\{grid-template-columns:minmax\(0,1fr\);gap:24px\}/u);
     const zones = [...section.matchAll(/<span class="pd-task-(head|does|to)"/gu)].map((m) => m[1]);
     assert.deepEqual(zones, ['head', 'does', 'to', 'head', 'does', 'to'], 'три зоны карточки в обеих ветках');
   });
