@@ -148,10 +148,8 @@ describe('«Аспирантам»: раздел «Публикации к за�
     // Со стрелкой 15 px справа — исполнение кнопки раздела (Р-960).
     assert.equal((block.match(/<a href="#request"[^>]*>Оставить заявку(?:<span aria-hidden="true"[^>]*><\/span>)?<\/a>/gu) ?? []).length, 1);
     assert.doesNotMatch(block, /<form|<textarea/u);
-    // Р-1040: поля есть только в расчёте «Проверьте свой минимум» — без формы и отправки.
-    const check = block.indexOf('<div class="pd-pubpad pd-pubcheck"');
-    const outside = check < 0 ? block : block.slice(0, check) + block.slice(block.indexOf('<!-- Р-833', check));
-    assert.doesNotMatch(outside, /<input/u);
+    // Р-1069: расчёт «Проверьте свой минимум» (Р-1040) снят — полей в разделе нет.
+    assert.doesNotMatch(block, /<input/u);
     assert.equal((MAIN.match(/<form/gu) ?? []).length, 3, 'на «Аспирантам» три формы: первый экран, заявка, отзыв');
   });
 

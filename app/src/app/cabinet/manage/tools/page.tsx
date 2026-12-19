@@ -305,6 +305,7 @@ export default async function ToolsScreen() {
           open={group.key === OPEN_GROUP}
         >
           <ul
+            className="cab-pairs"
             style={{
               margin: 0,
               padding: 0,

@@ -159,11 +159,16 @@ details[open].cab-block>summary{border-radius:13px 13px 0 0}
    под короткой «Командой» или внутри соседа оставалась пустота
    (замечание владельца 13.11.2026, решение Р-887). Предел задан плашке,
    а не строке сетки (grid-auto-rows): строке его не снять. Сосед —
-   следующая плашка, когда «Команда» слева, и предыдущая, когда справа. */
+   следующая плашка, когда «Команда» слева, и предыдущая, когда справа.
+   Р-1075 (замечание владельца 19.12.2026: «плитка большая, а наполнение
+   малое»): нижний предел 540 px снят у всех плашек — ряд встаёт по более
+   высокой из двух (растяжение сетки), перечни по-прежнему не выше 540 px
+   и прокручиваются внутри. Последняя плашка нечётного ряда в сетках
+   «по две» (.cab-pairs) занимает всю ширину, а не стоит сиротой. */
+.cab-pairs>:last-child:nth-child(odd){grid-column:1/-1}
 .cab-dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0 0 24px}
-.cab-dash>*{min-width:0;min-height:540px}
+.cab-dash>*{min-width:0}
 .cab-dash>.cab-dash-team{align-self:start}
-.cab-dash>.cab-dash-team,.cab-dash>.cab-dash-team:nth-child(odd)+*,.cab-dash>:has(+.cab-dash-team:nth-child(even)){min-height:0}
 .cab-dash-list{max-height:540px}
 @media (max-width:959px){.cab-dash{grid-template-columns:minmax(0,1fr)}.cab-dash>*{min-height:0}.cab-dash-list{max-height:none}.cab-dash-body{overflow:visible!important}}
 /* Узкие плашки (Р-575): по три, по две, по одной. */

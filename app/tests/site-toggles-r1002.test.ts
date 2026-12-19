@@ -10,9 +10,8 @@
  * `0 18px` на «Инструментах». Поля форм не меняются (152-ФЗ): правится
  * только вид кнопок переключателя.
  *
- * Р-1040: на «Аспирантам» третья группа — «Степень» в расчёте минимума
- * публикаций (подпись — видимый текст, `aria-labelledby="mp-pubcheck-deg"`),
- * того же исполнения.
+ * Р-1040 добавлял на «Аспирантам» третью группу — «Степень» в расчёте
+ * минимума публикаций; Р-1069 (19.12.2026) расчёт снял, групп снова две.
  */
 
 import assert from 'node:assert/strict';
@@ -23,7 +22,7 @@ import { describe, it } from 'node:test';
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
 const PAGES = [
-  ['StartPage', 'StartPage', 2], ['MainPage', 'PostgradPage', 3], ['StudentsPage', 'StudentsPage', 2],
+  ['StartPage', 'StartPage', 2], ['MainPage', 'PostgradPage', 2], ['StudentsPage', 'StudentsPage', 2],
   // «Инструменты»: вид источника и способ связи формы заявки (Р-1046); «Контакты» и посадочные — копия формы образца.
   ['BusinessPage', 'BusinessPage', 2], ['ToolsPage', 'ToolsPage', 2], ['ContactsPage', 'ContactsPage', 1],
   ['CandidatePage', 'CandidatePage', 1], ['NormPage', 'NormPage', 1], ['DefensePage', 'DefensePage', 1], ['NiokrPage', 'NiokrPage', 1],

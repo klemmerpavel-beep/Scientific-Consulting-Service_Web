@@ -512,7 +512,7 @@ export default async function AdsScreen({
             нижнего края. Прежде плашек было по три, уверенность и дата шли
             одной моноширинной строкой прописными, и подписи плашек читались
             вразнобой (замечание владельца 12.10.2026, решение Р-579). */}
-        <div style={{ display: 'grid', gap: 16, marginTop: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 440px), 1fr))' }}>
+        <div className="cab-pairs" style={{ display: 'grid', gap: 16, marginTop: 14, gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 440px), 1fr))' }}>
           {registry.conclusions.map((row, index) => (
             <article
               key={index}
