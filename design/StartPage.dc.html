@@ -117,6 +117,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (min-width:1101px){.pd-hero{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}}
 @media (max-width:480px){.pd-metrics>a{grid-template-columns:minmax(0,1fr)!important}.pd-metrics>a>span:first-child{grid-row:auto!important}}
 @media (max-width:400px){.pd-proof{gap:10px!important;padding-right:12px!important}.pd-proof>span:last-child{font-size:13px!important}}
+.pd-topline{position:relative;z-index:5;box-sizing:border-box;max-width:1220px;min-height:44px;margin:0 auto;padding:0 30px;display:flex;align-items:center;justify-content:flex-end;gap:20px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;color:var(--pd-ink-muted)}.pd-topline a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pd-ink);text-decoration:none;white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1)}.pd-topline a:hover{color:var(--pd-accent)}.pd-topline+header{padding-top:4px!important}@media (max-width:560px){.pd-topline{justify-content:space-between}.pd-topline-hours{display:none}}@media (max-width:480px){.pd-topline{padding:0 20px}}@media print{.pd-topline{display:none}}
 </style>
 </helmet>
 <div style="position:relative;min-height:100vh;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:0">
@@ -147,6 +148,12 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 
 <a class="pd-skip" href="#main">Перейти к содержанию</a>
 <!-- Р-948: закреплённая полоса с «Оставить заявку» — только до 768 px: на телефоне страница длиннее восьми экранов. От 769 px полосы нет, как и прежде (Р-609). Р-1038: кнопка шапки видна и на телефоне, полоса остаётся. -->
+<!-- Р-1076: телефон и Telegram над шапкой; те же номер и ссылка, что в окне «Связаться» (Р-1056). -->
+<nav class="pd-topline" aria-label="Телефон и Telegram">
+<span class="pd-topline-hours">Пн—Пт 10:00—19:00</span>
+<a href="tel:+74954564323">+7 495 456 43 23</a>
+<a href="https://t.me/PavelKlemmer" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+</nav>
 <header data-pd-stick="narrow" class="pd-pad" style="position:relative;z-index:5;max-width:1220px;margin:0 auto;padding:24px 30px 0;display:flex;align-items:center;justify-content:space-between;gap:24px">
 <a href="#main" onClick="{{ toTop }}" aria-label="ProDisser — на главную" style="display:inline-flex;align-items:center;min-height:44px;flex:0 0 auto;padding:6px 10px;margin:-6px -10px;border-radius:10px;text-decoration:none;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:23px;line-height:1.24;font-weight:600;letter-spacing:.005em;transition:background 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:rgba(216,228,243,.62)" style-active="background:rgba(216,228,243,.84)"><span style="color:var(--pd-accent)">PRO</span><span style="color:var(--pd-ink)">DISSER</span></a>
 <span class="pd-head" style="display:flex;align-items:center;gap:8px;flex:0 0 auto">

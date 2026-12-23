@@ -202,6 +202,7 @@ ym(${Number(METRIKA_ID)},"init",{clickmap:true,trackLinks:true,accurateTrackBoun
   const btn: React.CSSProperties = {
     appearance: 'none',
     cursor: 'pointer',
+    flex: '1 0 auto',
     minHeight: 44,
     padding: '0 20px',
     borderRadius: 999,
@@ -232,24 +233,42 @@ ym(${Number(METRIKA_ID)},"init",{clickmap:true,trackLinks:true,accurateTrackBoun
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 16,
-        padding: '16px 20px',
+        gap: '4px 16px',
+        padding: '12px 16px',
         background: 'var(--pd-ink-inverse)',
         border: '1px solid var(--pd-border)',
         borderRadius: 14,
         boxShadow: '0 12px 32px rgba(20,22,28,.14)',
       }}
     >
-      <p
+      {/* Коротко и с раскрытием (Р-1077): прежний абзац закрывал на телефоне
+          37 % экрана и поля формы. Полный текст не сокращён — он в свёртке. */}
+      <div
         style={{
-          flex: '1 1 320px',
-          margin: 0,
+          flex: '1 1 300px',
           fontFamily: "'Inter','Helvetica Neue',Arial,sans-serif",
           fontSize: 14,
-          lineHeight: 1.6,
+          lineHeight: 1.4,
           color: 'var(--pd-ink-secondary)',
         }}
       >
+        <p style={{ margin: 0 }}>
+          С&nbsp;вашего согласия Яндекс.Метрика сохранит cookies для&nbsp;анализа посещаемости.
+        </p>
+        <details>
+          <summary
+            style={{
+              cursor: 'pointer',
+              width: 'fit-content',
+              padding: '12px 0',
+              lineHeight: '20px',
+              fontWeight: 600,
+              color: 'var(--pd-accent)',
+            }}
+          >
+            Какие данные
+          </summary>
+          <p style={{ margin: '0 0 10px', maxHeight: '40vh', overflowY: 'auto' }}>
         {/* Формулировка по Политике 1.1, раздел «Файлы cookies и
             веб-аналитика»; её согласует юрист (Р-783, решение по умолчанию).
             Политика относит к данным счётчика адрес соединения — текст
@@ -273,8 +292,10 @@ ym(${Number(METRIKA_ID)},"init",{clickmap:true,trackLinks:true,accurateTrackBoun
           в политике
         </a>
         .
-      </p>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          </p>
+        </details>
+      </div>
+      <div style={{ display: 'flex', gap: 10, flex: '1 0 auto' }}>
         <button
           type="button"
           onClick={() => decide('no')}

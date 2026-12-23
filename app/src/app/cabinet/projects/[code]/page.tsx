@@ -621,6 +621,10 @@ export default async function ProjectScreen({
   // Список событий — от новых к старым.
   const pauseReason = pauseReasonOf(project.status, project.events, forExpert);
 
+  // Клиенту план от трёх этапов — целиком, без прокрутки внутри плитки
+  // (Р-1079). У сотрудников в плане кнопки и правка этапов, он вдвое длиннее
+  // переписки: там прежний порядок (Р-918).
+  const planWhole = forClient && stages.length >= 3;
   const roadmap: RoadmapItem[] = stages.map((stage, index) => ({
     id: stage.id,
     title: stage.title,
@@ -1234,7 +1238,10 @@ export default async function ProjectScreen({
           строка под планом работ. */}
       <Board columns={2}>
         <BoardColumn
-          follow
+          follow={!planWhole}
+          // Р-1079: клиенту план от трёх этапов виден целиком, высоту ряда
+          // задаёт он, а переписка берёт её себе.
+          flow={planWhole}
           // Р-1075: предел в три этапа — только когда этапов три и больше;
           // короткий план встаёт по высоте соседней колонки.
           followMin={roadmap.length >= 3 ? BOARD_FOLLOW_MIN : 0}
@@ -1258,6 +1265,7 @@ export default async function ProjectScreen({
 
         {mayWrite ? (
           <BoardColumn
+            follow={planWhole}
             title={forClient ? 'Переписка с менеджером' : 'Переписка с клиентом'}
             // «вся переписка» и «вся · N новых» открывают экран у поля
             // ответа, последние сообщения — над ним; порядок ленты и

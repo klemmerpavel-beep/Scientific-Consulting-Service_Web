@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { Actor } from '../../lib/cabinet/access.ts';
 import { BUTTON_QUIET, CONTAINER, GUTTER, MONO, SANS, SERIF } from './tokens.ts';
-import { activeItem, navFor, type NavItem } from '../../lib/cabinet/nav.ts';
+import { activeItem, navFor, phoneTabs, type NavItem } from '../../lib/cabinet/nav.ts';
 import HashScroll from './HashScroll';
 
 /**
@@ -105,6 +105,14 @@ export default async function Shell({
   // «Рекомендациях».
   const items = actor === null ? [] : navFor(actor);
   const active = activeItem(items, current ?? '');
+  const tabs = phoneTabs(items);
+  const hrefOf = (item: NavItem) => (item.href === '/cabinet/projects' && listHref !== undefined ? listHref : item.href);
+  // Мягкий перенос — чтобы самое длинное слово меню не выталкивало соседей на 320 px.
+  const tab = (item: NavItem) => (
+    <a key={item.href} href={hrefOf(item)} aria-current={item.href === active ? 'page' : undefined}>
+      {item.label.replace('Вознаграждение', 'Вознаграж\u00adдение')}
+    </a>
+  );
   return (
     <>
       <a className="pd-skip" href="#main">
@@ -119,8 +127,8 @@ export default async function Shell({
       >
         {/* До 480 px шапка сжата классами `cab-head`, `cab-exit`, `cab-role`
             (Р-25, Р-33): «Выйти» — в строке вордмарка справа, отступы
-            12 px, строки меню через 8 px; состав, порядок и подписи меню
-            прежние. Подпись роли на телефоне не выводится; высота формы
+            12 px, меню — у нижнего края (Р-1078); состав, порядок и подписи
+            меню прежние. Подпись роли на телефоне не выводится; высота формы
             не задана, и «Выйти» при крупном шрифте не срезается
             (задача ВК-К09, решение Р-754). */}
         <div
@@ -153,7 +161,7 @@ export default async function Shell({
                 {items.map((item) => (
                   <li key={item.href}>
                     <a
-                      href={item.href === '/cabinet/projects' && listHref !== undefined ? listHref : item.href}
+                      href={hrefOf(item)}
                       aria-current={item.href === active ? 'page' : undefined}
                       style={{
                         display: 'inline-flex',
@@ -198,6 +206,21 @@ export default async function Shell({
           )}
         </div>
       </header>
+
+      {/* До 480 px меню — строкой у нижнего края, под большим пальцем;
+          меню шапки там скрыто, поэтому область навигации на экране одна.
+          «Ещё» — свёртка браузера, без клиентского кода (Р-1078). */}
+      {items.length === 0 ? null : (
+        <nav className="cab-tabbar" aria-label="Разделы кабинета">
+          {tabs.main.map(tab)}
+          {tabs.more.length === 0 ? null : (
+            <details>
+              <summary className={tabs.more.some((item) => item.href === active) ? 'cab-tab-on' : undefined}>Ещё</summary>
+              <div>{tabs.more.map(tab)}</div>
+            </details>
+          )}
+        </nav>
+      )}
 
       <main
         id="main"

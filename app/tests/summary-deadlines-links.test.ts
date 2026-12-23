@@ -77,7 +77,7 @@ describe('«Ближайшие сроки» — все строки окна в 
   const block = plate('deadlines');
 
   it('плашка — перечень с прокруткой внутри, как «Ведутся сейчас»; якорь и ссылка «все работы» — в шапке', () => {
-    assert.match(block, /^\s*<ScrollCard id="deadlines" title="Ближайшие сроки" href="\/cabinet\/projects" hrefLabel="все работы">/mu);
+    assert.match(block, /^\s*<ScrollCard id="deadlines" title="Ближайшие сроки" href="\/cabinet\/projects" hrefLabel="все работы" count=\{deadlines\.length\}>/mu);
     assert.doesNotMatch(block, /<Card\b/u, 'плашка «Ближайшие сроки» осталась Card без прокрутки внутри');
     // Тот же перечень у «Ведутся сейчас» — образец единого размера.
     assert.match(plate('works'), /<ScrollCard title=/u);

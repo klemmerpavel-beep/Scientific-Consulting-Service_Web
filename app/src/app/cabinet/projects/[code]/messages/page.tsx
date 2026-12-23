@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Field,
+  FileField,
   Form,
   FormActions,
   Narrow,
@@ -15,7 +16,7 @@ import {
   Thread,
   formatDate,
 } from '../../../../../components/cabinet/ui';
-import { can } from '../../../../../lib/cabinet/access';
+import { can, contributionRefusal } from '../../../../../lib/cabinet/access';
 import {
   MESSAGE_MAX,
   curatorUnread,
@@ -174,6 +175,8 @@ export default async function MessagesScreen({
   const internalDraft = internalTab ? formBack : {};
 
   const mayModerate = can(actor, 'COMMENT_MODERATE', ref);
+  // Файл к сообщению — по правам материалов: в закрытой работе поля нет.
+  const mayAttach = can(actor, 'MATERIAL_UPLOAD', ref) && contributionRefusal(actor, project.status, null) === null;
   const forClient = actor.role === 'CLIENT';
   // Заготовка подставляет текст в поле; отправляет только кнопка отправки
   // (требование Т-20, решения Р-316, Р-726). Этап — текущий: первый не
@@ -284,6 +287,7 @@ export default async function MessagesScreen({
 
           <Form
             action={postMessage}
+            encType="multipart/form-data"
             id="message"
             style={{
               marginTop: 24,
@@ -313,6 +317,17 @@ export default async function MessagesScreen({
               }
               defaultValue={fieldText}
             />
+            {mayAttach ? (
+              <FileField
+                label="Файл к сообщению"
+                name="file"
+                hint={
+                  forClient
+                    ? 'Не обязательно. Файл ляжет в «Материалы работы»: его увидят менеджер и куратор.'
+                    : 'Не обязательно. Файл ляжет в «Материалы работы»: его увидят клиент и куратор.'
+                }
+              />
+            ) : null}
             {/* Заготовки — кнопки своего действия: текст поля уходит вместе
                 с выбором и возвращается после заготовки; сообщение не
                 отправляется — только кнопка отправки (Т-20, Р-316, Р-178,

@@ -2461,8 +2461,14 @@ export function ScrollCard({
   title,
   href,
   hrefLabel,
+  count = 0,
   children,
 }: {
+  /**
+   * Строк в перечне. Больше трёх — на телефоне видны первые три, остальные
+   * открывает «Показать все» (решение Р-1081).
+   */
+  count?: number;
   /**
    * Якорь плашки — для ссылки на неё с того же экрана («Ближайшие сроки» из
    * ответа «Сводки», решение Р-724); верх плашки встаёт в 24 px от края
@@ -2517,6 +2523,12 @@ export function ScrollCard({
         style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '14px 20px 18px', scrollbarGutter: 'stable' }}
       >
         {children}
+        {count <= 3 ? null : (
+          <label className="cab-short-more">
+            <input type="checkbox" />
+            {`Показать все · ${count}`}
+          </label>
+        )}
       </div>
     </section>
   );

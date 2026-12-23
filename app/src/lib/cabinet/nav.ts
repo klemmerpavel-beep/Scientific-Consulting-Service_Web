@@ -14,6 +14,20 @@ export interface NavItem {
   readonly label: string;
 }
 
+/** Сколько пунктов помещается в нижнюю строку телефона вместе с «Ещё». */
+const TABS = 5;
+
+/**
+ * Нижняя строка меню на телефоне (решение Р-1078): до пяти пунктов — все,
+ * больше — первые четыре, остальные под «Ещё». Состав, порядок и подписи —
+ * из `navFor`, второго перечня меню нет.
+ */
+export function phoneTabs(items: readonly NavItem[]): { readonly main: readonly NavItem[]; readonly more: readonly NavItem[] } {
+  return items.length <= TABS
+    ? { main: items, more: [] }
+    : { main: items.slice(0, TABS - 1), more: items.slice(TABS - 1) };
+}
+
 /** Начальный экран штатных ролей — «Сводка» руководителя, «Сегодня» менеджера. */
 export const SUMMARY_HREF = '/cabinet/manage';
 
