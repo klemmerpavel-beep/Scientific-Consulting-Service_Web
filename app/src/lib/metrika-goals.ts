@@ -33,10 +33,11 @@ export function contactKind(href: string | null | undefined): 'phone' | 'telegra
   return null;
 }
 
-/** Где стоит ссылка: окно вопросов, подвал или сама страница. */
+/** Где стоит ссылка: окно вопросов, строка над шапкой (Р-1076), подвал или сама страница. */
 export function contactPlace(link: unknown): string {
   if (typeof Element === 'undefined' || !(link instanceof Element)) return 'page';
   if (link.closest('.pd-qa') !== null) return 'question';
+  if (link.closest('.pd-topline') !== null) return 'header';
   if (link.closest('footer') !== null) return 'footer';
   return 'page';
 }

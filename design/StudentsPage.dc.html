@@ -207,6 +207,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 /* Р-1057 (замечание владельца 15.12.2026): круг растёт на 6 % от нижней точки и не заходит на текст над ним, снимок внутри круга — на 20 %; лицо крупнее на 27 % (Р-947, Р-951). */
 @media (hover:hover){.pd-zoom:hover{transform:scale(1.06);z-index:2}.pd-zoom:hover>*{transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.pd-zoom:hover,.pd-zoom:hover>*{transform:none!important}}
+.pd-topline{position:relative;z-index:5;box-sizing:border-box;max-width:1220px;min-height:44px;margin:0 auto;padding:0 30px;display:flex;align-items:center;justify-content:flex-end;gap:20px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;color:var(--pd-ink-muted)}.pd-topline a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pd-ink);text-decoration:none;white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1)}.pd-topline a:hover{color:var(--pd-accent)}.pd-topline+header{padding-top:4px!important}@media (max-width:560px){.pd-topline{justify-content:space-between}.pd-topline-hours{display:none}}@media (max-width:480px){.pd-topline{padding:0 20px}}@media print{.pd-topline{display:none}}
 </style>
 </helmet>
 <div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip">
@@ -265,6 +266,12 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <a class="pd-skip" href="#main">Перейти к содержанию</a>
 
+<!-- Р-1076: телефон и Telegram над шапкой; те же номер и ссылка, что в окне «Связаться» (Р-1056). -->
+<nav class="pd-topline" aria-label="Телефон и Telegram">
+<span class="pd-topline-hours">Пн—Пт 10:00—19:00</span>
+<a href="tel:+74954564323">+7 495 456 43 23</a>
+<a href="https://t.me/PavelKlemmer" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+</nav>
 <header data-pd-stick class="sp-pad sp-head" style="position:relative;z-index:5;max-width:1220px;margin:0 auto;padding:24px 30px 0;display:flex;align-items:center;justify-content:space-between;gap:24px">
 <a href="./index.html" aria-label="ProDisser — на главную" style="display:inline-flex;align-items:center;min-height:44px;flex:0 0 auto;padding:6px 10px;margin:-6px -10px;border-radius:10px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:27px;line-height:1.24;font-weight:600;letter-spacing:.005em;transition:background 180ms cubic-bezier(.2,0,.2,1)" class="sp-logo" style-hover="background:rgba(216,228,243,.62)" style-active="background:rgba(216,228,243,.84)"><span style="color:var(--pd-accent)">PRO</span><span style="color:var(--pd-ink)">DISSER</span></a>
 <div style="position:relative;display:flex;align-items:center;gap:16px">
