@@ -16,7 +16,7 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/students": {
     "layout": "StudentsPage",
-    "sha256": "5ee5711d99de0d7282a3e12d502b67b08397acb71cc28df898322fc91310be13",
+    "sha256": "25bbbe0df06bb09e723788de0c2609317201d631b8bf8d93a71b29035193f04c",
     "date": "2026-12-23"
   },
   "/business": {
