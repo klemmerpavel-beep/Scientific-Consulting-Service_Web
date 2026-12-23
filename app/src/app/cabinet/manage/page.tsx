@@ -1491,7 +1491,7 @@ export default async function ManageQueue({
             Прежде видны были три строки, остальные — числом без перехода
             (решение Р-724). Данные уже выбраны. Якорь — для числа
             сорванных сроков в ответе «Сводки». */}
-        <ScrollCard id="deadlines" title="Ближайшие сроки" href="/cabinet/projects" hrefLabel="все работы">
+        <ScrollCard id="deadlines" title="Ближайшие сроки" href="/cabinet/projects" hrefLabel="все работы" count={deadlines.length}>
           {deadlines.length === 0 ? (
             <Text muted size={14}>
               В ближайшие две недели сроков нет, сорванных сроков нет.
@@ -1654,7 +1654,7 @@ export default async function ManageQueue({
     ),
     works: (
       <>
-          <ScrollCard title={`${summary === null ? 'Мои работы' : 'Ведутся сейчас'} · ${works.length}`} href="/cabinet/projects" hrefLabel="все работы">
+          <ScrollCard title={`${summary === null ? 'Мои работы' : 'Ведутся сейчас'} · ${works.length}`} href="/cabinet/projects" hrefLabel="все работы" count={works.length}>
             {worksList}
           </ScrollCard>
       </>

@@ -49,7 +49,7 @@ import {
   uploadVersion,
   type MaterialKind,
 } from '../../lib/cabinet/materials';
-import { sendCurator, sendInternal, sendMessage, sendStaff } from '../../lib/cabinet/messages';
+import { bodyWithFile, sendCurator, sendInternal, sendMessage, sendStaff } from '../../lib/cabinet/messages';
 import {
   saveAnalyticsSince,
   saveConfidenceThresholds,
@@ -1267,11 +1267,36 @@ export async function postMessage(form: FormData): Promise<void> {
   const projectId = String(form.get('projectId') ?? '');
   const code = String(form.get('code') ?? '');
   const body = String(form.get('body') ?? '');
+  // Файл — необязательный, с экрана переписки (решение Р-1080): ложится
+  // материалом работы, сообщение называет его.
+  const picked = form.get('file');
+  const file = picked instanceof File && picked.size > 0 ? picked : null;
   let failure: string | null = null;
+  let stored = false;
   try {
-    await sendMessage(actor, projectId, body);
+    let text = body;
+    if (file !== null) {
+      text = bodyWithFile(body, file.name);
+      await uploadVersion(
+        actor,
+        {
+          projectId,
+          stageId: null,
+          materialId: null,
+          originalName: file.name,
+          contentType: file.type || 'application/octet-stream',
+          body: Buffer.from(await file.arrayBuffer()),
+        },
+        await requestIp(),
+      );
+      stored = true;
+    }
+    await sendMessage(actor, projectId, text);
   } catch (error) {
     failure = reasonOf(error, 'Не удалось отправить сообщение');
+    // Сообщение не ушло, а файл уже сохранён: повтор с файлом дал бы дубль.
+    if (stored) failure = joinReason(failure, 'Файл сохранён в материалах работы — прикладывать его снова не нужно.');
+    else if (file !== null) failure = joinReason(failure, REPICK);
   }
   const back = String(form.get('back') ?? '');
   const target =

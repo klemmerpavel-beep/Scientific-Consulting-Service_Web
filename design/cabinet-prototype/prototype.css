@@ -170,6 +170,10 @@ details[open].cab-block>summary{border-radius:13px 13px 0 0}
 .cab-dash>*{min-width:0}
 .cab-dash>.cab-dash-team{align-self:start}
 .cab-dash-list{max-height:540px}
+/* Длинные перечни «Сводки» на телефоне: три строки и «Показать все» —
+   отметка без клиентского кода; шире 480 px её нет (Р-1081). */
+.cab-short-more{display:none}
+@media (max-width:480px){.cab-short-more{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:600;color:var(--pd-accent);cursor:pointer}.cab-dash-body:has(>.cab-short-more):not(:has(>.cab-short-more>input:checked))>ul>li:nth-child(n+4){display:none!important}}
 @media (max-width:959px){.cab-dash{grid-template-columns:minmax(0,1fr)}.cab-dash>*{min-height:0}.cab-dash-list{max-height:none}.cab-dash-body{overflow:visible!important}}
 /* Узкие плашки (Р-575): по три, по две, по одной. */
 .cab-slider-compact .cab-slider-track{grid-auto-columns:calc((100% - 32px) / 3)}
@@ -192,8 +196,15 @@ details[open].cab-block>summary{border-radius:13px 13px 0 0}
    цели — 44 px (Р-57). Подпись роли на телефоне не выводится ни у кого:
    у сотрудников она не помещалась рядом с «Выйти». Высота формы не
    задана: при крупном шрифте или очень узком экране «Выйти» уходит на
-   свою строку целиком, а не срезается (WCAG 1.4.4) (задача ВК-К09, решение Р-754). */
-@media (max-width:480px){.cab-head{padding-top:12px!important;padding-bottom:12px!important;row-gap:12px!important}.cab-head>.cab-nav{order:2!important;flex:0 0 100%!important}.cab-nav>ul{row-gap:8px!important}.cab-exit{order:1!important;margin-left:auto!important}.cab-role{display:none!important}}
+   свою строку целиком, а не срезается (WCAG 1.4.4) (задача ВК-К09, решение Р-754).
+   Р-1078: меню из шапки ушло в строку у нижнего края. */
+.cab-tabbar{display:none}
+@media (max-width:480px){.cab-head{padding-top:12px!important;padding-bottom:12px!important;row-gap:12px!important}.cab-head>.cab-nav{display:none!important}.cab-exit{order:1!important;margin-left:auto!important}.cab-role{display:none!important}}
+/* Нижняя строка меню телефона (Р-1078): слой 20, цель 56 px, нижний отступ
+   выреза экрана; пока набирают текст, строка убрана — клавиатура поднимала
+   бы её поверх поля. Подвал и якоря отступают на её высоту. */
+@media (max-width:480px){html:has(.cab-tabbar){scroll-padding-bottom:76px}.cab-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-between;padding:0 4px env(safe-area-inset-bottom,0px);background:var(--pd-ink-inverse);border-top:1px solid var(--pd-border)}.cab-tabbar a,.cab-tabbar summary{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:56px;padding:6px 4px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.24;font-weight:500;text-align:center;text-decoration:none;color:var(--pd-ink-secondary);cursor:pointer;list-style:none}.cab-tabbar summary::-webkit-details-marker{display:none}.cab-tabbar>*{flex:1 1 0;min-width:min-content}.cab-tabbar [aria-current="page"],.cab-tabbar .cab-tab-on{color:var(--pd-accent);font-weight:600;box-shadow:inset 0 2px 0 var(--pd-accent)}.cab-tabbar details{position:relative}.cab-tabbar details>div{position:absolute;right:0;bottom:calc(100% + 8px);min-width:200px;padding:6px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 12px 32px rgba(20,22,28,.14)}.cab-tabbar details>div a{justify-content:flex-start;min-height:48px;padding:0 14px;font-size:15px}.cab-tabbar details>div [aria-current="page"]{box-shadow:inset 2px 0 0 var(--pd-accent)}.cab-tabbar~footer{padding-bottom:calc(57px + env(safe-area-inset-bottom,0px))}html:has(main :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select):focus) .cab-tabbar{display:none}}
+@media (max-width:359px){.cab-tabbar{padding:0}.cab-tabbar a,.cab-tabbar summary{padding:6px 2px;font-size:12px}}
 /* Таблица «Какое событие каким каналом» на телефоне: подписи «письмом» и
    «в Telegram» в ячейках убраны с глаз, но остаются для читалки — столбцы
    подписаны в шапке; поля ячеек уже, и три столбца входят без прокрутки

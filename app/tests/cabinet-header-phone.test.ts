@@ -16,7 +16,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { CABINET_CSS } from '../src/components/cabinet/tokens.ts';
-import { navFor } from '../src/lib/cabinet/nav.ts';
+import { navFor, phoneTabs } from '../src/lib/cabinet/nav.ts';
 import type { Actor } from '../src/lib/cabinet/access.ts';
 
 const SHELL = readFileSync(
@@ -68,15 +68,28 @@ describe('шапка на телефоне — до 480 px', () => {
     assert.match(head, /row-gap:12px!important/u);
   });
 
-  it('строки меню — через 8 px', () => {
-    assert.match(rule(PHONE, '.cab-nav>ul'), /row-gap:8px!important/u);
+  it('меню шапки скрыто, меню — строкой у нижнего края: область навигации одна (Р-1078)', () => {
+    assert.match(rule(PHONE, '.cab-head>.cab-nav'), /^display:none!important$/u);
+    assert.match(rule(PHONE, '.cab-tabbar'), /position:fixed;left:0;right:0;bottom:0/u);
+    assert.match(rule(PHONE, '.cab-tabbar a,.cab-tabbar summary'), /min-height:56px/u);
+    assert.match(rule(PHONE, '.cab-tabbar~footer'), /padding-bottom:calc\(57px/u);
+    assert.match(OUTSIDE, /\.cab-tabbar\{display:none\}/u);
+    assert.equal((SHELL.match(/<nav /gu) ?? []).length, 2);
   });
 
-  it('«Выйти» — в строке вордмарка справа, меню — строками ниже', () => {
+  it('до пяти пунктов — все, больше — четыре и «Ещё»; ни один пункт не теряется (Р-1078)', () => {
+    for (const role of ['CLIENT', 'EXPERT', 'MANAGER', 'HEAD'] as const) {
+      const items = navFor({ id: 'u', role } as unknown as Actor);
+      const { main, more } = phoneTabs(items);
+      assert.deepEqual([...main, ...more], items);
+      assert.equal(main.length, items.length > 5 ? 4 : items.length, role);
+    }
+  });
+
+  it('«Выйти» — в строке вордмарка справа', () => {
     const exit = rule(PHONE, '.cab-exit');
     assert.match(exit, /order:1!important/u);
     assert.match(exit, /margin-left:auto!important/u);
-    assert.match(rule(PHONE, '.cab-head>.cab-nav'), /order:2!important;flex:0 0 100%!important/u);
   });
 
   it('у формы «Выйти» нет заданной высоты и среза: при крупном шрифте кнопка уходит на свою строку целиком (WCAG 1.4.4)', () => {
@@ -92,7 +105,7 @@ describe('шапка на телефоне — до 480 px', () => {
   });
 
   it('каждое правило раскладки — с !important (Р-25, Р-33)', () => {
-    for (const selector of ['.cab-head', '.cab-head>.cab-nav', '.cab-nav>ul', '.cab-exit', '.cab-role']) {
+    for (const selector of ['.cab-head', '.cab-head>.cab-nav', '.cab-exit', '.cab-role']) {
       for (const decl of rule(PHONE, selector).split(';').filter(Boolean)) {
         assert.match(decl, /!important$/u, `${selector}: ${decl}`);
       }

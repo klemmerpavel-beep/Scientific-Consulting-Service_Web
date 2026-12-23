@@ -38,6 +38,7 @@ import { economyOf, formatShare } from '../../../../../lib/cabinet/unit-economy'
 import { MATERIAL_KIND_LABEL, type MaterialKind } from '../../../../../lib/cabinet/materials';
 import {
   CLIENT_STATUS_LABEL,
+  CLIENT_WAITS_INVOICE,
   formatAmount,
   isTrancheOverdue,
   nextTrancheStatuses,
@@ -377,7 +378,12 @@ export default async function PaymentsScreen({
                 <Text muted>{forClient ? 'Платежей пока нет.' : 'Транши ещё не заведены.'}</Text>
               ) : (
                 <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 16 }}>
-                  {contract.tranches.map((tranche) => (
+                  {contract.tranches.map((tranche) => {
+                    // Плановый день прошёл, а счёта нет: ход за практикой (Р-1082).
+                    const waitsInvoice =
+                      forClient &&
+                      tranche.status === 'PLANNED' && tranche.documents.length === 0 && isTrancheOverdue(tranche, project.status, today);
+                    return (
                     <li
                       key={tranche.id}
                       id={`tranche-${tranche.id}`}
@@ -409,7 +415,9 @@ export default async function PaymentsScreen({
                                 ? tranche.paidOn === null
                                   ? 'срок не задан'
                                   : null
-                                : isTrancheOverdue(tranche, project.status, today)
+                                : waitsInvoice
+                                  ? `плановый срок был ${formatDate(tranche.plannedDate)}`
+                                  : isTrancheOverdue(tranche, project.status, today)
                                   ? `срок оплаты прошёл ${formatDate(tranche.plannedDate)}`
                                   : `срок ${formatDate(tranche.plannedDate)}`,
                               // «Оплачен» говорит метка состояния справа: в строке
@@ -418,9 +426,9 @@ export default async function PaymentsScreen({
                             ]
                               .filter((part) => part !== null)
                               .join(' · ')}
-                            {tranche.status === 'PLANNED' && tranche.documents.length === 0 && isTrancheOverdue(tranche, project.status, today) ? (
+                            {waitsInvoice ? (
                               <>
-                                {' · счёт пришлёт менеджер · '}
+                                {' · оплата — после счёта, его пришлёт менеджер · '}
                                 <a className="cab-mark" href={`/cabinet/projects/${project.code}/messages#body`}>
                                   вопрос — в переписке
                                 </a>
@@ -441,7 +449,7 @@ export default async function PaymentsScreen({
                         )}
                       </div>
                       <Chip tone={TONE[tranche.status as TrancheStatus]}>
-                        {(forClient ? CLIENT_STATUS_LABEL : STATUS_LABEL)[tranche.status as TrancheStatus]}
+                        {waitsInvoice ? CLIENT_WAITS_INVOICE : (forClient ? CLIENT_STATUS_LABEL : STATUS_LABEL)[tranche.status as TrancheStatus]}
                       </Chip>
                       <Text size={16} style={{ color: 'var(--pd-ink)', fontVariantNumeric: 'tabular-nums' }}>
                         {formatAmount(tranche.amount)}
@@ -630,7 +638,8 @@ export default async function PaymentsScreen({
                         ) : null}
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
 

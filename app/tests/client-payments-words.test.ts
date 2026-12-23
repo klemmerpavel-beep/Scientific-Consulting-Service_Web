@@ -58,7 +58,7 @@ describe('слова клиента на экране оплат (Р-746)', () =
     for (const key of ['INVOICED', 'PAID', 'WRITTEN_OFF', 'REVERSED'] as const) {
       assert.equal(CLIENT_STATUS_LABEL[key], STATUS_LABEL[key]);
     }
-    assert.match(page, /\{\(forClient \? CLIENT_STATUS_LABEL : STATUS_LABEL\)\[tranche\.status as TrancheStatus\]\}/u);
+    assert.match(page, /\{waitsInvoice \? CLIENT_WAITS_INVOICE : \(forClient \? CLIENT_STATUS_LABEL : STATUS_LABEL\)\[tranche\.status as TrancheStatus\]\}/u);
   });
 
   it('клиент — по роли; доля и подпись — по сумме к оплате при корректировке, одна для всех ролей (Р-921)', () => {
@@ -78,8 +78,8 @@ describe('слова клиента на экране оплат (Р-746)', () =
     const client = page.slice(page.indexOf('{forClient ? (\n                          // Клиенту: у оплаченного'), page.indexOf('                        ) : (\n                          <Text muted size={13} style={{ marginTop: 2 }}>'));
     assert.match(client, /tranche\.paidOn === null\s*\? 'срок не задан'\s*: null/u);
     assert.match(client, /`срок оплаты прошёл \$\{formatDate\(tranche\.plannedDate\)\}`/u);
-    assert.match(client, /tranche\.status === 'PLANNED' && tranche\.documents\.length === 0 && isTrancheOverdue\(tranche, project\.status, today\)/u);
-    assert.match(client, /' · счёт пришлёт менеджер · '/u);
+    assert.match(page, /forClient &&\s*tranche\.status === 'PLANNED' && tranche\.documents\.length === 0 && isTrancheOverdue\(tranche, project\.status, today\)/u);
+    assert.match(client, /' · оплата — после счёта, его пришлёт менеджер · '/u);
     assert.match(client, /href=\{`\/cabinet\/projects\/\$\{project\.code\}\/messages#body`\}>\s*вопрос — в переписке/u);
   });
 

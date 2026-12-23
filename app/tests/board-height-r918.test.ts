@@ -33,9 +33,11 @@ describe('свёртки панели растут по содержимому (
 });
 
 describe('план — по высоте соседней колонки (В-1)', () => {
-  it('колонка плана помечена `follow`, и только она', () => {
-    assert.match(card, /<BoardColumn\s+follow\s+(?:\/\/[^\n]*\n\s*)*followMin=\{roadmap\.length >= 3 \? BOARD_FOLLOW_MIN : 0\}\s+title="План работ"/u);
-    assert.equal((card.match(/<BoardColumn\b[^>]*?\bfollow\b/gu) ?? []).length, 1);
+  it('у сотрудников по соседней колонке идёт план, у клиента от трёх этапов — переписка (Р-1079)', () => {
+    assert.match(card, /<BoardColumn\s+follow=\{!planWhole\}\s+(?:\/\/[^\n]*\n\s*)*flow=\{planWhole\}\s+(?:\/\/[^\n]*\n\s*)*followMin=\{roadmap\.length >= 3 \? BOARD_FOLLOW_MIN : 0\}\s+title="План работ"/u);
+    assert.match(card, /const planWhole = forClient && stages\.length >= 3;/u);
+    assert.match(card, /<BoardColumn\s+follow=\{planWhole\}\s+title=\{forClient \? 'Переписка с менеджером'/u);
+    assert.equal((card.match(/<BoardColumn\b[^>]*?\bfollow=/gu) ?? []).length, 2);
   });
 
   it('`follow`: высоту ряда задаёт соседняя колонка, нижний предел — 480 px при трёх этапах и больше (Р-1075)', () => {

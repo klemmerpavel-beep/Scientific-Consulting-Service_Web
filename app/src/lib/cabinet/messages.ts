@@ -80,6 +80,15 @@ function cleanBody(body: string): string {
   return text;
 }
 
+/**
+ * Текст сообщения с файлом (решение Р-1080). Файл ложится в «Материалы
+ * работы» — там версии, права и журнал доступа, — а сообщение называет его.
+ * Проверяется до загрузки: отказ по тексту не оставляет файла.
+ */
+export function bodyWithFile(body: string, fileName: string): string {
+  return cleanBody(`${cleanBody(body)}\n\nПриложен файл «${fileName}» — в материалах работы.`);
+}
+
 export async function sendMessage(actor: Actor, projectId: string, body: string) {
   const ref = await projectRef(projectId);
   if (ref === null) throw new Error('Работа не найдена');
