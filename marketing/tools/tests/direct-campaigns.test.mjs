@@ -30,6 +30,33 @@ test('показы — рабочее время ответа Пн—Пт 10:00�
   assert.deepEqual(validateCampaigns(dated), []);
 });
 
+test('бюджет недельный, автотаргетинг — только целевые и узкие запросы', () => {
+  assert.deepEqual(source.campaigns.map((c) => c.weeklyBudget), [950, 1500]);
+  const broken = copy();
+  broken.campaigns[0].weeklyBudget = 299;
+  broken.campaigns[1].dailyBudget = 300;
+  broken.campaigns[1].autotargeting.push('Широкие запросы');
+  const problems = validateCampaigns(broken).join('\n');
+  assert.match(problems, /PD_STU_SRCH_MSK-SPB_C_v1: недельный бюджет 299 ₽/);
+  assert.match(problems, /PD_PG_SRCH_MSK-SPB_AB_v1: дневной бюджет не задаётся/);
+  assert.match(problems, /PD_PG_SRCH_MSK-SPB_AB_v1: автотаргетинг — только/);
+  const missing = copy();
+  delete missing.campaigns[0].weeklyBudget;
+  assert.match(validateCampaigns(missing).join('\n'), /недельный бюджет undefined/);
+  assert.match(exportFiles(source)['тексты-объявлений.md'], /Недельный бюджет 1500 ₽[^\n]*\nАвтотаргетинг в каждой группе: Целевые запросы, Узкие запросы;/);
+});
+
+test('минус-слова не гасят целевой спрос вне списка фраз, но гасят чужой', () => {
+  const [stu, pg] = source.campaigns.map((c) => c.negative);
+  for (const query of ['диссертационная работа', 'сопровождение диссертационной работы', 'помощь с научной работой аспиранту']) {
+    assert.deepEqual(negativeHits(query, pg), [], query);
+  }
+  for (const query of ['дипломная работа консультация', 'ищу работу научным редактором', 'написать диссертационную работу']) {
+    assert.notEqual(negativeHits(query, pg).length, 0, query);
+  }
+  assert.deepEqual(negativeHits('консультация по выпускной работе', stu), []);
+});
+
 test('минус-слово гасит свои словоформы, но не похожие слова', () => {
   assert.deepEqual(negativeHits('пример курсовой работы', ['курсовая']), ['курсовая']);
   assert.deepEqual(negativeHits('сопровождение кандидатской диссертации', ['диссертоп']), []);

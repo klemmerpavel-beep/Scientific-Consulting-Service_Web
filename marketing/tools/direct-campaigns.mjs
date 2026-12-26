@@ -77,6 +77,19 @@ const LAYOUT_OF = Object.fromEntries(PAGE_LAYOUTS);
  * утра или до понедельника.
  */
 export const WORK_HOURS = 'Пн—Пт 10:00—19:00';
+
+/**
+ * Недельный бюджет, рубли без НДС: дневного у кампаний с ручными ставками
+ * больше нет. 300 ₽ — наименьший, который принимает Директ.
+ */
+export const WEEKLY_BUDGET_MIN = 300;
+
+/**
+ * Категории автотаргетинга на поиске. Полностью он не отключается, а
+ * широкие, альтернативные и сопутствующие запросы приводят спрос «написать
+ * на заказ» (п. 10 ст. 7 38-ФЗ).
+ */
+export const AUTOTARGETING = ['Целевые запросы', 'Узкие запросы'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
 function normalize(word) {
@@ -149,7 +162,13 @@ export function validateCampaigns(source, { root = ROOT } = {}) {
     );
     check(!dated || campaign.start <= campaign.end, `${at}: начало позже окончания`);
     check(campaign.hours === WORK_HOURS, `${at}: показы — «${WORK_HOURS}», рабочее время ответа (П-18)`);
-    check(campaign.dailyBudget > 0 && campaign.bid > 0, `${at}: бюджет и ставка — больше нуля`);
+    check(campaign.dailyBudget === undefined, `${at}: дневной бюджет не задаётся — нужен недельный, weeklyBudget`);
+    check(campaign.weeklyBudget >= WEEKLY_BUDGET_MIN, `${at}: недельный бюджет ${campaign.weeklyBudget} ₽ при наименьшем ${WEEKLY_BUDGET_MIN} ₽`);
+    check(campaign.bid > 0 && campaign.bid <= campaign.weeklyBudget, `${at}: ставка — больше нуля и не выше недельного бюджета`);
+    check(
+      JSON.stringify(campaign.autotargeting) === JSON.stringify(AUTOTARGETING),
+      `${at}: автотаргетинг — только «${AUTOTARGETING.join('» и «')}»`,
+    );
     length(campaign.displayPath, LIMITS.displayPath, `${at}, отображаемая ссылка`);
     check(/^[\p{L}\d\-№/%#]+$/u.test(campaign.displayPath ?? ''), `${at}: в отображаемой ссылке допустимы буквы, цифры и - № / % #`);
 
