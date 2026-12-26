@@ -103,6 +103,12 @@ export const leadSchema = z
       (value) => (value === undefined || value === null ? '' : String(value).trim().slice(0, 200)),
       z.string(),
     ),
+    // Метка формы, выданная сервером (Р-1085). Как и ловушка, заявку не
+    // отклоняет: её разбирает `lead-suspicion.ts`.
+    ticket: z.preprocess(
+      (value) => (typeof value === 'string' ? value.trim().slice(0, 200) : ''),
+      z.string(),
+    ),
     // Время от открытия формы до отправки, мс
     elapsed: z.coerce.number().int().nonnegative().optional(),
   })

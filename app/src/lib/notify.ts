@@ -86,8 +86,11 @@ const escapeHtml = (s: string) =>
  * прежний идентификатор (Р-187). Идентификатор остаётся в ссылке на
  * карточку, отдельной строкой не дублируется. Отзыв номера не показывает:
  * он не заявка, в перечне заявок его нет.
+ *
+ * Сомнительная заявка (решение Р-1085) несёт строку «Проверьте» с причиной:
+ * ответственный видит её до звонка или письма.
  */
-export function telegramSignal(lead: Lead, id: string, number: number): string {
+export function telegramSignal(lead: Lead, id: string, number: number, doubt: string | null = null): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ?? '';
   const where = leadSourceName(lead.source);
   const review = lead.form === 'review';
@@ -108,6 +111,7 @@ export function telegramSignal(lead: Lead, id: string, number: number): string {
     `<b>Страница:</b> ${escapeHtml(where)}`,
     `<b>Форма:</b> ${escapeHtml(lead.form ?? 'request')}`,
     `<b>Время:</b> ${escapeHtml(at)} МСК`,
+    ...(doubt === null ? [] : [`<b>Проверьте:</b> возможно, робот — ${escapeHtml(doubt)}`]),
     '',
     // Тема, организация и сообщение — в карточке заявки.
     review ? 'Отзыв — в карточке:' : 'Тема и подробности — в карточке заявки:',
@@ -115,8 +119,8 @@ export function telegramSignal(lead: Lead, id: string, number: number): string {
   ].join('\n');
 }
 
-async function sendTelegram(lead: Lead, id: string, number: number): Promise<DeliveryResult> {
-  return postTelegram(telegramSignal(lead, id, number));
+async function sendTelegram(lead: Lead, id: string, number: number, doubt: string | null): Promise<DeliveryResult> {
+  return postTelegram(telegramSignal(lead, id, number, doubt));
 }
 
 /**
@@ -189,7 +193,7 @@ const yesNo = (v: boolean | undefined) => (v ? 'да' : 'нет');
  * названа номером — тем же, что у заявителя в письме «Заявка получена»
  * (П-3, решение Р-763); у отзыва номера нет.
  */
-export function leadMail(lead: Lead, id: string, number: number): { subject: string; html: string; text: string } {
+export function leadMail(lead: Lead, id: string, number: number, doubt: string | null = null): { subject: string; html: string; text: string } {
   const review = lead.form === 'review';
   const where = leadSourceName(lead.source);
   const base = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ?? '';
@@ -205,7 +209,7 @@ export function leadMail(lead: Lead, id: string, number: number): { subject: str
   const no = leadNumberLabel(number);
   const title = review ? 'Новый отзыв с сайта' : `Новая заявка ${no} с сайта`;
 
-  const rows = fields(lead)
+  const rows = [...(doubt === null ? [] : [['Проверьте', `возможно, робот — ${doubt}`] as [string, string]]), ...fields(lead)]
     .map(
       ([k, v]) =>
         `<tr><td style="padding:6px 16px 6px 0;color:#5C6474;white-space:nowrap;vertical-align:top">${escapeHtml(k)}</td>` +
@@ -223,17 +227,18 @@ export function leadMail(lead: Lead, id: string, number: number): { subject: str
   const text = [
     title,
     '',
+    ...(doubt === null ? [] : [`Проверьте: возможно, робот — ${doubt}`]),
     ...fields(lead).map(([k, v]) => `${k}: ${v}`),
     '',
     ...(base ? [`Открыть в кабинете: ${link}`, ''] : []),
     footer,
   ].join('\n');
 
-  const subject = header(`${review ? 'Отзыв' : `Заявка ${no}`} · ${where}${lead.name ? ` · ${lead.name}` : ''}`);
+  const subject = header(`${doubt === null ? '' : 'Возможно, робот · '}${review ? 'Отзыв' : `Заявка ${no}`} · ${where}${lead.name ? ` · ${lead.name}` : ''}`);
   return { subject, html, text };
 }
 
-async function sendMail(lead: Lead, id: string, number: number): Promise<DeliveryResult> {
+async function sendMail(lead: Lead, id: string, number: number, doubt: string | null): Promise<DeliveryResult> {
   const host = process.env.SMTP_HOST;
   const to = process.env.LEAD_MAIL_TO;
   // `||`, а не `??`: пустая переменная из описания сервиса оставляла поле
@@ -241,7 +246,7 @@ async function sendMail(lead: Lead, id: string, number: number): Promise<Deliver
   const from = process.env.SMTP_FROM || process.env.SMTP_USER;
   if (!host || !to || !from) return { channel: 'email', ok: false, error: 'канал не настроен' };
 
-  const { subject, html, text } = leadMail(lead, id, number);
+  const { subject, html, text } = leadMail(lead, id, number, doubt);
 
   try {
     const transport = nodemailer.createTransport({
@@ -275,6 +280,6 @@ async function sendMail(lead: Lead, id: string, number: number): Promise<Deliver
 // ------------------------------------------------------------------ Диспетчер
 
 /** Оба канала параллельно; отказ одного не влияет на другой */
-export async function deliver(lead: Lead, id: string, number: number): Promise<DeliveryResult[]> {
-  return Promise.all([sendTelegram(lead, id, number), sendMail(lead, id, number)]);
+export async function deliver(lead: Lead, id: string, number: number, doubt: string | null = null): Promise<DeliveryResult[]> {
+  return Promise.all([sendTelegram(lead, id, number, doubt), sendMail(lead, id, number, doubt)]);
 }

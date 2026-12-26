@@ -516,7 +516,8 @@ curl -s https://prodisser.ru/api/lead -H 'content-type: application/json' \
   -d '{"source":"landing","form":"proverka","contactKind":"email","contact":"proverka@example.com","consent":true,"elapsed":9000}'
 ```
 
-Заявка сохранится, но в журнале согласий должен оказаться ваш настоящий
+Заявка сохранится с пометкой «форма отправлена без метки сайта» (Р-1085):
+запрос собран не на странице. В журнале согласий должен оказаться ваш настоящий
 адрес, а не `1.2.3.4` и не `5.6.7.8`:
 
 ```bash

@@ -223,6 +223,11 @@ export default async function LeadScreen({
             <Text muted size={13} style={{ marginTop: 16 }}>
               Помечена как машинная при приёме{lead.notes === null ? '.' : `: ${lead.notes}.`}
             </Text>
+          ) : lead.notes !== null ? (
+            // Сомнительная заявка (Р-1085): принята как новая, но с пометкой.
+            <Text muted size={13} style={{ marginTop: 16 }}>
+              Проверьте заявку. {lead.notes}.
+            </Text>
           ) : null}
 
           <Text muted size={13} style={{ marginTop: 16 }}>

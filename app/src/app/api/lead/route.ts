@@ -7,8 +7,9 @@ import {
   RATE_LIMIT_MESSAGE,
   forIntake,
   leadSchema,
-  looksAutomated,
 } from '../../../lib/lead-schema';
+import { assessLead } from '../../../lib/lead-suspicion';
+import { leadTickets } from '../../../lib/lead-ticket';
 import { RateLimiter } from '../../../lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -27,7 +28,7 @@ export const dynamic = 'force-dynamic';
  * Ограничение частоты по адресу: защита от перебора, не от нагрузки.
  * Окно намеренно широкое: у целой аудитории вуза один внешний адрес на всех,
  * и жёсткий лимит отрезал бы живых заявителей вместе с роботами. Роботов
- * ловят ловушка в форме и отсчёт времени, а не этот счётчик.
+ * ловят ловушка в форме, отсчёт времени и метка формы, а не этот счётчик.
  */
 const limiter = new RateLimiter({ windowMs: 5 * 60_000, limit: 15, maxKeys: 5000 });
 
@@ -84,7 +85,10 @@ export async function POST(req: NextRequest) {
 
   // Одна очищенная запись и для базы, и для доставки (решение Р-241).
   const lead = forIntake(parsed.data);
-  const automated = looksAutomated(lead);
+  // Метка формы гасится здесь, а не до разбора: ошибка в поле её не тратит.
+  const verdict = assessLead(lead, leadTickets().redeem(lead.ticket));
+  const automated = verdict.level === 'robot';
+  const doubt = verdict.level === 'doubt' ? verdict.reason : null;
 
   let id: string;
   let number: number;
@@ -115,7 +119,7 @@ export async function POST(req: NextRequest) {
         ip,
         userAgent: req.headers.get('user-agent')?.slice(0, 512) ?? null,
         status: automated ? 'SPAM' : 'NEW',
-        notes: automated ? `Признак автоматической отправки: ${automated}` : null,
+        notes: verdict.reason === null ? null : `Признак автоматической отправки: ${verdict.reason}`,
       },
       // Номер выдаёт база при записи (П-3, решение Р-763): им названа
       // заявка в сигнале и письмах. В ответ формы он не попадает.
@@ -127,6 +131,7 @@ export async function POST(req: NextRequest) {
     // База — единственное место, отказ которого обязан быть виден заявителю:
     // без записи нет ни заявки, ни журнала согласия.
     console.error('[lead] не удалось сохранить заявку', e);
+    leadTickets().release(lead.ticket);
     return NextResponse.json(
       {
         ok: false,
@@ -148,9 +153,12 @@ export async function POST(req: NextRequest) {
     after(async () => {
       // Заявителю — «Заявка получена»: что дальше, срок ответа, контакты
       // (требование Т-05, решение Р-312). Отзыву и заявке без почты письма
-      // нет; на один адрес — не больше письма в сутки.
-      await enqueueLeadReceived(id).catch((e) => console.error('[lead] письмо «Заявка получена» не поставлено', e));
-      const results = await deliver(lead, id, number);
+      // нет; на один адрес — не больше письма в сутки. Сомнительной заявке —
+      // тоже нет (Р-1085): письмо на выдуманный адрес портит репутацию домена.
+      if (doubt === null) {
+        await enqueueLeadReceived(id).catch((e) => console.error('[lead] письмо «Заявка получена» не поставлено', e));
+      }
+      const results = await deliver(lead, id, number, doubt);
       await prisma.delivery
         .createMany({
           data: results.map((r) => ({ leadId: id, channel: r.channel, ok: r.ok, error: r.error ?? null })),

@@ -155,7 +155,7 @@ describe('ответ формы и разметка ошибок', () => {
     // тоже после ответа и только не машинной заявке (Т-05, Р-312).
     assert.match(
       route,
-      /if \(!automated\) \{\s*after\(async \(\) => \{[\s\S]*?enqueueLeadReceived\(id\)[\s\S]*?const results = await deliver\(lead, id, number\)/u,
+      /if \(!automated\) \{\s*after\(async \(\) => \{[\s\S]*?if \(doubt === null\) \{\s*await enqueueLeadReceived\(id\)[\s\S]*?const results = await deliver\(lead, id, number, doubt\)/u,
     );
     assert.match(route, /const lead = forIntake\(parsed\.data\)/u);
     assert.doesNotMatch(route, /lead\.form === 'review' \? '' :/u);
