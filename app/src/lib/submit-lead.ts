@@ -21,6 +21,54 @@ import { FIELD_LABELS, RATE_LIMIT_MESSAGE } from './lead-messages';
  */
 const pageShownAt = Date.now();
 
+/**
+ * Метка формы от сервера (решение Р-1085). Запрашивается, когда посетитель
+ * впервые встал в поле любой формы: просмотр страницы без заполнения лишнего
+ * запроса не делает. Не успела или не пришла — берётся при отправке. Без
+ * метки заявка всё равно уходит: сервер её принимает и помечает.
+ */
+type Ticket = { value: string; at: number };
+let ticket: Promise<Ticket | null> | null = null;
+
+/** Моложе — сервер сочтёт отправку машинной; запас к его порогу в 1000 мс. */
+const TICKET_READY_MS = 1200;
+/** Старше — берётся новая, задолго до серверного срока в сутки. */
+const TICKET_FRESH_MS = 12 * 60 * 60 * 1000;
+
+async function requestTicket(): Promise<Ticket | null> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 3000);
+  try {
+    const res = await fetch('/api/lead/ticket', { cache: 'no-store', signal: abort.signal });
+    const body = (await res.json()) as { ticket?: unknown };
+    return res.ok && typeof body.ticket === 'string' ? { value: body.ticket, at: Date.now() } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readyTicket(): Promise<string> {
+  let current = await (ticket ??= requestTicket());
+  if (current === null || Date.now() - current.at > TICKET_FRESH_MS) {
+    current = await (ticket = requestTicket());
+  }
+  if (current === null) {
+    ticket = null;
+    return '';
+  }
+  const wait = TICKET_READY_MS - (Date.now() - current.at);
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  return current.value;
+}
+
+if (typeof document !== 'undefined' && process.env.NEXT_PUBLIC_PREVIEW !== '1') {
+  document.addEventListener('focusin', (event) => {
+    if (event.target instanceof Element && event.target.closest('form') !== null) ticket ??= requestTicket();
+  });
+}
+
 /** Определяем, куда именно уходит контакт: поле переключается вкладками */
 function contactKind(form: HTMLFormElement): 'email' | 'phone' {
   const input = form.querySelector<HTMLInputElement>('input[name="contact"]');
@@ -109,7 +157,8 @@ export async function submitLead(
   // договорённостей выпуска «Конверсия-1»). Своей формы у окна нет, поэтому
   // без этой метки заявку из окна не отличить от заявки внизу страницы.
   const place = form.classList.contains('pd-rq-open') ? 'dialog' : formName;
-  const payload = collect(form, source, place);
+  // Поля собираются до ожидания метки: `elapsed` — время нажатия.
+  const payload = { ...collect(form, source, place), ticket: await readyTicket() };
 
   let res: Response;
   try {
@@ -119,6 +168,8 @@ export async function submitLead(
       body: JSON.stringify(payload),
     });
   } catch {
+    // Ответ мог потеряться после записи: повтор идёт с новой меткой.
+    ticket = null;
     return {
       ok: false,
       message: 'Не удалось связаться с сервером. Проверьте соединение и попробуйте ещё раз.',
@@ -140,6 +191,8 @@ export async function submitLead(
   }
 
   if (res.ok && body?.ok) {
+    // Метка одноразовая: вторая заявка с той же страницы берёт новую.
+    ticket = null;
     form.reset();
     return { ok: true, id: String(body.id ?? '') };
   }
