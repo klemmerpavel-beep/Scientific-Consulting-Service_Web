@@ -358,6 +358,8 @@ state = { navOpen: false, tab: 0, open: 0, step: 0, files: [], fileError: null, 
           const out = await res.json().catch(() => ({}));
           if (res.ok && out.ok) {
             form.reset();
+            // Метрике — только факт приёма анкеты, без данных (Р-1087).
+            window.dispatchEvent(new CustomEvent('pd:expert-sent'));
             this.setState({ busy: false, sent: true, step: 0, files: [], services: 0 }, () => { const el = document.querySelector('[data-sent="expert"]'); if (el) el.focus(); });
             return;
           }

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { LEAD_SENT_EVENT } from './LeadThanks';
 import { QUESTION_OPEN_EVENT } from './QuestionButton';
-import { STEP_GOALS, contactKind, contactPlace } from '../lib/metrika-goals';
+import { EXPERT_SENT_EVENT, LEAD_FORM_FIELD, STEP_GOALS, contactKind, contactPlace } from '../lib/metrika-goals';
 import {
   dropCounterData,
   openCookieSettings,
@@ -153,6 +153,17 @@ export default function Metrika() {
       const kind = contactKind(link?.getAttribute('href'));
       if (kind !== null) goal(STEP_GOALS[kind], { place: contactPlace(link) });
     };
+    // Начало заполнения (Р-1087): первый ввод в форме заявки за просмотр.
+    // Берётся только факт и место формы; введённое не читается.
+    let begun = false;
+    const onInput = (event: Event) => {
+      if (begun) return;
+      const form = (event.target as Element | null)?.closest?.('form');
+      if (!form || form.querySelector(LEAD_FORM_FIELD) === null) return;
+      begun = true;
+      goal(STEP_GOALS.start, { form: html.classList.contains('pd-rq-lock') ? 'dialog' : leadPlace(form) });
+    };
+    const onExpert = () => goal(STEP_GOALS.expert, {});
     const html = document.documentElement;
     let locked = html.classList.contains('pd-rq-lock');
     const watch = new MutationObserver(() => {
@@ -162,11 +173,15 @@ export default function Metrika() {
     });
     watch.observe(html, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener(QUESTION_OPEN_EVENT, onQuestion);
+    window.addEventListener(EXPERT_SENT_EVENT, onExpert);
     document.addEventListener('click', onClick, true);
+    document.addEventListener('input', onInput, true);
     return () => {
       watch.disconnect();
       window.removeEventListener(QUESTION_OPEN_EVENT, onQuestion);
+      window.removeEventListener(EXPERT_SENT_EVENT, onExpert);
       document.removeEventListener('click', onClick, true);
+      document.removeEventListener('input', onInput, true);
     };
   }, [cabinet, choice]);
 
