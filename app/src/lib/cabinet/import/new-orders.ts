@@ -10,7 +10,7 @@ import { normalizeName } from './etl.ts';
  */
 export interface NewOrderRow {
   readonly row: PreviewRow;
-  /** Работы кабинета, похожие на эту строку: тот же заказчик и день или сумма. */
+  /** Работы кабинета, похожие на эту строку: тот же заказчик и день либо сумма в пределах месяца. */
   readonly similar: readonly string[];
   /**
    * Заказчик с таким ФИО уже входит в кабинет. Перенос такую карточку не
@@ -78,6 +78,10 @@ export async function loadNewOrders(actor: Actor, batchId: string): Promise<NewO
           select: { normalizedName: true },
         });
   const withLogin = new Set(accounts.map((client) => client.normalizedName));
+  // Постоянный клиент заказывает и по прежней цене: одна сумма без близкой
+  // даты повтором не считается.
+  const near = (a: Date | null, b: Date | null) =>
+    a === null || b === null || Math.abs(a.getTime() - b.getTime()) <= 31 * 86_400_000;
   const day = (value: Date | null) => value?.toISOString().slice(0, 10) ?? null;
 
   return {
@@ -89,7 +93,7 @@ export async function loadNewOrders(actor: Actor, batchId: string): Promise<NewO
           (work) =>
             work.client.normalizedName === normalizeName(row.customer) &&
             ((row.orderDate !== null && day(work.startedOn) === day(row.orderDate)) ||
-              (row.cost > 0n && work.contract?.totalAmount === row.cost)),
+              (row.cost > 0n && work.contract?.totalAmount === row.cost && near(work.startedOn, row.orderDate))),
         )
         .map((work) => work.code),
       hasLogin: withLogin.has(normalizeName(row.customer)),

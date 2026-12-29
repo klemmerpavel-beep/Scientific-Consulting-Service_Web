@@ -10,6 +10,7 @@ import { describe, it } from 'node:test';
 
 import { parseBook } from '../src/lib/cabinet/import/etl.ts';
 import { matchBook } from '../src/lib/cabinet/import/match.ts';
+import { statusDoubt } from '../src/lib/cabinet/import/issue-note.ts';
 import { PASTE_COLUMNS, pastedSheet, splitTable } from '../src/lib/cabinet/import/paste.ts';
 import { readWorkbook } from '../src/lib/cabinet/import/xlsx.ts';
 import { excelSerial, makeWorkbook } from './helpers/make-workbook.ts';
@@ -75,6 +76,17 @@ describe('вставка строк из Excel', () => {
     const rows = [{ signature: 'k2|46309|петров|статья', cost: 4_000_000n }];
     assert.equal(matchBook(rows, known, new Set())[0]!.kind, 'KNOWN');
     assert.equal(matchBook(rows, known, new Set(), [], true)[0]!.kind, 'NEW');
+  });
+});
+
+describe('состояние новой работы', () => {
+  const row = { issues: [], fill: null };
+  it('завершённая и остановленная названы, рабочие — без замечания', () => {
+    assert.match(statusDoubt({ ...row, status: 'CLOSED', rawStatus: 'черновик готов' })!, /по тексту «черновик готов» заведётся завершённой/u);
+    const conflict = [{ code: 'STATUS_FILL_CONFLICT', note: '' }];
+    assert.match(statusDoubt({ ...row, status: 'CLOSED', rawStatus: 'на старте', fill: 'FF00B050', issues: conflict })!, /по цвету строки/u);
+    assert.equal(statusDoubt({ ...row, status: 'IN_WORK', rawStatus: 'на старте', fill: 'FFFFFF00', issues: conflict }), null);
+    assert.equal(statusDoubt({ ...row, status: 'CLOSED', rawStatus: 'готово', fill: 'FF00B050' }), null);
   });
 });
 

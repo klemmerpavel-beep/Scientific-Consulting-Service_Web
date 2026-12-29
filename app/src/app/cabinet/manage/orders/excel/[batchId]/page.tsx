@@ -26,7 +26,7 @@ import {
 } from '../../../../../../components/cabinet/ui';
 import { SANS } from '../../../../../../components/cabinet/tokens';
 import { can } from '../../../../../../lib/cabinet/access';
-import { issueExplanation } from '../../../../../../lib/cabinet/import/issue-note';
+import { issueExplanation, statusDoubt } from '../../../../../../lib/cabinet/import/issue-note';
 import { loadNewOrders, type NewOrderRow } from '../../../../../../lib/cabinet/import/new-orders';
 import { formatAmount } from '../../../../../../lib/cabinet/money';
 import { ORDERS_EXCEL_HREF, ORDERS_HREF, homeFor } from '../../../../../../lib/cabinet/nav';
@@ -50,9 +50,11 @@ function remarks({ row, similar, repeated, hasLogin }: NewOrderRow): string[] {
     ...(repeated ? ['такая же строка есть выше'] : []),
     ...(hasLogin ? ['заказчик с таким ФИО уже входит в кабинет: заведите через «Новый заказ», там выбирается его карточка'] : []),
     ...(row.orderDate === null ? ['нет даты заказа'] : []),
+    ...[statusDoubt(row)].filter((text) => text !== null),
     ...row.issues
-      // Однофамильцы внутри таблицы заведению не мешают; тип выбирается ниже.
-      .filter((issue) => issue.code !== 'DUPLICATE_CLIENT_BY_NAME' && issue.code !== 'UNKNOWN_SUPPORT_TYPE')
+      // Однофамильцы внутри таблицы заведению не мешают; тип выбирается
+      // ниже; о состоянии говорит `statusDoubt`.
+      .filter((issue) => !['DUPLICATE_CLIENT_BY_NAME', 'UNKNOWN_SUPPORT_TYPE', 'STATUS_FILL_CONFLICT'].includes(issue.code))
       .map((issue) => issueExplanation(issue, row) ?? issue.label),
   ];
 }

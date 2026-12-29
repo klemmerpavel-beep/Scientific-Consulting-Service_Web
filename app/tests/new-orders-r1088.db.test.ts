@@ -134,6 +134,13 @@ describe('новые заказы из Excel', { skip: !enabled }, async () => {
     assert.deepEqual(view.fresh[0]!.similar, [order.code]);
   });
 
+  it('новый заказ постоянного клиента по прежней цене похожим не считается', async () => {
+    const view = await paste(line('Первый', '150 000', '20.12.2026'));
+    assert.deepEqual(view.fresh[0]!.similar, []);
+    const near = await paste(line('Первый', '150 000', '20.10.2026'));
+    assert.equal(near.fresh[0]!.similar.length, 1);
+  });
+
   it('незнакомый тип заводится с выбранной позицией; оплата без стоимости не заводится', async () => {
     const view = await paste([line('Четвёртый', '20 000', '15.10.2026', 'Ворожба'), line('Пятый', '')].join('\n'));
     assert.deepEqual(view.fresh.map(({ row }) => row.typeCode), [null]);

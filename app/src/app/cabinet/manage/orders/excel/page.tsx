@@ -25,8 +25,8 @@ export const metadata: Metadata = { title: 'Внести из Excel' };
 export const dynamic = 'force-dynamic';
 
 /**
- * Новые заказы из таблицы руководителя (решение Р-1088): скопировал строки
- * в Excel — вставил сюда. Набирать их в форму второй раз не нужно.
+ * Новые заказы из таблицы руководителя (решение Р-1088): файлом целиком
+ * или вставкой строк. Набирать их в форму второй раз не нужно.
  */
 export default async function OrdersExcelScreen({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const actor = await requireActor(ORDERS_EXCEL_HREF);
@@ -43,13 +43,28 @@ export default async function OrdersExcelScreen({ searchParams }: { searchParams
         note="Для новых заказов, которые уже записаны в вашей таблице. Сначала кабинет покажет, что прочитал; заказы появятся только после вашего подтверждения. Уже внесённые работы не меняются."
       />
       <ActionError id={error} />
+      {/* Файл — первым: с ним приходит цвет строк, а в таблице владельца
+          состояние работы задаёт он, а не текст статуса. */}
       <Card style={{ marginBottom: 16 }}>
         <Heading level={2} style={{ marginBottom: 8 }}>
-          Вставить строки
+          Выбрать файл таблицы
         </Heading>
         <Text muted style={{ marginBottom: 16 }}>
-          Выделите в Excel строки новых заказов, скопируйте (Ctrl+C) и вставьте в поле (Ctrl+V).
+          Выберите таблицу целиком: кабинет сам отберёт строки, которых в нём ещё нет, и учтёт цвет строк.
         </Text>
+        <Form action={stageNewOrders}>
+          <FileField
+            label="Файл .xlsx"
+            name="book"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            required
+          />
+          <FormActions>
+            <Button>Найти новые заказы</Button>
+          </FormActions>
+        </Form>
+      </Card>
+      <Disclosure title="Вставить только новые строки" open={error !== undefined}>
         <Form action={stageNewOrders}>
           <Field
             label="Строки из Excel"
@@ -57,24 +72,10 @@ export default async function OrdersExcelScreen({ searchParams }: { searchParams
             multiline
             required
             autoComplete="off"
-            hint={`Порядок столбцов — ${PASTE_COLUMNS.join(' · ')} Если он другой, скопируйте строки вместе с шапкой. Цвет строк не вставляется: состояние берётся из текста статуса.`}
+            hint={`Выделите строки в Excel, скопируйте (Ctrl+C) и вставьте сюда (Ctrl+V). Порядок столбцов — ${PASTE_COLUMNS.join(' · ')} Если он другой, скопируйте строки вместе с шапкой. Цвет строк не вставляется: состояние берётся из текста статуса.`}
           />
           <FormActions>
-            <Button>Показать заказы</Button>
-          </FormActions>
-        </Form>
-      </Card>
-      <Disclosure title="Выбрать файл целиком">
-        <Form action={stageNewOrders}>
-          <FileField
-            label="Файл .xlsx"
-            name="book"
-            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            required
-            hint="Кабинет сам отберёт строки, которых в нём ещё нет."
-          />
-          <FormActions>
-            <Button tone="quiet">Найти новые заказы</Button>
+            <Button tone="quiet">Показать заказы</Button>
           </FormActions>
         </Form>
       </Disclosure>
