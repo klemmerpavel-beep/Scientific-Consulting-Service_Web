@@ -16,13 +16,13 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/students": {
     "layout": "StudentsPage",
-    "sha256": "25bbbe0df06bb09e723788de0c2609317201d631b8bf8d93a71b29035193f04c",
-    "date": "2026-12-23"
+    "sha256": "6a9506487eb0c39de258d3e286e1e04e65108301b739c98d86f3d9cc59bce8dd",
+    "date": "2026-12-29"
   },
   "/business": {
     "layout": "BusinessPage",
-    "sha256": "b56ed3c8f3067741acffd481bf2037000dfa53ee66bf1e297037be8c52230504",
-    "date": "2026-12-23"
+    "sha256": "887c00b5967d9f95f5939c63db8d0970a49a4cf6058c7817dc06c2da2c349f4d",
+    "date": "2026-12-29"
   },
   "/kandidatskaya-dissertaciya": {
     "layout": "CandidatePage",

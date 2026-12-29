@@ -106,8 +106,9 @@ export function problems(b: Button): string[] {
 const PAGES = [
   ['StartPage', 'StartPage', { section: 1, submit: 2 }],
   ['MainPage', 'PostgradPage', { section: 4, submit: 3 }],
-  ['StudentsPage', 'StudentsPage', { section: 4, submit: 3 }],
-  ['BusinessPage', 'BusinessPage', { section: 4, submit: 3 }],
+  // Р-1090: формы отзыва на «Студентам» и «Компаниям» нет — отправок две.
+  ['StudentsPage', 'StudentsPage', { section: 4, submit: 2 }],
+  ['BusinessPage', 'BusinessPage', { section: 4, submit: 2 }],
   // Р-1068: две кнопки «Заполнить анкету» под «Кураторами» и «Шагами» сняты — кнопок разделов две.
   ['ExpertsPage', 'ExpertsPage', { section: 2, submit: 1 }],
   // Р-1046: кнопка раздела к форме главной заменена своей формой заявки — кнопок отправки две.

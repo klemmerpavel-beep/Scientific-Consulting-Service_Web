@@ -17,9 +17,8 @@ const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
 
 const PAGES = [
+  // Р-1090: на «Студентам» и «Компаниям» отзывов нет.
   ['MainPage', 'PostgradPage'],
-  ['StudentsPage', 'StudentsPage'],
-  ['BusinessPage', 'BusinessPage'],
 ] as const;
 
 /** Записи массива REVIEWS макета: каждая начинается с «{» в начале строки, порядок полей любой. */
@@ -72,7 +71,7 @@ describe('фото авторов отзывов — только прислан
   });
 
   it('подпись под отзывами не обещает, что фото нет', () => {
-    for (const page of ['MainPage', 'StudentsPage']) {
+    for (const page of ['MainPage']) {
       const design = read('design', `${page}.dc.html`);
       // Перед тире — неразрывный пробел (доводка 05.11.2026); вид пробела охраняет site-design-polish.
       assert.doesNotMatch(design, /фамилии и фотографии[ \u00a0]— нет/u);

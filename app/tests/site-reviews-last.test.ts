@@ -2,10 +2,11 @@
  * Отзывы — последний раздел содержательной страницы, прямо перед подвалом
  * (Р-860, указание владельца 13.11.2026: «снести в самый низ всегда, перед
  * подвалом»). Правило действует на всех содержательных страницах: где есть
- * раздел отзывов (`#reviews` — «Аспирантам», «Студентам», «Компаниям»), за
- * ним до `</main>` нет ни одного раздела; на посадочной и «Экспертам»
- * отзывов нет. Исключение — «Студентам»: отзывы стоят прямо перед заявкой
- * (Р-1083, указание владельца 23.12.2026). Проверка — по макету и по перенесённому компоненту.
+ * раздел отзывов (`#reviews` — «Аспирантам»), за ним до `</main>` нет ни
+ * одного раздела; на посадочной и «Экспертам» отзывов нет. С Р-1090 (решение
+ * владельца 29.12.2026) их нет и на «Студентам» и «Компаниям»: на
+ * «Компаниям» на их месте — условия договора. Проверка — по макету и по
+ * перенесённому компоненту.
  */
 
 import assert from 'node:assert/strict';
@@ -19,8 +20,8 @@ const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'ut
 const PAGES = [
   { design: 'StartPage', component: 'StartPage', reviews: false },
   { design: 'MainPage', component: 'PostgradPage', reviews: true },
-  { design: 'StudentsPage', component: 'StudentsPage', reviews: true, beforeRequest: true },
-  { design: 'BusinessPage', component: 'BusinessPage', reviews: true },
+  { design: 'StudentsPage', component: 'StudentsPage', reviews: false },
+  { design: 'BusinessPage', component: 'BusinessPage', reviews: false },
   { design: 'ExpertsPage', component: 'ExpertsPage', reviews: false },
 ] as const;
 
@@ -35,12 +36,31 @@ function mainSections(source: string): { ids: string[]; afterLast: string } {
   return { ids, afterLast: main.slice(last + '</section>'.length) };
 }
 
-describe('Р-1083: «Студентам» — отзывы прямо перед заявкой, заявка — последний раздел', () => {
-  for (const file of [['design', 'StudentsPage.dc.html'], ['app', 'src', 'components', 'pages', 'StudentsPage.tsx']]) {
-    it(file.at(-1)!, () => {
-      assert.deepEqual(mainSections(read(...file)).ids.slice(-3), ['faq', 'reviews', 'request']);
-    });
+describe('Р-1090: на «Студентам» и «Компаниям» отзывов нет, на «Компаниям» — условия договора', () => {
+  for (const [name, last] of [['StudentsPage', ['faq', 'request']], ['BusinessPage', ['faq', 'request', 'terms']]] as const) {
+    for (const file of [['design', `${name}.dc.html`], ['app', 'src', 'components', 'pages', `${name}.tsx`]]) {
+      it(file.at(-1)!, () => {
+        const source = read(...file);
+        assert.deepEqual(mainSections(source).ids.slice(-last.length), [...last]);
+        assert.doesNotMatch(source, /const REVIEWS\b|pd-revstage|submitReview|Авито · /u, 'остались тексты, карусель или форма отзыва');
+      });
+    }
   }
+
+  it('условия сверены с пунктами оферты', () => {
+    const plain = (s: string) => s.replace(/&nbsp;|\u00a0/gu, ' ');
+    const page = plain(read('design', 'BusinessPage.dc.html'));
+    const offer = plain(read('app', 'src', 'components', 'pages', 'OfferPage.tsx'));
+    for (const [value, clause] of [
+      ['5 рабочих дней', 'в течение пяти рабочих дней с даты направления результата подписывает Акт'],
+      ['Число правок не ограничено', 'Количество итераций внутри согласованного объёма не ограничивается'],
+      ['3 года после договора', 'в течение срока действия договора и трёх лет после его прекращения'],
+      ['Входит в цену этапа', 'Вознаграждение за отчуждение исключительных прав включено в стоимость соответствующего Этапа'],
+    ]) {
+      assert.ok(page.includes(`'${value}'`), `на странице нет условия «${value}»`);
+      assert.ok(offer.includes(clause!), `в оферте нет основания условия «${value}»`);
+    }
+  });
 });
 
 describe('Р-1084: «Студентам» на телефоне — плотнее, перечень услуг открывается кнопкой', () => {
@@ -54,9 +74,8 @@ describe('Р-1084: «Студентам» на телефоне — плотне
   });
 });
 
-describe('Р-860: отзывы — последний раздел перед подвалом на содержательных страницах, кроме «Студентам»', () => {
+describe('Р-860: отзывы — последний раздел перед подвалом на содержательных страницах', () => {
   for (const page of PAGES) {
-    if ('beforeRequest' in page) continue;
     const sources: Array<[string, string]> = [
       [`design/${page.design}.dc.html`, read('design', `${page.design}.dc.html`)],
       [`${page.component}.tsx`, read('app', 'src', 'components', 'pages', `${page.component}.tsx`)],

@@ -80,8 +80,9 @@ describe('«Шесть шагов» на «Аспирантам» — сетка
   });
 });
 
-describe('отзывы — сетка от 1025 px на трёх страницах (Р-961)', () => {
-  for (const [page, component] of PAGES) {
+describe('отзывы — сетка от 1025 px (Р-961)', () => {
+  // Р-1090: отзывы остались только на «Аспирантам».
+  for (const [page, component] of PAGES.filter(([name]) => name === 'MainPage')) {
     const html = read('design', `${page}.dc.html`);
     const tsx = read('app', 'src', 'components', 'pages', `${component}.tsx`);
 
@@ -98,7 +99,6 @@ describe('отзывы — сетка от 1025 px на трёх страниц�
       const last = n % 3;
       const start = last === 2 ? 2 : last === 1 ? 3 : 0;
       if (start) assert.ok(REVIEW_GRID.includes(`:nth-child(3n+1):${last === 2 ? 'nth-last-child(2)' : 'last-child'}{grid-column:${start}/span 2}`), `${n} отзывов: последний ряд из ${last} не центрован`);
-      if (page === 'StudentsPage') assert.equal(n, 5, 'на «Студентам» пять отзывов: 3 + 2');
     });
 
     it(`${page}: отзывов не больше шести — правило сетки применимо`, () => {
