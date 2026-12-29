@@ -1246,6 +1246,8 @@ NODE_USE_ENV_PROXY=1 node tools/feedback-pull.mjs review <id> status=FIXED note=
    телефон), `contact_telegram` (нажат Telegram), `request_open` (открыто
    окно заявки). Сайт сообщает их при том же условии, что `lead`. Их место
    в кампаниях Директа — `marketing/launch/10-цели-и-показатели-в-кабинете.md`.
+   Ещё три (Р-1087): `contact_email` (нажата почта), `form_start` (начато
+   заполнение заявки), `expert_sent` (отправлена анкета эксперта).
 
 После получения номера исполнитель пересобирает образ с
 `NEXT_PUBLIC_METRIKA_ID` и выкладывает. Ничего другого делать не нужно.
