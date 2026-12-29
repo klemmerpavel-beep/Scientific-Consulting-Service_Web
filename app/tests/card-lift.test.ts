@@ -52,8 +52,7 @@ describe('интерактивные блоки поднимаются при н
 describe('вторичные кнопки без рамки в покое (Р-627)', () => {
   const buttons: [string, RegExp][] = [
     ['MainPage', /<button type="button" onClick="\{\{ toggleRevForm \}\}"[^>]*>/u],
-    ['StudentsPage', /<button type="button" onClick="\{\{ toggleRevForm \}\}"[^>]*>/u],
-    ['BusinessPage', /<button type="button" onClick="\{\{ toggleRevForm \}\}"[^>]*>/u],
+    // «Студентам» и «Компаниям»: с Р-1090 отзывов и кнопки «Написать отзыв» нет.
     ['ExpertsPage', /<a href="#how"[^>]*>(?=Как устроена работа)/u],
   ];
   for (const [page, pattern] of buttons) {

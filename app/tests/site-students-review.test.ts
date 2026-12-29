@@ -25,12 +25,8 @@ const text = (html: string) => nbsp(html.replace(/<[^>]+>/gu, '')).replace(/&nbs
 
 const HTML = read('design/StudentsPage.dc.html');
 const TSX = read('app/src/components/pages/StudentsPage.tsx');
-/** Макет без отзывов: их тексты — дословные отзывы с Авито (П-16, Р-605). */
-const PAGE = (() => {
-  const at = HTML.indexOf('const REVIEWS');
-  assert.ok(at > 0, 'нет данных отзывов');
-  return nbsp(HTML.slice(0, at) + HTML.slice(HTML.indexOf('];', at)));
-})();
+/** Отзывов на странице нет с Р-1090 — проверяется весь макет. */
+const PAGE = nbsp(HTML);
 
 /** Этапы маршрута: [ситуация, этап, «Вы», «Мы», состав работ, результат]. */
 const STAGES = (() => {
@@ -140,9 +136,9 @@ describe('«Студентам»: над заголовком первого э�
 });
 
 describe('«Студентам»: порядок разделов как на выкате № 155 (Р-853)', () => {
-  it('первый экран, команда, состав работ, смета, этапы, кабинет, случаи, «География», вопросы, заявка, отзывы', () => {
+  it('первый экран, команда, состав работ, смета, этапы, кабинет, случаи, «География», вопросы, заявка', () => {
     const ids = [...PAGE.matchAll(/<section id="([a-z]+)"/gu)].map((m) => m[1]);
-    assert.deepEqual(ids, ['works', 'services', 'cost', 'route', 'inside', 'tasks', 'geo', 'faq', 'reviews', 'request']);
+    assert.deepEqual(ids, ['works', 'services', 'cost', 'route', 'inside', 'tasks', 'geo', 'faq', 'request']);
     const team = PAGE.indexOf('<section', PAGE.indexOf('</section>', PAGE.indexOf('<section id="works"')));
     assert.match(text(PAGE.slice(team, PAGE.indexOf('</h2>', team))), /Кто сопровождает работу$/u, 'за первым экраном не «Кто сопровождает»');
   });
@@ -351,8 +347,8 @@ describe('«Студентам»: заголовки разделов (Р-848, �
     for (const title of h2) assert.ok([...title].length <= 52, `«${title}» — ${[...title].length} знаков`);
   });
 
-  it('заголовки «Этапов», «Вопросов» и «Отзывов» — как на выкате № 155; фразы ядра остаются в заголовках и тексте', () => {
-    for (const title of ['Этапы под вашу стадию работы: от разбора до защиты', 'Вопросы о защите, кафедре и научном руководителе', 'Что говорят клиенты']) {
+  it('заголовки «Этапов» и «Вопросов» — как на выкате № 155; фразы ядра остаются в заголовках и тексте', () => {
+    for (const title of ['Этапы под вашу стадию работы: от разбора до защиты', 'Вопросы о защите, кафедре и научном руководителе']) {
       assert.ok(h2.includes(title), `нет заголовка «${title}»`);
     }
     const joined = h2.join(' | ');

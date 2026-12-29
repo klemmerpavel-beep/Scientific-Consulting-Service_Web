@@ -6,7 +6,7 @@
  * карточку вытягивает текст (`site-grids-r961`). На 360 px карточка шириной 84vw держит
  * семь строк отзыва, на 320 px — восемь: прежние 236 px до 430 px были малы,
  * последняя строка отзыва выходила за рамку («Студентам», 360 px).
- * Проверка по исходникам: правило высоты стоит в трёх макетах и компонентах,
+ * Проверка по исходникам: правило высоты стоит в макете и компоненте с отзывами,
  * а самый длинный отзыв не длиннее того, на что высота рассчитана.
  */
 
@@ -17,7 +17,7 @@ import { describe, it } from 'node:test';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
-const PAGES = [['MainPage', 'PostgradPage'], ['StudentsPage', 'StudentsPage'], ['BusinessPage', 'BusinessPage']] as const;
+const PAGES = [['MainPage', 'PostgradPage']] as const; // Р-1090: на «Студентам» и «Компаниям» отзывов нет;
 
 /** Замер 16.11.2026: отзыв в 170 знаков занимает 269 px на 360 px и 292 px на 320 px. */
 const LONGEST = 175;
