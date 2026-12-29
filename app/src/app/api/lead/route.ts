@@ -8,6 +8,7 @@ import {
   forIntake,
   leadSchema,
 } from '../../../lib/lead-schema';
+import { contactHistory } from '../../../lib/lead-history-read';
 import { assessLead } from '../../../lib/lead-suspicion';
 import { leadTickets } from '../../../lib/lead-ticket';
 import { RateLimiter } from '../../../lib/rate-limit';
@@ -86,7 +87,9 @@ export async function POST(req: NextRequest) {
   // Одна очищенная запись и для базы, и для доставки (решение Р-241).
   const lead = forIntake(parsed.data);
   // Метка формы гасится здесь, а не до разбора: ошибка в поле её не тратит.
-  const verdict = assessLead(lead, leadTickets().redeem(lead.ticket));
+  const ticket = leadTickets().redeem(lead.ticket);
+  // Повторы с одного контакта (Р-1087). Ответ формы от исхода не зависит.
+  const verdict = assessLead(lead, ticket, await contactHistory(lead));
   const automated = verdict.level === 'robot';
   const doubt = verdict.level === 'doubt' ? verdict.reason : null;
 

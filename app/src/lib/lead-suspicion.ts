@@ -1,4 +1,5 @@
 import { looksAutomated, type Lead } from './lead-schema.ts';
+import { REPEAT_DAYS, REPEAT_LIMIT, type ContactHistory } from './lead-history.ts';
 import type { TicketState } from './lead-ticket.ts';
 
 /**
@@ -12,6 +13,11 @@ import type { TicketState } from './lead-ticket.ts';
  *
  * Один косвенный признак в спам не отправляет: редкая фамилия или страница,
  * открытая до выката, не должны стоить клиента.
+ *
+ * История контакта (решение Р-1087): отметка «Спам» от сотрудника и
+ * череда неразобранных повторов — прямые признаки. Единичный повтор сам по
+ * себе ничего не значит (человек дописал забытое), но вместе с косвенным
+ * признаком — спам: первую заявку с контакта сотрудник уже получил.
  */
 export type LeadVerdict = { level: 'clean' | 'doubt' | 'robot'; reason: string | null };
 
@@ -22,9 +28,16 @@ const TICKET_DOUBT: Partial<Record<TicketState, string>> = {
   reused: 'метка формы уже использована',
 };
 
-export function assessLead(lead: Lead, ticket: TicketState): LeadVerdict {
+const HISTORY_DIRECT: Partial<Record<ContactHistory, string>> = {
+  blocked: 'прежняя заявка с этого контакта отмечена спамом',
+  repeated: `с этого контакта уже ${REPEAT_LIMIT} и более неразобранных заявок за ${REPEAT_DAYS} дней`,
+};
+
+export function assessLead(lead: Lead, ticket: TicketState, history: ContactHistory = 'none'): LeadVerdict {
   const direct = looksAutomated(lead)
-    ?? (ticket === 'early' ? 'форма отправлена быстрее человека' : null);
+    ?? (ticket === 'early' ? 'форма отправлена быстрее человека' : null)
+    ?? HISTORY_DIRECT[history]
+    ?? null;
   if (direct !== null) return { level: 'robot', reason: direct };
 
   const doubts = [
@@ -34,6 +47,7 @@ export function assessLead(lead: Lead, ticket: TicketState): LeadVerdict {
       : undefined,
   ].filter((item) => item !== undefined);
   if (doubts.length === 0) return { level: 'clean', reason: null };
+  if (history === 'seen') doubts.push('заявка с этого контакта уже есть');
   return { level: doubts.length > 1 ? 'robot' : 'doubt', reason: doubts.join('; ') };
 }
 
