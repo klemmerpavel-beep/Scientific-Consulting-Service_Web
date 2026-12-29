@@ -22,13 +22,30 @@ export const STEP_GOALS = {
   telegram: 'contact_telegram',
   /** Открыто окно заявки — кнопкой шапки, полосы, первого экрана или окна вопросов. */
   request: 'request_open',
+  /** Нажат адрес почты практики (Р-1087). */
+  email: 'contact_email',
+  /** Начато заполнение формы заявки — один раз за просмотр страницы (Р-1087). */
+  start: 'form_start',
+  /** Анкета эксперта принята сервером; к заявкам клиентов не относится (Р-1087). */
+  expert: 'expert_sent',
 } as const;
 
-/** Вид контактной ссылки по её адресу: телефон, Telegram или не контакт. */
-export function contactKind(href: string | null | undefined): 'phone' | 'telegram' | null {
+/** Событие успешной отправки анкеты; посылает страница «Экспертам» (Р-1087). */
+export const EXPERT_SENT_EVENT = 'pd:expert-sent';
+
+/**
+ * Форма заявки — та, где есть поле контакта. Отзывы, анкета эксперта и
+ * оформление источников на «Инструментах» такого поля не имеют. Значение
+ * поля не читается.
+ */
+export const LEAD_FORM_FIELD = '[name="contact"]';
+
+/** Вид контактной ссылки по её адресу: телефон, почта, Telegram или не контакт. */
+export function contactKind(href: string | null | undefined): 'phone' | 'email' | 'telegram' | null {
   if (typeof href !== 'string') return null;
   const value = href.trim().toLowerCase();
   if (value.startsWith('tel:')) return 'phone';
+  if (value.startsWith('mailto:')) return 'email';
   if (/^https:\/\/t\.me\/[a-z0-9_]+\/?$/u.test(value)) return 'telegram';
   return null;
 }
