@@ -46,7 +46,8 @@ import {
   type KnownWork,
   type RowMatch,
 } from './match.ts';
-import { readWorkbook } from './xlsx.ts';
+import { pastedSheet } from './paste.ts';
+import { readWorkbook, type Sheet } from './xlsx.ts';
 import { ImportError } from './zip.ts';
 
 /** Состояние работы из книги → состояние проекта. */
@@ -331,11 +332,12 @@ async function settle(
   db: Pick<typeof prisma, 'importRow'>,
   rows: readonly BookRowKey[],
   exceptBatch: string | null,
+  partial = false,
 ): Promise<{ matches: RowMatch[]; known: (KnownWork & { code: string | null })[] }> {
   const signatures = rows.map((row) => row.signature);
   const known = await knownWorks(db, signatures, exceptBatch);
   const tombs = await erasedKeys(db, signatures);
-  const first = matchBook(rows, known, tombs);
+  const first = matchBook(rows, known, tombs, [], partial);
   const fresh = rows.filter((_, index) => first[index]!.kind === 'NEW');
   if (fresh.length === 0) return { matches: first, known };
   const days = new Set(
@@ -345,8 +347,8 @@ async function settle(
     }),
   );
   const twins = fresh.flatMap((row) => (row.twin === undefined || row.twin === null ? [] : [row.twin]));
-  const wider = days.size === 0 ? known : await knownWorks(db, signatures, exceptBatch, days);
-  return { matches: matchBook(rows, wider, tombs, await erasedWorks(db, twins)), known: wider };
+  const wider = partial || days.size === 0 ? known : await knownWorks(db, signatures, exceptBatch, days);
+  return { matches: matchBook(rows, wider, tombs, await erasedWorks(db, twins), partial), known: wider };
 }
 
 /**
@@ -447,7 +449,39 @@ export interface PreviewInput {
  */
 export async function previewBook(actor: Actor, input: PreviewInput): Promise<Preview> {
   ensure(actor, 'IMPORT_RUN');
+  return previewSheets(actor, {
+    fileName: input.fileName,
+    sha256: createHash('sha256').update(input.bytes).digest('hex'),
+    sheets: readWorkbook(input.bytes),
+    partial: false,
+  });
+}
 
+/**
+ * Разобрать строки, вставленные из Excel (решение Р-1088). Загрузка — такая
+ * же, как у файла: строка узнаётся и при следующей вставке, и при переносе
+ * самой книги, поэтому второй работы по ней не заводится.
+ */
+export async function previewPaste(actor: Actor, text: string): Promise<Preview> {
+  ensure(actor, 'IMPORT_RUN');
+  return previewSheets(actor, {
+    fileName: 'Строки из Excel',
+    sha256: createHash('sha256').update(text, 'utf8').digest('hex'),
+    sheets: [pastedSheet(text)],
+    partial: true,
+  });
+}
+
+async function previewSheets(
+  actor: Actor,
+  input: {
+    readonly fileName: string;
+    readonly sha256: string;
+    readonly sheets: readonly Sheet[];
+    /** Часть строк книги, а не вся: сверка не считает прочие работы пропавшими. */
+    readonly partial: boolean;
+  },
+): Promise<Preview> {
   // Таблица заливок берётся из справочника: прежде экран справочников
   // показывал её, а разбор держал два цвета в коде и таблицу не читал
   // (решение Р-216). Записи справочника перекрывают таблицу по умолчанию.
@@ -464,12 +498,10 @@ export async function previewBook(actor: Actor, input: PreviewInput): Promise<Pr
       })
     ).map((alias) => [normalizeTypeAlias(alias.alias), alias.serviceType.code]),
   );
-  const book = parseBook(readWorkbook(input.bytes), fills, aliases);
+  const book = parseBook(input.sheets, fills, aliases);
   if (book.rows.length === 0) {
     throw new ImportError('EMPTY_HEADER', 'В книге не нашлось ни одной содержательной строки.');
   }
-
-  const sha256 = createHash('sha256').update(input.bytes).digest('hex');
 
   // Ранее перенесённые строки. Берутся только зафиксированные загрузки,
   // иначе брошенный предпросмотр закрывал бы строки от переноса. Сверка —
@@ -483,6 +515,7 @@ export async function previewBook(actor: Actor, input: PreviewInput): Promise<Pr
       twin: erasedTwin(row.orderDate, row.cost),
     })),
     null,
+    input.partial,
   );
   const codes = new Map(known.map((work) => [work.projectId, work.code]));
 
@@ -603,7 +636,7 @@ export async function previewBook(actor: Actor, input: PreviewInput): Promise<Pr
     const created = await tx.importBatch.create({
       data: {
         fileName: input.fileName,
-        sha256,
+        sha256: input.sha256,
         uploadedById: actor.id,
         state: 'PREVIEWED',
         stats: {
@@ -613,6 +646,7 @@ export async function previewBook(actor: Actor, input: PreviewInput): Promise<Pr
           paid: book.totals.paid.toString(),
           issueCounts: book.issueCounts,
           conflicts: book.conflicts.length,
+          ...(input.partial ? { partial: true } : {}),
         },
         rows: {
           create: book.rows.map((row, index) => {
@@ -844,6 +878,12 @@ export interface ApplyInput {
   readonly typeOverrides?: Readonly<Record<string, string>>;
   /** Номера строк, которые руководитель исключил из переноса. */
   readonly excludeRows?: readonly number[];
+  /**
+   * Завести только эти строки и только новыми работами (экран «Внести из
+   * Excel», решение Р-1088): прочие строки не вносятся, а уже внесённая
+   * работа не переписывается, даже если в таблице другие суммы или срок.
+   */
+  readonly onlyNewRows?: readonly number[];
 }
 
 export interface ApplyReport {
@@ -982,12 +1022,15 @@ export async function applyBatch(
   // Исключаемый номер сверяется со строками загрузки: опечатка в поле
   // «Исключить строки» прежде молча пропускалась, и строка, которую хотели
   // исключить, заводилась работой (решение Р-661).
-  const excluded = new Set(input.excludeRows ?? []);
+  const onlyNew = input.onlyNewRows === undefined ? null : new Set(input.onlyNewRows);
   const present = new Set(stored.map((row) => row.rowNumber));
-  const missing = [...excluded].filter((rowNumber) => !present.has(rowNumber));
+  const excluded = new Set(
+    onlyNew === null ? (input.excludeRows ?? []) : [...present].filter((rowNumber) => !onlyNew.has(rowNumber)),
+  );
+  const missing = [...(onlyNew ?? excluded)].filter((rowNumber) => !present.has(rowNumber));
   if (missing.length > 0) {
     throw new Error(
-      `В загрузке нет ${missing.length === 1 ? 'строки' : 'строк'} ${missing.join(', ')}: проверьте номера исключённых строк`,
+      `В загрузке нет ${missing.length === 1 ? 'строки' : 'строк'} ${missing.join(', ')}: проверьте номера ${onlyNew === null ? 'исключённых' : 'отмеченных'} строк`,
     );
   }
   const rejected: { rowNumber: number; reason: string }[] = [];
@@ -1029,6 +1072,7 @@ export async function applyBatch(
           };
         }),
         batchId,
+        (batch.stats as { partial?: unknown } | null)?.partial === true,
       );
 
       // Написание, привязанное в «Справочниках» уже после предпросмотра, тоже
@@ -1111,7 +1155,7 @@ export async function applyBatch(
             : 'CREATE';
         const projectId = match.kind === 'KNOWN' ? match.projectId : null;
 
-        if (excluded.has(row.rowNumber) || action === 'SKIP') {
+        if (excluded.has(row.rowNumber) || action === 'SKIP' || (onlyNew !== null && action === 'UPDATE')) {
           if (action === 'SKIP' && projectId !== null) {
             await tx.importRow.update({ where: { id: row.id }, data: { action, projectId } });
           } else {

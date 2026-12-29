@@ -68,7 +68,7 @@ export default async function NewOrderScreen({
         backHref={ORDERS_HREF}
         backLabel={menuLabel(actor, ORDERS_HREF) ?? 'Заказы'}
         title="Новый заказ"
-        note={`Для заказа, пришедшего звонком, письмом или от постоянного клиента. Поля — как в книге заказов. Заказчик ищется по почте и телефону; если совпало только ФИО, выберите его карточку или заведите новую. Писем клиенту не уходит. Вход в кабинет открывается кнопкой «Открыть клиенту вход» в «Управлении работой» созданной работы: нужен адрес почты клиента.${
+        note={`Для заказа, пришедшего звонком, письмом или от постоянного клиента. Обязательны заказчик и тип; остальное можно дописать позже. Заказчик ищется по почте и телефону; если совпало только ФИО, выберите его карточку или заведите новую. Писем клиенту не уходит. Вход в кабинет открывается кнопкой «Открыть клиенту вход» в «Управлении работой» созданной работы: нужен адрес почты клиента.${
           head ? '' : ' Договор со стоимостью увидит руководитель: ему уходит уведомление и дело «Проверьте договор». Сумму и поступления дальше ведёте вы — на «Редактировать заказ» и «Оплатах и документах» работы.'
         }`}
       />
@@ -110,6 +110,8 @@ export default async function NewOrderScreen({
           <FormKey />
           {/* Документ уходит в материалы созданной работы (Р-560). */}
           {loaded === null ? null : <input type="hidden" name="brief" value={briefRef} />}
+          {/* На виду — столбцы книги, по которым заказ понятен; прочее
+              сомкнуто и заполняется по надобности (решение Р-1088). */}
           <FormRow>
             <Field
               label="Заказчик (ФИО)"
@@ -119,8 +121,13 @@ export default async function NewOrderScreen({
               placeholder="Иванов Иван Иванович"
               defaultValue={draft.customer}
             />
-            <Field label="Почта" name="email" autoComplete="off" type="email" placeholder="необязательно" defaultValue={draft.email} />
-            <Field label="Телефон" name="phone" autoComplete="off" type="tel" placeholder="необязательно" defaultValue={draft.phone} />
+            <Select label="Тип сопровождения" name="serviceTypeId" required defaultValue={draft.serviceTypeId}>
+              {types.map((type) => (
+                <option key={type.id} value={type.id}>
+                  {type.name}
+                </option>
+              ))}
+            </Select>
           </FormRow>
           {candidates.length === 0 ? null : (
             <Select
@@ -141,23 +148,6 @@ export default async function NewOrderScreen({
               <option value={NEW_CLIENT}>Новая карточка — другой человек с тем же ФИО</option>
             </Select>
           )}
-          <FormRow>
-            <Select label="Тип сопровождения" name="serviceTypeId" required defaultValue={draft.serviceTypeId}>
-              {types.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.name}
-                </option>
-              ))}
-            </Select>
-            <Field
-              label="Название работы"
-              name="title"
-              required
-              placeholder="Диссертация"
-              hint="Как в столбце «Тип работы» книги: «Диплом магистра», «Научная статья Q2»."
-              defaultValue={draft.title}
-            />
-          </FormRow>
           <Field
             label="Описание работы"
             name="topic"
@@ -165,22 +155,7 @@ export default async function NewOrderScreen({
             placeholder="Тема работы, цель, особые условия"
             defaultValue={draft.topic}
           />
-          {/* Суть задачи, вуз и направление — из документа или вручную
-              (решение Р-560): суть ложится в карточку работы, вуз и
-              направление дополняют пустые поля карточки клиента. */}
-          <Field
-            label="Суть задачи"
-            name="summary"
-            multiline
-            placeholder="Цель, задачи, научный руководитель — необязательно"
-            defaultValue={draft.summary}
-          />
           <FormRow>
-            <Field label="Вуз или организация" name="university" placeholder="необязательно" defaultValue={draft.university} />
-            <Field label="Направление или специальность" name="speciality" placeholder="необязательно" defaultValue={draft.speciality} />
-          </FormRow>
-          <FormRow>
-            <Field label="Дата заказа" name="orderedOn" type="date" defaultValue={draft.orderedOn || today} />
             <Field label="Дедлайн" name="dueOn" type="date" defaultValue={draft.dueOn} />
             <Field
               label="Стоимость, ₽"
@@ -192,23 +167,57 @@ export default async function NewOrderScreen({
             />
             <Field label="Оплачено, ₽" name="paid" inputMode="decimal" placeholder="0" defaultValue={draft.paid} />
           </FormRow>
-          <FormRow>
-            <Select label="Состояние" name="status" defaultValue={draft.status || 'ACTIVE'}>
-              <option value="ACTIVE">в работе</option>
-              <option value="PAUSED">остановлена</option>
-              <option value="COMPLETED">завершена</option>
-            </Select>
-            {head ? (
-              <Select label="Менеджер работы" name="managerId" defaultValue={draft.managerId || actor.id}>
-                {staff.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.fullName}
-                    {person.role === 'HEAD' ? ' — руководитель' : ''}
-                  </option>
-                ))}
-              </Select>
-            ) : null}
-          </FormRow>
+          {/* После отказа и из документа свёртка раскрыта: причина может
+              стоять у поля внутри неё. */}
+          <Disclosure title="Дополнительно: контакты, дата заказа, состояние" open={errorId !== undefined || fromBrief !== null}>
+            <div style={{ display: 'grid', gap: 18 }}>
+              <FormRow>
+                <Field label="Почта" name="email" autoComplete="off" type="email" placeholder="необязательно" defaultValue={draft.email} />
+                <Field label="Телефон" name="phone" autoComplete="off" type="tel" placeholder="необязательно" defaultValue={draft.phone} />
+              </FormRow>
+              <FormRow>
+                <Field
+                  label="Название работы"
+                  name="title"
+                  placeholder="необязательно"
+                  hint="Пусто — работа называется типом сопровождения. Можно точнее: «Диплом магистра», «Научная статья Q2»."
+                  defaultValue={draft.title}
+                />
+                <Field label="Дата заказа" name="orderedOn" type="date" defaultValue={draft.orderedOn || today} />
+              </FormRow>
+              <FormRow>
+                <Select label="Состояние" name="status" defaultValue={draft.status || 'ACTIVE'}>
+                  <option value="ACTIVE">в работе</option>
+                  <option value="PAUSED">остановлена</option>
+                  <option value="COMPLETED">завершена</option>
+                </Select>
+                {head ? (
+                  <Select label="Менеджер работы" name="managerId" defaultValue={draft.managerId || actor.id}>
+                    {staff.map((person) => (
+                      <option key={person.id} value={person.id}>
+                        {person.fullName}
+                        {person.role === 'HEAD' ? ' — руководитель' : ''}
+                      </option>
+                    ))}
+                  </Select>
+                ) : null}
+              </FormRow>
+              {/* Суть задачи, вуз и направление — из документа или вручную
+                  (решение Р-560): суть ложится в карточку работы, вуз и
+                  направление дополняют пустые поля карточки клиента. */}
+              <Field
+                label="Суть задачи"
+                name="summary"
+                multiline
+                placeholder="Цель, задачи, научный руководитель — необязательно"
+                defaultValue={draft.summary}
+              />
+              <FormRow>
+                <Field label="Вуз или организация" name="university" placeholder="необязательно" defaultValue={draft.university} />
+                <Field label="Направление или специальность" name="speciality" placeholder="необязательно" defaultValue={draft.speciality} />
+              </FormRow>
+            </div>
+          </Disclosure>
           <FormActions>
             <Button>Завести заказ</Button>
           </FormActions>

@@ -105,3 +105,23 @@ export function issueExplanation(issue: RowIssue, row: RowFacts): string | null 
 export function deadlineFixed(issues: readonly RowIssue[]): boolean {
   return issues.some((issue) => issue.code === 'NONEXISTENT_DATE' || issue.code === 'DEADLINE_WITHOUT_YEAR');
 }
+
+/**
+ * Что проверить в состоянии новой работы; `null` — вопроса нет. Работа,
+ * которая заведётся завершённой или остановленной, — редкость среди новых:
+ * причина называется. Прочие расхождения цвета с текстом («на старте» у
+ * жёлтой строки) состояния не меняют и здесь не нужны.
+ */
+export function statusDoubt(row: {
+  readonly status: string;
+  readonly rawStatus: string;
+  readonly fill: string | null;
+  readonly issues: readonly RowIssue[];
+}): string | null {
+  if (row.status !== 'CLOSED' && row.status !== 'STOPPED') return null;
+  const label = row.status === 'CLOSED' ? 'завершённой' : 'остановленной';
+  if (row.issues.some((issue) => issue.code === 'STATUS_FILL_CONFLICT')) {
+    return `по цвету строки заведётся ${label}, а в тексте «${row.rawStatus}»`;
+  }
+  return row.fill === null ? `по тексту «${row.rawStatus}» заведётся ${label}` : null;
+}

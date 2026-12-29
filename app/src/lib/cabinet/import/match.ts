@@ -98,12 +98,18 @@ function costOf(parsed: unknown): string | null {
  * `erased` — надгробия, найденные в базе для строк этой книги
  * (`erasedKey` от их подписей); `graves` — стёртые работы с тем же днём
  * заказа и суммой, что у строк книги (шаг 7).
+ *
+ * `partial` — вставлена часть строк, а не вся книга (решение Р-1088). Шаг 6
+ * опирается на то, что строки работы в книге больше нет; о вставке этого
+ * сказать нельзя, и новый заказ того же дня и суммы читался бы правкой
+ * чужой работы. Поэтому для части книги шаг 6 не выполняется.
  */
 export function matchBook(
   rows: readonly BookRowKey[],
   known: readonly KnownWork[],
   erased: ReadonlySet<string>,
   graves: readonly ErasedWork[] = [],
+  partial = false,
 ): RowMatch[] {
   // Одна работа — одна последняя строка: ранние строки той же работы
   // помнят прежние значения, и сравнение с ними давало бы ложные правки.
@@ -163,7 +169,7 @@ export function matchBook(
   // Шаг 6: исправленное ключевое поле (решение Р-452). Пара — по дню заказа
   // из основы и сумме, только среди работ, не нашедших строку в книге.
   const matched = new Set(result.flatMap((row) => (row.kind === 'KNOWN' ? [row.projectId] : [])));
-  const orphans = [...latest.values()].filter(
+  const orphans = partial ? [] : [...latest.values()].filter(
     (work) => !matched.has(work.projectId) && signatureBase(work.signature) !== null,
   );
   const dayOf = (signature: string | null) => signatureBase(signature)?.split('|')[0] ?? null;

@@ -31,7 +31,8 @@ export interface ManualOrderInput {
   readonly email?: string | null;
   readonly phone?: string | null;
   readonly serviceTypeId: string;
-  readonly title: string;
+  /** Пусто — работа называется типом сопровождения (решение Р-1088). */
+  readonly title?: string | null;
   readonly topic?: string | null;
   /** Суть задачи — `Project.summary` (решение Р-560). */
   readonly summary?: string | null;
@@ -129,9 +130,9 @@ export async function createManualOrder(
   ensure(actor, 'REQUEST_MODERATE');
 
   const customer = input.customer.replace(/\s+/gu, ' ').trim();
-  const title = input.title.replace(/\s+/gu, ' ').trim();
+  const typed = (input.title ?? '').replace(/\s+/gu, ' ').trim();
   if (customer.length < 2) throw new OrderInputError('Укажите заказчика — фамилию, имя и отчество.');
-  if (title.length < 2) throw new OrderInputError('Укажите название работы.');
+  if (typed.length === 1) throw new OrderInputError('Укажите название работы.');
   const cost = input.cost ?? 0n;
   const paid = input.paid ?? 0n;
   if (cost < 0n || paid < 0n) throw new OrderInputError('Суммы не бывают отрицательными.');
@@ -171,10 +172,11 @@ export async function createManualOrder(
 
   const created = await prisma.$transaction(async (tx) => {
     const [type, manager] = await Promise.all([
-      tx.serviceType.findUnique({ where: { id: input.serviceTypeId }, select: { id: true } }),
+      tx.serviceType.findUnique({ where: { id: input.serviceTypeId }, select: { id: true, name: true } }),
       tx.user.findUnique({ where: { id: managerId }, select: { role: true, status: true } }),
     ]);
     if (type === null) throw new OrderInputError('Выберите тип сопровождения из справочника.');
+    const title = typed === '' ? type.name : typed;
     if (manager === null || manager.status !== 'ACTIVE' || (manager.role !== 'MANAGER' && manager.role !== 'HEAD')) {
       throw new OrderInputError('Менеджером работы может быть только действующий менеджер или руководитель.');
     }

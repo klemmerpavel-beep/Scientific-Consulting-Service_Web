@@ -47,6 +47,9 @@ export const ADS_HREF = '/cabinet/manage/ads';
  */
 export const ORDERS_HREF = '/cabinet/manage/orders';
 
+/** «Внести из Excel»: новые заказы вставкой строк или файлом (решение Р-1088). */
+export const ORDERS_EXCEL_HREF = '/cabinet/manage/orders/excel';
+
 /** Промежуточный экран служебных разделов — пункт «Управление». */
 export const TOOLS_HREF = '/cabinet/manage/tools';
 

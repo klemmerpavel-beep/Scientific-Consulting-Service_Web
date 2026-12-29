@@ -15,7 +15,7 @@ import {
 } from '../../../../components/cabinet/ui';
 import { can } from '../../../../lib/cabinet/access';
 import { formatPlain } from '../../../../lib/cabinet/money';
-import { homeFor } from '../../../../lib/cabinet/nav';
+import { ORDERS_EXCEL_HREF, homeFor } from '../../../../lib/cabinet/nav';
 import {
   ORDER_DEBT_FILTERS,
   ORDER_STATUS_FILTERS,
@@ -91,7 +91,12 @@ export default async function OrdersScreen({
       <ScreenHead
         title="Заказы"
         note={`${actor.role === 'HEAD' ? 'Все работы практики' : 'Ваши работы'} — как в книге заказов: дата, заказчик, тип, описание, срок, стоимость, статус, оплачено и остаток. Строка ведёт на карточку работы: там «Редактировать заказ» и «Оплаты и документы» — записать поступление.`}
-        action={<ButtonLink href="/cabinet/manage/orders/new">Новый заказ</ButtonLink>}
+        action={
+          <span style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {can(actor, 'IMPORT_RUN') ? <ButtonLink href={ORDERS_EXCEL_HREF}>Внести из Excel</ButtonLink> : null}
+            <ButtonLink href="/cabinet/manage/orders/new">Новый заказ</ButtonLink>
+          </span>
+        }
       />
 
       <FilterBar>

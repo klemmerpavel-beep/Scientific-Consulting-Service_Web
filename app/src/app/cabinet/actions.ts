@@ -25,7 +25,7 @@ import { once } from '../../lib/cabinet/form-once';
 import { createManualOrder, OrderInputError } from '../../lib/cabinet/manual-order';
 import { editOrder, moveOrderToClient } from '../../lib/cabinet/orders';
 import { ClientChoiceNeeded, orderRetryDraft } from '../../lib/cabinet/client-match';
-import { homeFor } from '../../lib/cabinet/nav';
+import { ORDERS_EXCEL_HREF, homeFor } from '../../lib/cabinet/nav';
 import {
   LEAD_EDIT_FIELDS,
   LeadWorkError,
@@ -113,7 +113,7 @@ import {
 } from '../../lib/cabinet/channels';
 import { ActiveWorkError, executeErasure, requestErasure, requestOwnErasure } from '../../lib/cabinet/erasure';
 import { createCabinetRequest } from '../../lib/cabinet/queries';
-import { applyBatch, mergeClients, previewBook } from '../../lib/cabinet/import/apply';
+import { applyBatch, mergeClients, previewBook, previewPaste } from '../../lib/cabinet/import/apply';
 import { parseRowNumbers } from '../../lib/cabinet/import/etl';
 import { ImportError } from '../../lib/cabinet/import/zip';
 import { enqueue, retryFailed, retryLeadLetter } from '../../lib/cabinet/outbox';
@@ -1979,6 +1979,50 @@ export async function uploadOrderBook(form: FormData): Promise<void> {
     redirect(`/cabinet/manage/import?error=${code}`);
   }
   redirect(`/cabinet/manage/import/${batchId}`);
+}
+
+/** Новые заказы из Excel: вставленные строки или файл (решение Р-1088). */
+export async function stageNewOrders(form: FormData): Promise<void> {
+  const actor = await actorOrRedirect();
+  const file = form.get('book');
+  let failure: string | null = null;
+  let batchId: string | null = null;
+  try {
+    const preview =
+      file instanceof File
+        ? await previewBook(actor, { fileName: file.name, bytes: Buffer.from(await file.arrayBuffer()) })
+        : await previewPaste(actor, String(form.get('rows') ?? ''));
+    batchId = preview.batchId;
+  } catch (error) {
+    failure = error instanceof ImportError ? error.message : reasonOf(error, 'Не удалось прочитать таблицу');
+  }
+  if (batchId === null) redirect(await withError(ORDERS_EXCEL_HREF, failure ?? 'Не удалось прочитать таблицу'));
+  redirect(`${ORDERS_EXCEL_HREF}/${batchId}`);
+}
+
+/** Завести отмеченные строки новыми работами; уже внесённые не меняются (Р-1088). */
+export async function createNewOrders(form: FormData): Promise<void> {
+  const actor = await actorOrRedirect();
+  const batchId = String(form.get('batchId') ?? '');
+  const back = `${ORDERS_EXCEL_HREF}/${encodeURIComponent(batchId)}`;
+  const rows = form.getAll('row').map(Number).filter(Number.isInteger);
+  if (rows.length === 0) redirect(await withError(back, 'Отметьте хотя бы один заказ.'));
+  // Тип, выбранный для написания, которого нет в справочнике.
+  const spellings = form.getAll('spelling').map(String);
+  const typeOverrides = Object.fromEntries(
+    spellings.flatMap((spelling, index) => {
+      const chosen = String(form.get(`type-${index}`) ?? '');
+      return chosen === '' ? [] : [[spelling, chosen]];
+    }),
+  );
+  let failure: string | null = null;
+  try {
+    await applyBatch(actor, batchId, { managerId: String(form.get('managerId') ?? ''), onlyNewRows: rows, typeOverrides });
+  } catch (error) {
+    failure = reasonOf(error, 'Не удалось завести заказы');
+  }
+  if (failure !== null) redirect(await withError(back, failure));
+  redirect(withOutcome(back, 'done', '1'));
 }
 
 export async function applyOrderBook(form: FormData): Promise<void> {
