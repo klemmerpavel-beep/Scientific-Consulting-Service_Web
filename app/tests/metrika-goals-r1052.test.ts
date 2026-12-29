@@ -26,27 +26,31 @@ const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'ut
 describe('промежуточные цели Метрики (Р-1052)', () => {
   const metrika = read('app', 'src', 'components', 'Metrika.tsx');
 
-  it('четыре цели с постоянными идентификаторами; `lead` прежний', () => {
+  it('цели с постоянными идентификаторами; `lead` прежний', () => {
     assert.deepEqual(
       { ...STEP_GOALS },
-      { question: 'question_open', phone: 'contact_phone', telegram: 'contact_telegram', request: 'request_open' },
+      {
+        question: 'question_open', phone: 'contact_phone', telegram: 'contact_telegram', request: 'request_open',
+        // Р-1087: почта, начало заполнения, анкета эксперта.
+        email: 'contact_email', start: 'form_start', expert: 'expert_sent',
+      },
     );
     assert.match(metrika, /export const LEAD_GOAL = 'lead';/u);
     assert.ok(!Object.values(STEP_GOALS).includes('lead' as never));
   });
 
-  it('вид ссылки: телефон, Telegram практики, остальное — не контакт', () => {
+  it('вид ссылки: телефон, почта, Telegram практики, остальное — не контакт', () => {
     assert.equal(contactKind('tel:+74951234567'), 'phone');
     assert.equal(contactKind(' TEL:+7 495 '), 'phone');
     assert.equal(contactKind('https://t.me/prodisser'), 'telegram');
     assert.equal(contactKind('https://t.me/prodisser/'), 'telegram');
+    assert.equal(contactKind('mailto:info@example.ru'), 'email');
     for (const href of [
       null,
       undefined,
       '',
       '#request',
       '/contacts',
-      'mailto:info@example.ru',
       'http://t.me/prodisser',
       'https://t.me/prodisser/123',
       'https://t.me/joinchat/abc?x=1',
