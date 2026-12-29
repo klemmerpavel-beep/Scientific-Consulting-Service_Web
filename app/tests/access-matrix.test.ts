@@ -446,6 +446,7 @@ describe('меню подсвечивает раздел, в котором че
     // «Заказы» — свой пункт; «Новый заказ» — внутри него (Р-874).
     ['/cabinet/manage/orders', '/cabinet/manage/orders'],
     ['/cabinet/manage/orders/new', '/cabinet/manage/orders'],
+    ['/cabinet/manage/orders/excel', '/cabinet/manage/orders'],
     // «Рекомендации» — вкладка «Аналитики» (РК-17, Р-350; Р-913).
     ['/cabinet/manage/recommendations', '/cabinet/manage/analytics'],
     ['/cabinet/manage/recommendations/calendar', '/cabinet/manage/analytics'],

@@ -23,6 +23,8 @@ const BOOK = [
   'app/cabinet/manage/import/page.tsx',
   'app/cabinet/manage/import/[batchId]/page.tsx',
   'app/cabinet/manage/orders/new/page.tsx',
+  'app/cabinet/manage/orders/excel/page.tsx',
+  'app/cabinet/manage/orders/excel/[batchId]/page.tsx',
   'app/cabinet/manage/orders/page.tsx',
   'app/cabinet/projects/[code]/page.tsx',
 ];

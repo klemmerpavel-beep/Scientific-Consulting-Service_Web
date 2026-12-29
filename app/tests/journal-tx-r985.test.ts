@@ -37,7 +37,7 @@ const MOVED: Readonly<Record<string, readonly string[]>> = {
   'queries.ts': ['createCabinetRequest REQUEST_VIA_STAFF_LINK'],
   'ratings.ts': ['rateWork WORK_RATED'],
   'recommendations.ts': ['markRecommendation RECOMMENDATION_MARKED'],
-  'import/apply.ts': ['previewBook IMPORT_PREVIEWED', 'applyBatch IMPORT_APPLIED', 'mergeClients CLIENT_MERGED'],
+  'import/apply.ts': ['previewSheets IMPORT_PREVIEWED', 'applyBatch IMPORT_APPLIED', 'mergeClients CLIENT_MERGED'],
 };
 
 /**

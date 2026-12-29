@@ -135,6 +135,8 @@ describe('шапка экрана собрана общей частью', () =>
     'manage/leads/page.tsx',
     'manage/erasure/page.tsx',
     'manage/import/page.tsx',
+    'manage/orders/excel/page.tsx',
+    'manage/orders/excel/[batchId]/page.tsx',
     'manage/finance/years/page.tsx',
     'manage/tools/page.tsx',
     // Чек-листы практики (Р-494).
