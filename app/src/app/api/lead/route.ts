@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
   const lead = forIntake(parsed.data);
   // Метка формы гасится здесь, а не до разбора: ошибка в поле её не тратит.
   const ticket = leadTickets().redeem(lead.ticket);
-  // Повторы с одного контакта (Р-1087). Ответ формы от исхода не зависит.
+  // Повторы с одного контакта (Р-1089). Ответ формы от исхода не зависит.
   const verdict = assessLead(lead, ticket, await contactHistory(lead));
   const automated = verdict.level === 'robot';
   const doubt = verdict.level === 'doubt' ? verdict.reason : null;
