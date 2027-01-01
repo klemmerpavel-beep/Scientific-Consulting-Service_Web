@@ -46,8 +46,8 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "3e9e26546047ac6418d30159db1108c7a1316f55bc4ce9614727db428d003fce",
-    "date": "2026-12-23"
+    "sha256": "cd877fb55798ac74bed3dcad6c464fba5179dcd289d66407cf54de3dd6749ba1",
+    "date": "2027-01-01"
   },
   "/patent": {
     "layout": "PatentPage",
@@ -81,8 +81,13 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/tools": {
     "layout": "ToolsPage",
-    "sha256": "0f1f16dcc2a3d76c07d8757d14e6299aceceead66519a65b82c4a09621416e7e",
-    "date": "2026-12-23"
+    "sha256": "2a10e56e7d8b7e0d7c559d09fcd45ef3c7ca06c12aa671555a1d37ee8c3cacc9",
+    "date": "2027-01-01"
+  },
+  "/proverka-oformleniya": {
+    "layout": "CheckPage",
+    "sha256": "2682faf2d56ce1a25e541f00694e47a7dfe1d07843f56fb13fcd45fa00037595",
+    "date": "2027-01-01"
   },
   "/contacts": {
     "layout": "ContactsPage",

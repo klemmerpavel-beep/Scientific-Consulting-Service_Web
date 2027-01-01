@@ -31,7 +31,7 @@ const ROUTES = {
   './business.html': '/business', './offer.html': '/offer',
   './privacy.html': '/privacy', './consent.html': '/consent',
   './cabinet.html': '/cabinet', './experts.html': '/experts',
-  './tools.html': '/tools', './contacts.html': '/contacts',
+  './tools.html': '/tools', './proverka-oformleniya.html': '/proverka-oformleniya', './contacts.html': '/contacts',
   './kandidatskaya-dissertaciya.html': '/kandidatskaya-dissertaciya', './niokr.html': '/niokr',
   './magisterskaya-dissertaciya.html': '/magisterskaya-dissertaciya', './statya-vak.html': '/statya-vak', './normokontrol.html': '/normokontrol', './patent.html': '/patent', './grant.html': '/grant',
   './predzashchita-dissertacii.html': '/predzashchita-dissertacii', './ekspertiza-dissertacii.html': '/ekspertiza-dissertacii', './zashchita-diploma.html': '/zashchita-diploma', './zamechaniya-k-diplomu.html': '/zamechaniya-k-diplomu',

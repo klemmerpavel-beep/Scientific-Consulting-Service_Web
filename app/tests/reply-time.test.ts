@@ -64,7 +64,7 @@ describe('«Что подготовить к разговору» по стра�
       '/statya-vak': 'article',
       '/students': 'diploma', '/magisterskaya-dissertaciya': 'diploma', '/zashchita-diploma': 'diploma', '/zamechaniya-k-diplomu': 'diploma',
       '/business': 'research', '/niokr': 'research',
-      '/': 'consulting', '/contacts': 'consulting', '/tools': 'consulting', '/patent': 'consulting', '/grant': 'consulting',
+      '/': 'consulting', '/contacts': 'consulting', '/tools': 'consulting', '/proverka-oformleniya': 'consulting', '/patent': 'consulting', '/grant': 'consulting',
     };
     for (const [page, code] of Object.entries(table)) assert.deepEqual(prepareItems(page), titles(code), page);
     assert.equal(Object.keys(PREPARE_BY_PAGE).length, Object.keys(table).length);

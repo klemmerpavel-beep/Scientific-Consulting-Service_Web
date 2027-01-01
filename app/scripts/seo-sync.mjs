@@ -52,6 +52,7 @@ export const PAGE_LAYOUTS = [
   ['/zashchita-diploma', 'DefensePage'],
   ['/zamechaniya-k-diplomu', 'RemarksPage'],
   ['/tools', 'ToolsPage'],
+  ['/proverka-oformleniya', 'CheckPage'],
   ['/contacts', 'ContactsPage'],
   ['/offer', 'OfferPage'],
   ['/privacy', 'PrivacyPage'],

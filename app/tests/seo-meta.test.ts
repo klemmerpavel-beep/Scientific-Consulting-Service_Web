@@ -239,7 +239,7 @@ describe('строки заголовка разделены пробелом и
   // экране не виден — он стоит в начале следующей строки и схлопывается.
   const pages = [
     ['StartPage', 'StartPage'], ['MainPage', 'PostgradPage'], ['StudentsPage', 'StudentsPage'],
-    ['BusinessPage', 'BusinessPage'], ['ExpertsPage', 'ExpertsPage'], ['ToolsPage', 'ToolsPage'],
+    ['BusinessPage', 'BusinessPage'], ['ExpertsPage', 'ExpertsPage'], ['ToolsPage', 'ToolsPage'], ['CheckPage', 'CheckPage'],
   ] as const;
 
   for (const [design, component] of pages) {

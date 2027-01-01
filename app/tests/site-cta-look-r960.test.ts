@@ -113,6 +113,7 @@ const PAGES = [
   ['ExpertsPage', 'ExpertsPage', { section: 2, submit: 1 }],
   // Р-1046: кнопка раздела к форме главной заменена своей формой заявки — кнопок отправки две.
   ['ToolsPage', 'ToolsPage', { section: 0, submit: 2 }],
+  ['CheckPage', 'CheckPage', { section: 0, submit: 1 }],
 ] as const;
 
 describe('кнопка действия — одно исполнение (Р-960)', () => {

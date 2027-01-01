@@ -56,6 +56,7 @@ const LANDING_FORMS = [
   { design: 'GrantPage', route: 'grant', sample: 'BusinessPage', title: 'Заявка: грант' },
   { design: 'ContactsPage', route: 'contacts', sample: 'StartPage', title: null },
   { design: 'ToolsPage', route: 'tools', sample: 'StartPage', title: null },
+  { design: 'CheckPage', route: 'proverka-oformleniya', sample: 'StartPage', title: null },
 ] as const;
 
 /** Скрытое поле направления формы главной на служебные страницы не переносится (карточек направлений там нет). */

@@ -29,7 +29,7 @@ const MARK = 'var(--pd-accent-mark)';
 export const CANON = `background:${MARK};border-radius:6px;padding:2px 0;box-shadow:-.1em 0 0 ${MARK},.1em 0 0 ${MARK};mix-blend-mode:multiply;box-decoration-break:clone;-webkit-box-decoration-break:clone`;
 const PAGES = [
   ['StartPage', 'StartPage', 1], ['MainPage', 'PostgradPage', 2], ['StudentsPage', 'StudentsPage', 2],
-  ['BusinessPage', 'BusinessPage', 2], ['ExpertsPage', 'ExpertsPage', 1], ['ToolsPage', 'ToolsPage', 1],
+  ['BusinessPage', 'BusinessPage', 2], ['ExpertsPage', 'ExpertsPage', 1], ['ToolsPage', 'ToolsPage', 1], ['CheckPage', 'CheckPage', 1],
 ] as const;
 
 /** Подсвеченные фрагменты h1 и h2 макета: [стиль, содержимое] (как в `site-heading-mark`). */
