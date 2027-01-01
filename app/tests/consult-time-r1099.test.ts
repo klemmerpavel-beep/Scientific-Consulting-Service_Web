@@ -57,7 +57,7 @@ describe('место в формах', () => {
         assert.ok(request.includes('<consult-time>'), `${file}: нет выбора времени`);
       }
     }
-    assert.equal(total, 17);
+    assert.equal(total, 18);
   });
   it('на первом экране главной выбора нет: кнопка отправки остаётся на экране', () => {
     const hero = /<form[\s\S]*?<\/form>/u.exec(read('design', 'StartPage.dc.html'))![0];

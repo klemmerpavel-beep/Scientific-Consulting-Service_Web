@@ -20,8 +20,8 @@ const PAGES = readdirSync(path.join(ROOT, 'design'))
   .filter((name) => read('design', `${name}.dc.html`).includes('<header'));
 
 describe('строка контактов над шапкой (Р-1076)', () => {
-  it('страниц со строкой — двадцать: восемнадцать и две «Разборов» (Р-1100)', () => {
-    assert.equal(PAGES.filter((name) => !WITHOUT.includes(name)).length, 20);
+  it('страниц со строкой — двадцать одна: девятнадцать и две «Разборов» (Р-1100)', () => {
+    assert.equal(PAGES.filter((name) => !WITHOUT.includes(name)).length, 21);
   });
 
   for (const name of PAGES) {

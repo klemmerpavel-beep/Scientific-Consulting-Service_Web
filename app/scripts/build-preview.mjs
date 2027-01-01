@@ -115,7 +115,7 @@ function prefixInternalLinks() {
 
   // Кабинета в витрине нет (см. список убираемого выше), поэтому его нет и
   // здесь: ссылка на него с посадочной ведёт в «страницу не найдена» стенда.
-  const routes = ['main', 'students', 'business', 'offer', 'privacy', 'consent', 'experts', 'tools', 'contacts', 'kandidatskaya-dissertaciya', 'niokr', 'magisterskaya-dissertaciya', 'statya-vak', 'normokontrol', 'patent', 'grant', 'predzashchita-dissertacii', 'ekspertiza-dissertacii', 'zashchita-diploma', 'zamechaniya-k-diplomu',
+  const routes = ['main', 'students', 'business', 'offer', 'privacy', 'consent', 'experts', 'tools', 'proverka-oformleniya', 'contacts', 'kandidatskaya-dissertaciya', 'niokr', 'magisterskaya-dissertaciya', 'statya-vak', 'normokontrol', 'patent', 'grant', 'predzashchita-dissertacii', 'ekspertiza-dissertacii', 'zashchita-diploma', 'zamechaniya-k-diplomu',
     'razbory', ...readdirSync('public/assets/razbory').map((name) => `razbory/${name.replace(/\.webp$/u, '')}`)];
   const rules = [
     ...routes.flatMap((r) => [

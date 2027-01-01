@@ -28,6 +28,7 @@ const PAGES: { path: string; priority: number }[] = [
   { path: '/zamechaniya-k-diplomu', priority: 0.8 },
   { path: '/razbory', priority: 0.6 },
   { path: '/tools', priority: 0.6 },
+  { path: '/proverka-oformleniya', priority: 0.6 },
   { path: '/contacts', priority: 0.5 },
   { path: '/offer', priority: 0.3 },
   { path: '/privacy', priority: 0.3 },

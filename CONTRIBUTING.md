@@ -27,6 +27,7 @@
 | `design/NotFoundPage.dc.html` | `NotFoundPage.tsx` | любой несуществующий адрес |
 | `design/ExpertsPage.dc.html` | `ExpertsPage.tsx` | `/experts` |
 | `design/ToolsPage.dc.html` | `ToolsPage.tsx` | `/tools` |
+| `design/CheckPage.dc.html` | `CheckPage.tsx` | `/proverka-oformleniya` |
 | `design/ContactsPage.dc.html` | `ContactsPage.tsx` | `/contacts` |
 | `design/CandidatePage.dc.html` | `CandidatePage.tsx` | `/kandidatskaya-dissertaciya` |
 | `design/NiokrPage.dc.html` | `NiokrPage.tsx` | `/niokr` |
@@ -70,6 +71,7 @@ for t in "StartPage:StartPage:landing" \
          "NotFoundPage:NotFoundPage:landing" \
          "ExpertsPage:ExpertsPage:landing" \
          "ToolsPage:ToolsPage:tools" \
+         "CheckPage:CheckPage:proverka-oformleniya" \
          "ContactsPage:ContactsPage:contacts" \
          "CandidatePage:CandidatePage:kandidatskaya-dissertaciya" \
          "NiokrPage:NiokrPage:niokr" \
@@ -110,8 +112,8 @@ npm run build:preview # статическая витрина
 (адрес базы из `app/.env`). CI выполняет `npm test` на каждом запросе на
 слияние. Облик проверяется вручную и инструментально: axe-core на семи
 страницах, переполнения на ширинах 360, 390, 414, 480, 768, 1024 и 1440 px
-(`docs/DESIGN-SYSTEM.md`, раздел 6), отправка заявок со всех двадцати одной формы (восемь прежних и тринадцать
-своих форм посадочных, «Контактов» и «Инструментов», Р-1046),
+(`docs/DESIGN-SYSTEM.md`, раздел 6), отправка заявок со всех двадцати двух форм (восемь прежних и четырнадцать
+своих форм посадочных, «Контактов», «Инструментов», Р-1046, и проверки оформления, Р-1101),
 обход клавиатурой. Снимки кабинета обходятся на 1100, 1280, 1440, 1920, 390
 и 360 px (Р-320). Порядок описан в `docs/PLAN.md`, раздел 5.
 

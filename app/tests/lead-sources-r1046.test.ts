@@ -32,6 +32,7 @@ const PAGES: Record<string, string> = {
   grant: 'business',
   contacts: 'landing',
   tools: 'landing',
+  'proverka-oformleniya': 'landing',
 };
 
 const request = (source: string) => ({
@@ -39,14 +40,14 @@ const request = (source: string) => ({
 });
 
 describe('перечень страниц-источников (Р-1046)', () => {
-  it('прежние четыре кода на месте и названы как в кабинете; к ним — 13 страниц', () => {
+  it('прежние четыре кода на месте и названы как в кабинете; к ним — 14 страниц', () => {
     assert.deepEqual(leadSourceCodes().slice(0, 4), ['landing', 'postgrad', 'students', 'business']);
     assert.deepEqual(
       ['landing', 'postgrad', 'students', 'business'].map(leadSourceName),
       ['Главная', 'Аспирантам', 'Студентам', 'Компаниям'],
     );
     assert.deepEqual(leadSourceCodes().slice(4).toSorted(), Object.keys(PAGES).toSorted());
-    assert.equal(new Set(leadSourceCodes()).size, 17);
+    assert.equal(new Set(leadSourceCodes()).size, 18);
   });
 
   it('код новой страницы — её адрес без косой черты; направление — как у формы-образца', () => {

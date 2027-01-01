@@ -54,6 +54,8 @@ export const LEAD_SOURCES = [
   // Служебные страницы с формой главной (Р-1015, Р-995).
   { code: 'contacts', label: 'Контакты', route: '/contacts', group: 'landing' },
   { code: 'tools', label: 'Инструменты', route: '/tools', group: 'landing' },
+  // Проверка оформления файла Word (Р-1101).
+  { code: 'proverka-oformleniya', label: 'Проверка оформления', route: '/proverka-oformleniya', group: 'landing' },
 ] as const satisfies readonly LeadSource[];
 
 export type LeadSourceCode = (typeof LEAD_SOURCES)[number]['code'];

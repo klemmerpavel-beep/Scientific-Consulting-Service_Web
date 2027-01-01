@@ -26,6 +26,7 @@ OfferPage:OfferPage:landing PrivacyPage:PrivacyPage:landing
 ConsentPage:ConsentPage:landing NotFoundPage:NotFoundPage:landing
 ExpertsPage:ExpertsPage:landing
 ToolsPage:ToolsPage:tools
+CheckPage:CheckPage:proverka-oformleniya
 ContactsPage:ContactsPage:contacts
 CandidatePage:CandidatePage:kandidatskaya-dissertaciya NiokrPage:NiokrPage:niokr
 MasterPage:MasterPage:magisterskaya-dissertaciya ArticlePage:ArticlePage:statya-vak NormPage:NormPage:normokontrol PatentPage:PatentPage:patent GrantPage:GrantPage:grant

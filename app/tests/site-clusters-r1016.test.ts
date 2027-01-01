@@ -97,7 +97,7 @@ const withoutForm = (html: string) => html.replace(/<form[\s\S]*?<\/form>/gu, ' 
 
 /** Макет страницы по имени файла в ссылке: `./main.html` → `MainPage`. */
 const LAYOUT_OF: Record<string, string> = {
-  index: 'StartPage', main: 'MainPage', students: 'StudentsPage', business: 'BusinessPage', tools: 'ToolsPage',
+  index: 'StartPage', main: 'MainPage', students: 'StudentsPage', business: 'BusinessPage', tools: 'ToolsPage', 'proverka-oformleniya': 'CheckPage',
   ...Object.fromEntries(CLUSTERS.map((c) => [c.route, c.design])),
 };
 

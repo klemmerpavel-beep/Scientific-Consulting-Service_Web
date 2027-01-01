@@ -24,9 +24,9 @@ const APP = path.join(import.meta.dirname, '..');
 const read = (...parts: string[]) => readFileSync(path.join(APP, ...parts), 'utf8');
 
 describe('названия страниц-источников в кабинете (Р-1032)', () => {
-  it('восемнадцать значений: семнадцать страниц общего перечня и кабинет', () => {
+  it('девятнадцать значений: восемнадцать страниц общего перечня и кабинет', () => {
     const codes = Object.keys(LEAD_SOURCE_LABEL);
-    assert.equal(codes.length, 18);
+    assert.equal(codes.length, 19);
     assert.deepEqual(codes, [...LEAD_SOURCES.map((source) => source.code), 'cabinet']);
     for (const source of LEAD_SOURCES) assert.equal(leadSourceLabel(source.code), leadSourceName(source.code), source.code);
     assert.equal(leadSourceLabel('cabinet'), 'Из кабинета');
