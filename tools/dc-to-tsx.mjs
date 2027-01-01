@@ -299,6 +299,13 @@ function convert(html, ctx) {
       i = close;
       continue;
     }
+    // Выбор времени консультации (Р-1099): дни считает компонент в браузере.
+    if (tag === 'consult-time') {
+      out += '<ConsultTime />';
+      const end = /^\s*<\/consult-time>/.exec(html.slice(i));
+      if (end) i += end[0].length;
+      continue;
+    }
     if (tag === 'dc-import') {
       problems.push(`${ctx}: <dc-import> требует ручного переноса: ${tagSrc.slice(0, 90)}`);
       i = html.indexOf('</dc-import>', i);
@@ -418,7 +425,7 @@ const file = `// @ts-nocheck — логика перенесена из маке
 import React from 'react';
 import { submitLead } from '../../lib/submit-lead';
 import PhotoSlot from '../PhotoSlot';
-import { ABOVE_THE_FOLD } from '../photos';
+${jsx.includes('<ConsultTime') ? "import ConsultTime from '../ConsultTime';\n" : ''}import { ABOVE_THE_FOLD } from '../photos';
 
 /** Текст благодарности по обработчику формы заявки — из макета (Р-406). */
 const LEAD_THANKS: Record<string, string> = ${JSON.stringify(leadThanks, null, 2)};
