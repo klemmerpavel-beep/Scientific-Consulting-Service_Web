@@ -166,6 +166,8 @@ services:
       # (решение Р-248).
       CABINET_STORAGE_DIR: /app/storage
       # Зеркало на Яндекс Диске (Р-188). Пусто — выгрузка выключена.
+      # Токен OAuth включает REST API вместо WebDAV (решение Р-1097).
+      YANDEX_DISK_TOKEN: ${YANDEX_DISK_TOKEN:-}
       YANDEX_DISK_USER: ${YANDEX_DISK_USER:-}
       YANDEX_DISK_PASSWORD: ${YANDEX_DISK_PASSWORD:-}
       YANDEX_DISK_FOLDER: ${YANDEX_DISK_FOLDER:-ProDisser}

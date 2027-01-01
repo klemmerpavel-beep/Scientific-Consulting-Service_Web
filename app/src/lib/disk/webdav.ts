@@ -15,6 +15,13 @@ import { foldersFor, webdavUrl } from './paths.ts';
 
 export type Transport = (url: string, init: RequestInit) => Promise<Response>;
 
+/** То, что нужно зеркалу и мосту от Диска, — каким бы протоколом он ни отвечал. */
+export interface DiskClient {
+  get(relative: string): Promise<Buffer | null>;
+  put(relative: string, body: Buffer): Promise<void>;
+  remove(relative: string): Promise<void>;
+}
+
 export interface DiskOptions {
   readonly base: string;
   readonly user: string;
@@ -46,11 +53,15 @@ function fatal(status: number): boolean {
 export function refusalReason(status: number): string {
   switch (status) {
     case 401:
-      return 'логин или пароль приложения не приняты';
+      return 'вход не принят: пароль приложения или токен недействителен';
     case 402:
       return 'доступ по WebDAV требует платного тарифа Яндекс 360';
     case 403:
-      return 'доступ запрещён';
+      return 'доступ запрещён или Диск переполнен';
+    case 410:
+      return 'API Диска отказал приложению';
+    case 423:
+      return 'Диск временно только для чтения или исчерпан месячный объём загрузки';
     case 507:
       return 'на Диске нет места';
     default:
@@ -64,10 +75,10 @@ export function refusalReason(status: number): string {
  * входит: большой файл может не поместиться, а таблицы — поместиться.
  */
 export function accountRefused(error: unknown): boolean {
-  return error instanceof DiskError && (error.status === 401 || error.status === 402);
+  return error instanceof DiskError && [401, 402, 410].includes(error.status);
 }
 
-export class YandexDisk {
+export class YandexDisk implements DiskClient {
   private readonly o: Required<Omit<DiskOptions, 'transport'>> & { transport: Transport };
   /** Папки, заведённые в этом прогоне: второй MKCOL по ним не нужен. */
   private readonly known = new Set<string>();

@@ -82,6 +82,24 @@ propfind() {
     || echo 000
 }
 
+# Есть ли путь на Диске: 200 — есть, 404 — нет, 401 — не пустили. При
+# заданном токене спрашивается REST API (решение Р-1097), иначе — WebDAV;
+# его 207 приводится к тому же 200. Токен идёт curl через стандартный ввод.
+disk_code() {
+  token=$(read_env YANDEX_DISK_TOKEN)
+  if [ -n "$token" ]; then
+    api=${CHAIN_DISK_API:-https://cloud-api.yandex.net}
+    printf 'header = "Authorization: OAuth %s"\n' "$token" \
+      | curl -s -o /dev/null -w '%{http_code}' -m 20 -K - \
+        "${api%/}/v1/disk/resources?path=disk%3A%2F$(urlencode "$1")&fields=type" 2>/dev/null \
+      || echo 000
+    return
+  fi
+  # Косая черта между отрезками пути WebDAV не кодируется.
+  c=$(propfind "$BASE/$(urlencode "$1" | sed 's/%2F/\//g')")
+  if [ "$c" = 207 ]; then echo 200; else echo "$c"; fi
+}
+
 # Почему не прошла последняя выгрузка на Диск — по журналу зеркала: упавший
 # прогон в базу не пишет (решение Р-1096). В отчёт идёт только код ответа
 # Диска с пояснением: в строках журнала есть имена файлов клиентов, а журнал
@@ -98,9 +116,10 @@ disk_why() {
     END { printf "%s", last }')
   code=$(printf '%s\n' "$run" | grep -oE ': ответ [0-9][0-9][0-9]' | tail -n 1 | grep -oE '[0-9]+$')
   case "$code" in
-    401) echo "Диск ответил 401: логин или пароль приложения не приняты" ;;
+    401) echo "Диск ответил 401: пароль приложения или токен недействителен" ;;
     402) echo "Диск ответил 402: доступ по WebDAV требует платного тарифа Яндекс 360" ;;
-    403) echo "Диск ответил 403: доступ запрещён" ;;
+    403) echo "Диск ответил 403: доступ запрещён или Диск переполнен" ;;
+    410) echo "Диск ответил 410: API Диска отказал приложению" ;;
     507) echo "Диск ответил 507: на Диске нет места" ;;
     ?*) echo "Диск ответил $code" ;;
     *)
@@ -278,14 +297,16 @@ fi
 BASE=$(read_env YANDEX_DISK_WEBDAV); BASE=${BASE:-https://webdav.yandex.ru}; BASE=${BASE%/}
 FOLDER=$(read_env YANDEX_DISK_FOLDER); FOLDER=${FOLDER:-ProDisser}
 disk=0
-if [ -z "$(read_env YANDEX_DISK_USER)" ] || [ -z "$(read_env YANDEX_DISK_PASSWORD)" ]; then
-  off "Диск: доступ не задан (YANDEX_DISK_USER, YANDEX_DISK_PASSWORD; RELEASE.md, шаг 5а)"
+if [ -z "$(read_env YANDEX_DISK_TOKEN)" ] \
+  && { [ -z "$(read_env YANDEX_DISK_USER)" ] || [ -z "$(read_env YANDEX_DISK_PASSWORD)" ]; }; then
+  off "Диск: доступ не задан (YANDEX_DISK_TOKEN; GUIDE-CONNECT.md, части 1 и 3)"
 else
-  code=$(propfind "$BASE/")
+  code=$(disk_code "")
+  via=WebDAV; [ -z "$(read_env YANDEX_DISK_TOKEN)" ] || via="REST API"
   case "$code" in
-    207) disk=1 ;;
-    401|403) bad "Диск: Яндекс не принял логин или пароль приложения (код $code)" ;;
-    *) bad "Диск: WebDAV не ответил как ожидалось (код $code)" ;;
+    200) disk=1 ;;
+    401|403) bad "Диск: Яндекс не принял вход, $via (код $code)" ;;
+    *) bad "Диск: $via не ответил как ожидалось (код $code)" ;;
   esac
   if [ "$disk" = 1 ]; then
     row=$(sql "SELECT $(when '"occurredAt"'), count(*) FILTER (WHERE \"occurredAt\" > $NOW - interval '2 hours')
@@ -299,7 +320,7 @@ else
     elif [ "${lastfail:-0}" != 0 ]; then
       bad "Диск: последняя выгрузка $last прошла с ошибками: $lastfail"
     else
-      ok "Диск: вход принят, последняя выгрузка $last"
+      ok "Диск: вход принят ($via), последняя выгрузка $last"
     fi
   fi
 fi
@@ -311,8 +332,8 @@ if [ -z "$BOOK" ]; then
 elif [ "$disk" != 1 ]; then
   off "книга заказов: ждёт доступа к Диску"
 else
-  code=$(propfind "$BASE/$(urlencode "$FOLDER")/$(urlencode "$BOOK")")
-  if [ "$code" != 207 ]; then
+  code=$(disk_code "$FOLDER/$BOOK")
+  if [ "$code" != 200 ]; then
     bad "книга заказов: файла «$BOOK» в папке «$FOLDER» на Диске нет (код $code)"
   else
     # Строки на разбор — по последнему переносу: неизменную книгу мост

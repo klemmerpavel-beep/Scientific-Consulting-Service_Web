@@ -94,6 +94,8 @@ describe('пределы загрузки файлов', () => {
           [
             String.raw`\[ -[nz] "\$\(read_env [A-Z_]+\)" \]`,
             String.raw`^\s*pass=\$\(read_env YANDEX_DISK_PASSWORD\)$`,
+            // Токен Диска (Р-1097) уходит curl через ввод, в отчёт — код ответа.
+            String.raw`^\s*token=\$\(read_env YANDEX_DISK_TOKEN\)$`,
             String.raw`^\s*key=\$\(read_env FEEDBACK_EXPORT_TOKEN\)$`,
             String.raw`^\s*seen=\$\(\$COMPOSE exec -T web sh -c 'printf %s "\$FEEDBACK_EXPORT_TOKEN" \| wc -c' 2>/dev/null \| tr -d ' \\r'\)$`,
             String.raw`^\s*(ok|off|bad) "`,

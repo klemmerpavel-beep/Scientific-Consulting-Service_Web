@@ -108,6 +108,8 @@ describe('секреты и сценарии выката', () => {
     const web = compose.slice(compose.indexOf('\n  web:'), compose.indexOf('\n  migrate:'));
     assert.match(web, /YANDEX_DISK_CONFIGURED: \$\{YANDEX_DISK_PASSWORD:\+yes\}/u);
     assert.doesNotMatch(web, /YANDEX_DISK_PASSWORD: /u);
+    assert.doesNotMatch(web, /YANDEX_DISK_TOKEN: /u);
+    assert.match(compose.slice(compose.indexOf('\n  tools:')), /YANDEX_DISK_TOKEN: \$\{YANDEX_DISK_TOKEN:-\}/u);
     assert.match(compose.slice(compose.indexOf('\n  tools:')), /BOOK_PULL_PATH:/u);
   });
 });
