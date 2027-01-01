@@ -14,7 +14,7 @@ import { foldersFor, materialFolders, projectFolder, safeSegment, tablePath, ver
   from '../src/lib/disk/paths.ts';
 import { formatManifest, parseManifest, planSync } from '../src/lib/disk/plan.ts';
 import { csv, rub } from '../src/lib/disk/table.ts';
-import { DiskError, YandexDisk, type Transport } from '../src/lib/disk/webdav.ts';
+import { accountRefused, DiskError, YandexDisk, type Transport } from '../src/lib/disk/webdav.ts';
 
 describe('имена в зеркале', () => {
   it('разделитель пути в имени файла не порождает папку', () => {
@@ -206,5 +206,23 @@ describe('зеркало: формулы, эмодзи на границе, од
     assert.equal(folders.get('c'), 'Счёт.pdf');
     const paths = ['a', 'b'].map((id) => versionPath('PD-1', folders.get(id)!, 1, 'Счёт.pdf'));
     assert.notEqual(paths[0], paths[1]);
+  });
+});
+
+describe('отказ всей учётной записи Диска (Р-1096)', () => {
+  it('402 назван словами, не повторяется и прерывает прогон; 507 и 404 — нет', async () => {
+    let calls = 0;
+    const answering = (status: number) =>
+      new YandexDisk({
+        base: 'https://disk.test', user: 'u', password: 'p', folder: 'ProDisser',
+        transport: async () => { calls += 1; return new Response(null, { status }); },
+      });
+    const error = await answering(402).put('a.csv', Buffer.from('1')).catch((e: unknown) => e);
+    assert.match(String(error), /ответ 402 — доступ по WebDAV требует платного тарифа/u);
+    assert.equal(calls, 1);
+    assert.equal(accountRefused(error), true);
+    assert.equal(accountRefused(new DiskError('x', 507)), false);
+    assert.equal(accountRefused(new DiskError('x', 404)), false);
+    assert.equal(accountRefused(new Error('сеть')), false);
   });
 });

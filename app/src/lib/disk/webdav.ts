@@ -39,6 +39,34 @@ function fatal(status: number): boolean {
   return status === 401 || status === 403 || status === 507 || (status >= 400 && status < 500);
 }
 
+/**
+ * Что значит код отказа — словами для журнала. Голое «ответ 402» ничего не
+ * говорит тому, кто читает журнал (решение Р-1096).
+ */
+export function refusalReason(status: number): string {
+  switch (status) {
+    case 401:
+      return 'логин или пароль приложения не приняты';
+    case 402:
+      return 'доступ по WebDAV требует платного тарифа Яндекс 360';
+    case 403:
+      return 'доступ запрещён';
+    case 507:
+      return 'на Диске нет места';
+    default:
+      return '';
+  }
+}
+
+/**
+ * Отказ всей учётной записи, а не одному файлу: остальные файлы получат тот
+ * же ответ, и продолжать прогон незачем (решение Р-1096). Код 507 сюда не
+ * входит: большой файл может не поместиться, а таблицы — поместиться.
+ */
+export function accountRefused(error: unknown): boolean {
+  return error instanceof DiskError && (error.status === 401 || error.status === 402);
+}
+
 export class YandexDisk {
   private readonly o: Required<Omit<DiskOptions, 'transport'>> & { transport: Transport };
   /** Папки, заведённые в этом прогоне: второй MKCOL по ним не нужен. */
@@ -85,7 +113,11 @@ export class YandexDisk {
       }
       if (allowed.includes(res.status)) return res;
       if (fatal(res.status)) {
-        throw new DiskError(`${method} ${relative}: ответ ${res.status}`, res.status);
+        const reason = refusalReason(res.status);
+        throw new DiskError(
+          `${method} ${relative}: ответ ${res.status}${reason === '' ? '' : ` — ${reason}`}`,
+          res.status,
+        );
       }
       lastError = `ответ ${res.status}`;
       if (attempt === this.o.retries) break;
