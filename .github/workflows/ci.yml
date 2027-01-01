@@ -76,7 +76,8 @@ jobs:
                    "MasterPage:MasterPage:magisterskaya-dissertaciya" "ArticlePage:ArticlePage:statya-vak" "NormPage:NormPage:normokontrol" \
                    "PatentPage:PatentPage:patent" "GrantPage:GrantPage:grant" \
                    "PredefensePage:PredefensePage:predzashchita-dissertacii" "ExpertisePage:ExpertisePage:ekspertiza-dissertacii" \
-                   "DefensePage:DefensePage:zashchita-diploma" "RemarksPage:RemarksPage:zamechaniya-k-diplomu"; do
+                   "DefensePage:DefensePage:zashchita-diploma" "RemarksPage:RemarksPage:zamechaniya-k-diplomu" \
+                   "RazboryPage:RazboryPage:landing" "RazborPage:RazborPage:landing"; do
             IFS=: read -r src name source <<< "$t"
             node tools/dc-to-tsx.mjs "design/$src.dc.html" \
               "app/src/components/pages/$name.tsx" "$name" "$source"

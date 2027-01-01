@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '../lib/site-url';
 import { PAGE_DATES } from '../../content/page-dates.generated';
+import { RAZBORY } from '../../content/razbory.generated';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,6 +26,7 @@ const PAGES: { path: string; priority: number }[] = [
   { path: '/ekspertiza-dissertacii', priority: 0.8 },
   { path: '/zashchita-diploma', priority: 0.8 },
   { path: '/zamechaniya-k-diplomu', priority: 0.8 },
+  { path: '/razbory', priority: 0.6 },
   { path: '/tools', priority: 0.6 },
   { path: '/contacts', priority: 0.5 },
   { path: '/offer', priority: 0.3 },
@@ -50,10 +52,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // было. Теперь она есть: `content/page-dates.generated.ts` хранит свёртку
   // макета и дату, которая меняется только вместе со свёрткой. Страница без
   // записи выходит без даты — как прежде.
-  return PAGES.map(({ path, priority }) => ({
+  const pages = PAGES.map(({ path, priority }) => ({
     url: `${base}${path === '/' ? '/' : path}`,
     ...(PAGE_DATES[path] ? { lastModified: PAGE_DATES[path].date } : {}),
-    changeFrequency: priority === 1 ? 'weekly' : 'monthly',
+    changeFrequency: priority === 1 ? 'weekly' as const : 'monthly' as const,
     priority,
   }));
+  // Статьи «Разборов» (Р-1100): дата — дата правки текста статьи.
+  return [...pages, ...RAZBORY.map(({ slug, modified }) => ({
+    url: `${base}/razbory/${slug}`, lastModified: modified, changeFrequency: 'monthly' as const, priority: 0.5,
+  }))];
 }

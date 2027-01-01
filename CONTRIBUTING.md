@@ -39,6 +39,14 @@
 | `design/ExpertisePage.dc.html` | `ExpertisePage.tsx` | `/ekspertiza-dissertacii` |
 | `design/DefensePage.dc.html` | `DefensePage.tsx` | `/zashchita-diploma` |
 | `design/RemarksPage.dc.html` | `RemarksPage.tsx` | `/zamechaniya-k-diplomu` |
+| `design/RazboryPage.dc.html` | `RazboryPage.tsx` | `/razbory` |
+| `design/RazborPage.dc.html` | `RazborPage.tsx` | `/razbory/<статья>` |
+
+Статьи «Разборов» (Р-1100) — не макеты, а тексты `design/razbory/*.md`; обложка
+статьи — `design/assets/razbory/<статья>.webp` и её копия в
+`app/public/assets/razbory/`. После правки текста выполните
+`node tools/razbory.mjs` (его же выполняет `sync-check.sh`): он переписывает
+`app/content/razbory*.generated.ts`.
 
 Обратите внимание на вторую строку: макет называется `MainPage`, компонент —
 `PostgradPage`, а маршрут — `/main`. Это историческое расхождение, менять его
@@ -73,7 +81,9 @@ for t in "StartPage:StartPage:landing" \
          "PredefensePage:PredefensePage:predzashchita-dissertacii" \
          "ExpertisePage:ExpertisePage:ekspertiza-dissertacii" \
          "DefensePage:DefensePage:zashchita-diploma" \
-         "RemarksPage:RemarksPage:zamechaniya-k-diplomu"; do
+         "RemarksPage:RemarksPage:zamechaniya-k-diplomu" \
+         "RazboryPage:RazboryPage:landing" \
+         "RazborPage:RazborPage:landing"; do
   IFS=: read -r src name source <<< "$t"
   node tools/dc-to-tsx.mjs "design/$src.dc.html" \
     "app/src/components/pages/$name.tsx" "$name" "$source"

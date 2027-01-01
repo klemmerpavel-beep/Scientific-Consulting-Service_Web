@@ -157,5 +157,15 @@ export const BREADCRUMBS: Record<string, { name: string; path: string }[]> = {
       "name": "Замечания к диплому",
       "path": "/zamechaniya-k-diplomu"
     }
+  ],
+  "/razbory": [
+    {
+      "name": "Главная",
+      "path": "/"
+    },
+    {
+      "name": "Разборы",
+      "path": "/razbory"
+    }
   ]
 };

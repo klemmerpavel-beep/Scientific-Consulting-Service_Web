@@ -136,9 +136,9 @@ describe('«Студентам»: над заголовком первого э�
 });
 
 describe('«Студентам»: порядок разделов как на выкате № 155 (Р-853)', () => {
-  it('первый экран, команда, состав работ, смета, этапы, кабинет, случаи, «География», вопросы, заявка', () => {
+  it('первый экран, команда, состав работ, смета, этапы, кабинет, случаи, «География», разборы (Р-1100), вопросы, заявка', () => {
     const ids = [...PAGE.matchAll(/<section id="([a-z]+)"/gu)].map((m) => m[1]);
-    assert.deepEqual(ids, ['works', 'services', 'cost', 'route', 'inside', 'tasks', 'geo', 'faq', 'request']);
+    assert.deepEqual(ids, ['works', 'services', 'cost', 'route', 'inside', 'tasks', 'geo', 'razbory', 'faq', 'request']);
     const team = PAGE.indexOf('<section', PAGE.indexOf('</section>', PAGE.indexOf('<section id="works"')));
     assert.match(text(PAGE.slice(team, PAGE.indexOf('</h2>', team))), /Кто сопровождает работу$/u, 'за первым экраном не «Кто сопровождает»');
   });

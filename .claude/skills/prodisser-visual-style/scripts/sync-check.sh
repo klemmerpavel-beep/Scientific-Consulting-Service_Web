@@ -29,7 +29,8 @@ ToolsPage:ToolsPage:tools
 ContactsPage:ContactsPage:contacts
 CandidatePage:CandidatePage:kandidatskaya-dissertaciya NiokrPage:NiokrPage:niokr
 MasterPage:MasterPage:magisterskaya-dissertaciya ArticlePage:ArticlePage:statya-vak NormPage:NormPage:normokontrol PatentPage:PatentPage:patent GrantPage:GrantPage:grant
-PredefensePage:PredefensePage:predzashchita-dissertacii ExpertisePage:ExpertisePage:ekspertiza-dissertacii DefensePage:DefensePage:zashchita-diploma RemarksPage:RemarksPage:zamechaniya-k-diplomu"
+PredefensePage:PredefensePage:predzashchita-dissertacii ExpertisePage:ExpertisePage:ekspertiza-dissertacii DefensePage:DefensePage:zashchita-diploma RemarksPage:RemarksPage:zamechaniya-k-diplomu
+RazboryPage:RazboryPage:landing RazborPage:RazborPage:landing"
 
 declare -A before
 for f in "$PAGES"/*.tsx "$PAGES"/*.ts; do [ -e "$f" ] || continue; before[$f]=$(sha1sum "$f" | cut -c1-40); done
@@ -68,9 +69,12 @@ fi
 # Данные для поиска, выведенные из макетов (Р-1010): дата правки
 # страницы для sitemap.xml и вопросы раздела «Вопросы» для разметки FAQPage.
 # После переноса — обновить; при сверке — убедиться, что обновлены.
+# Статьи «Разборов» (Р-1100) — из design/razbory.
 if [ $CHECK -eq 1 ]; then
+  node tools/razbory.mjs --check || status=1
   node tools/seo-sync.mjs --check || status=1
 else
+  node tools/razbory.mjs || status=1
   node tools/seo-sync.mjs || status=1
 fi
 
