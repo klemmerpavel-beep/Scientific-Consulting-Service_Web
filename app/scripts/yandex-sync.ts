@@ -21,7 +21,7 @@ import { prisma } from '../src/lib/db.ts';
 import type { Actor } from '../src/lib/cabinet/access.ts';
 import { record } from '../src/lib/cabinet/audit.ts';
 import { sha256, storage } from '../src/lib/cabinet/storage.ts';
-import { YandexDisk } from '../src/lib/disk/webdav.ts';
+import { accountRefused, YandexDisk } from '../src/lib/disk/webdav.ts';
 import { formatManifest, parseManifest, planSync, type MirrorEntry } from '../src/lib/disk/plan.ts';
 import { tablePath } from '../src/lib/disk/paths.ts';
 import {
@@ -153,6 +153,7 @@ async function main(): Promise<number> {
       await disk.put(item.path, body);
       done.push(item);
     } catch (e) {
+      if (accountRefused(e)) throw e;
       failed += 1;
       say(`ОШИБКА: не ушло «${item.path}»: ${String(e).slice(0, 200)}`);
     }
@@ -162,6 +163,7 @@ async function main(): Promise<number> {
     try {
       await disk.remove(path);
     } catch (e) {
+      if (accountRefused(e)) throw e;
       failed += 1;
       say(`ОШИБКА: не удалено «${path}»: ${String(e).slice(0, 200)}`);
       // Строка остаётся в описи: иначе следующий прогон решит, что файла на
@@ -198,6 +200,11 @@ async function main(): Promise<number> {
 
 try {
   process.exitCode = await main();
+} catch (error) {
+  // Причина — одной строкой с отметкой времени, как у моста книги: отчёт
+  // цепочки берёт из неё код ответа Диска (решения Р-274, Р-1096).
+  say(`ОШИБКА: выгрузка прервана: ${String(error).replace(/\s+/gu, ' ').slice(0, 400)}`);
+  process.exitCode = 1;
 } finally {
   await prisma.$disconnect();
 }
