@@ -31,7 +31,7 @@ const ROUTES = {
   './business.html': '/business', './offer.html': '/offer',
   './privacy.html': '/privacy', './consent.html': '/consent',
   './cabinet.html': '/cabinet', './experts.html': '/experts',
-  './tools.html': '/tools', './contacts.html': '/contacts',
+  './tools.html': '/tools', './razbory.html': '/razbory', './proverka-oformleniya.html': '/proverka-oformleniya', './contacts.html': '/contacts',
   './kandidatskaya-dissertaciya.html': '/kandidatskaya-dissertaciya', './niokr.html': '/niokr',
   './magisterskaya-dissertaciya.html': '/magisterskaya-dissertaciya', './statya-vak.html': '/statya-vak', './normokontrol.html': '/normokontrol', './patent.html': '/patent', './grant.html': '/grant',
   './predzashchita-dissertacii.html': '/predzashchita-dissertacii', './ekspertiza-dissertacii.html': '/ekspertiza-dissertacii', './zashchita-diploma.html': '/zashchita-diploma', './zamechaniya-k-diplomu.html': '/zamechaniya-k-diplomu',
@@ -299,6 +299,28 @@ function convert(html, ctx) {
       i = close;
       continue;
     }
+    // Выбор времени консультации (Р-1099): дни считает компонент в браузере.
+    if (tag === 'consult-time') {
+      out += '<ConsultTime />';
+      const end = /^\s*<\/consult-time>/.exec(html.slice(i));
+      if (end) i += end[0].length;
+      continue;
+    }
+    // «Разборы» (Р-1100): карточки статей направления и место текста статьи —
+    // его даёт серверный маршрут, в сценарий страницы тексты не попадают.
+    if (tag === 'razbor-cards') {
+      const a = Object.fromEntries(parseAttrs(attrsSrc));
+      out += `<RazborCards group=${JSON.stringify(a.group || '')} />`;
+      const end = /^\s*<\/razbor-cards>/.exec(html.slice(i));
+      if (end) i += end[0].length;
+      continue;
+    }
+    if (tag === 'razbor-body') {
+      out += '{this.props.children}';
+      const end = /^\s*<\/razbor-body>/.exec(html.slice(i));
+      if (end) i += end[0].length;
+      continue;
+    }
     if (tag === 'dc-import') {
       problems.push(`${ctx}: <dc-import> требует ручного переноса: ${tagSrc.slice(0, 90)}`);
       i = html.indexOf('</dc-import>', i);
@@ -418,7 +440,7 @@ const file = `// @ts-nocheck — логика перенесена из маке
 import React from 'react';
 import { submitLead } from '../../lib/submit-lead';
 import PhotoSlot from '../PhotoSlot';
-import { ABOVE_THE_FOLD } from '../photos';
+${jsx.includes('<ConsultTime') ? "import ConsultTime from '../ConsultTime';\n" : ''}${jsx.includes('<RazborCards') ? "import RazborCards from '../RazborCards';\n" : ''}import { ABOVE_THE_FOLD } from '../photos';
 
 /** Текст благодарности по обработчику формы заявки — из макета (Р-406). */
 const LEAD_THANKS: Record<string, string> = ${JSON.stringify(leadThanks, null, 2)};

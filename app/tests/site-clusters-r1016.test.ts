@@ -97,7 +97,7 @@ const withoutForm = (html: string) => html.replace(/<form[\s\S]*?<\/form>/gu, ' 
 
 /** Макет страницы по имени файла в ссылке: `./main.html` → `MainPage`. */
 const LAYOUT_OF: Record<string, string> = {
-  index: 'StartPage', main: 'MainPage', students: 'StudentsPage', business: 'BusinessPage', tools: 'ToolsPage',
+  index: 'StartPage', main: 'MainPage', students: 'StudentsPage', business: 'BusinessPage', tools: 'ToolsPage', 'proverka-oformleniya': 'CheckPage',
   ...Object.fromEntries(CLUSTERS.map((c) => [c.route, c.design])),
 };
 
@@ -303,9 +303,9 @@ describe('навигационная цепочка посадочных и ра
   const { BREADCRUMBS } = await import('../content/breadcrumbs.generated.ts');
   const PARENT_NAME: Record<string, string> = { main: 'Аспирантам', students: 'Студентам', business: 'Компаниям' };
 
-  it('порождённый файл совпадает с цепочками макетов; запись есть у каждой посадочной и только у них', () => {
+  it('порождённый файл совпадает с цепочками макетов; запись есть у каждой посадочной и у «Разборов» (Р-1100)', () => {
     assert.equal(read('app', 'content', 'breadcrumbs.generated.ts'), sync.renderCrumbs(sync.collectCrumbs()));
-    assert.deepEqual(Object.keys(BREADCRUMBS).sort(), CLUSTERS.map((c) => `/${c.route}`).sort());
+    assert.deepEqual(Object.keys(BREADCRUMBS).sort(), [...CLUSTERS.map((c) => `/${c.route}`), '/razbory'].sort());
   });
 
   for (const c of CLUSTERS) {

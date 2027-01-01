@@ -14,8 +14,11 @@ import { siteUrl } from '../lib/site-url';
  * Адреса звеньев абсолютные; без известного адреса сайта и в витрине
  * разметки нет — как у разметки организации.
  */
-export default function BreadcrumbSchema({ page }: { page: string }) {
-  const trail = BREADCRUMBS[page];
+type Trail = { name: string; path: string }[];
+
+/** `trail` передают статьи «Разборов» (Р-1100): их цепочку задаёт маршрут, а не макет. */
+export default function BreadcrumbSchema(props: { page: string } | { trail: Trail }) {
+  const trail = 'trail' in props ? props.trail : BREADCRUMBS[props.page];
   const url = siteUrl();
   if (!trail?.length || !url || process.env.NEXT_PUBLIC_PREVIEW === '1') return null;
 

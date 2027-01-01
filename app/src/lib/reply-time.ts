@@ -80,6 +80,7 @@ export const PREPARE_BY_PAGE: Readonly<Record<string, PrepareCode>> = {
   '': 'consulting',
   contacts: 'consulting',
   tools: 'consulting',
+  'proverka-oformleniya': 'consulting',
   patent: 'consulting',
   grant: 'consulting',
 };

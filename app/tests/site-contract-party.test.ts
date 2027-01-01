@@ -28,6 +28,7 @@ const CONTENT = [
   { design: 'ExpertsPage', code: 'ExpertsPage' },
   { design: 'NotFoundPage', code: 'NotFoundPage' },
   { design: 'ToolsPage', code: 'ToolsPage' },
+  { design: 'CheckPage', code: 'CheckPage' },
 ] as const;
 
 /** Источник без текста согласия анкеты «Экспертам» — абзаца с «даю согласие ООО „РУСДРОН“». */

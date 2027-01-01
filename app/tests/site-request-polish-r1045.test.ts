@@ -21,7 +21,7 @@ const ROOT = path.join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(path.join(ROOT, ...parts), 'utf8');
 
 const LANDINGS = ['CandidatePage', 'ArticlePage', 'NormPage', 'PredefensePage', 'ExpertisePage', 'MasterPage', 'DefensePage', 'RemarksPage', 'NiokrPage', 'PatentPage', 'GrantPage'] as const;
-const PAGES = [...LANDINGS, 'ContactsPage', 'ToolsPage'] as const;
+const PAGES = [...LANDINGS, 'ContactsPage', 'ToolsPage', 'CheckPage'] as const;
 
 /** Раздел `#request` без комментариев и без формы с блоком благодарности при ней (их сверяет с образцом тест Р-1046). */
 function sectionText(html: string): string {

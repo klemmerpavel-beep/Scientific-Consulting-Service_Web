@@ -2,6 +2,7 @@
 
 // Из `lead-messages`, а не из `lead-schema`: схема заявки на zod браузеру не
 // нужна, а импорт оттуда клал библиотеку в сборку каждой страницы (Р-1019).
+import { callLine } from './consult-time';
 import { FIELD_LABELS, RATE_LIMIT_MESSAGE } from './lead-messages';
 
 /**
@@ -93,7 +94,8 @@ function collect(form: HTMLFormElement, source: string, formName: string) {
     need: str('need'),
     deadline: str('deadline') ?? str('term'),
     direction: str('direction'),
-    message: str('message'),
+    // Пожелание о времени консультации — строкой сообщения (Р-1099).
+    message: [str('message'), callLine(str('call_day'), str('call_slot'))].filter(Boolean).join('\n') || undefined,
     consent: data.get('consent') !== null,
     terms: data.get('terms') !== null,
     marketing: data.get('marketing') !== null,

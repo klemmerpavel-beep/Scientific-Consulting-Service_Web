@@ -162,11 +162,11 @@ describe('«Шесть случаев»: текст и границы блока
     // случаями» — «География» (Р-849), за ней — «Вопросы».
     const next = html.slice(here + section.length);
     assert.match(next, /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="geo"/u, 'за #tasks не «География»');
-    assert.match(html.slice(html.indexOf('</section>', html.indexOf('<section id="geo"')) + 10), /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="faq"/u, 'за «Географией» не «Вопросы»');
+    assert.match(html.slice(html.indexOf('</section>', html.indexOf('<section id="geo"')) + 10), /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="razbory"/u, "за «Географией» не «Разборы» (Р-1100)");
     const works = html.indexOf('<section id="works"');
     const team = html.indexOf('<section', html.indexOf('</section>', works));
     assert.match(plain(html.slice(team, html.indexOf('</h2>', team))), /Кто сопровождает работу$/u, 'за первым экраном снова «Кто сопровождает», как до Р-805');
-    const order = ['id="inside"', 'id="tasks"', 'id="faq"'].map((id) => tsx.indexOf(id));
+    const order = ['id="inside"', 'id="tasks"', 'id="razbory"', 'id="faq"'].map((id) => tsx.indexOf(id));
     assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], 'в компоненте порядок разделов не перенесён');
   });
 

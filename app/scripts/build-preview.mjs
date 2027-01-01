@@ -115,7 +115,8 @@ function prefixInternalLinks() {
 
   // Кабинета в витрине нет (см. список убираемого выше), поэтому его нет и
   // здесь: ссылка на него с посадочной ведёт в «страницу не найдена» стенда.
-  const routes = ['main', 'students', 'business', 'offer', 'privacy', 'consent', 'experts', 'tools', 'contacts', 'kandidatskaya-dissertaciya', 'niokr', 'magisterskaya-dissertaciya', 'statya-vak', 'normokontrol', 'patent', 'grant', 'predzashchita-dissertacii', 'ekspertiza-dissertacii', 'zashchita-diploma', 'zamechaniya-k-diplomu'];
+  const routes = ['main', 'students', 'business', 'offer', 'privacy', 'consent', 'experts', 'tools', 'proverka-oformleniya', 'contacts', 'kandidatskaya-dissertaciya', 'niokr', 'magisterskaya-dissertaciya', 'statya-vak', 'normokontrol', 'patent', 'grant', 'predzashchita-dissertacii', 'ekspertiza-dissertacii', 'zashchita-diploma', 'zamechaniya-k-diplomu',
+    'razbory', ...readdirSync('public/assets/razbory').map((name) => `razbory/${name.replace(/\.webp$/u, '')}`)];
   const rules = [
     ...routes.flatMap((r) => [
       // Ссылка с якорем идёт первой: правило без якоря ищет закрывающую
@@ -134,6 +135,9 @@ function prefixInternalLinks() {
     // `./assets/…`. На странице с завершающей косой чертой такая ссылка
     // отсчитывается от самой страницы, а не от корня, и файл не находится.
     ['./assets/', `${basePath}/assets/`],
+    // «Разборы» (Р-1100) лежат на уровень глубже, и адреса в них от корня.
+    ...['"', "'", '(', '`'].map((q) => [`${q}/assets/`, `${q}${basePath}/assets/`]),
+    ['`/razbory/', `\`${basePath}/razbory/`],
   ];
 
   let touched = 0;
