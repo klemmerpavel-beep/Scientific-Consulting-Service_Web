@@ -21,7 +21,8 @@ import { prisma } from '../src/lib/db.ts';
 import type { Actor } from '../src/lib/cabinet/access.ts';
 import { record } from '../src/lib/cabinet/audit.ts';
 import { sha256, storage } from '../src/lib/cabinet/storage.ts';
-import { accountRefused, YandexDisk } from '../src/lib/disk/webdav.ts';
+import { diskFromEnv } from '../src/lib/disk/client.ts';
+import { accountRefused } from '../src/lib/disk/webdav.ts';
 import { formatManifest, parseManifest, planSync, type MirrorEntry } from '../src/lib/disk/plan.ts';
 import { tablePath } from '../src/lib/disk/paths.ts';
 import {
@@ -42,10 +43,6 @@ import { anonymize } from '../src/lib/disk/sheet.ts';
 const MANIFEST = '.opis-zerkala.tsv';
 
 const dry = process.argv.includes('--dry');
-const user = process.env.YANDEX_DISK_USER?.trim() ?? '';
-const password = process.env.YANDEX_DISK_PASSWORD?.trim() ?? '';
-const folder = process.env.YANDEX_DISK_FOLDER?.trim() || 'ProDisser';
-const base = process.env.YANDEX_DISK_WEBDAV?.trim() || 'https://webdav.yandex.ru';
 /**
  * `tables` — только таблицы, `all` — ещё и файлы материалов, `anon` —
  * только таблицы и без персональных данных: для проверки связки на
@@ -56,12 +53,12 @@ const anon = scope === 'anon';
 
 const say = (text: string) => console.log(`${new Date().toISOString()} ${text}`);
 
-if (user.length === 0 || password.length === 0) {
-  say('выгрузка на Диск выключена: YANDEX_DISK_USER или YANDEX_DISK_PASSWORD не задан');
+const access = diskFromEnv(process.env);
+if (access === null) {
+  say('выгрузка на Диск выключена: не задан YANDEX_DISK_TOKEN либо YANDEX_DISK_USER и YANDEX_DISK_PASSWORD');
   process.exit(0);
 }
-
-const disk = new YandexDisk({ base, user, password, folder });
+const disk = access;
 
 /**
  * Итоги по годам считает модуль кабинета, и ему нужно действующее лицо с

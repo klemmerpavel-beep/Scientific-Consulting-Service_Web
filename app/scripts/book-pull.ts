@@ -34,31 +34,27 @@ import { createHash } from 'node:crypto';
 import { prisma } from '../src/lib/db.ts';
 import type { Actor } from '../src/lib/cabinet/access.ts';
 import { record } from '../src/lib/cabinet/audit.ts';
-import { YandexDisk } from '../src/lib/disk/webdav.ts';
+import { diskFromEnv } from '../src/lib/disk/client.ts';
 import { applyBatch, previewBook } from '../src/lib/cabinet/import/apply.ts';
 
 const dry = process.argv.includes('--dry');
 /** Разобрать книгу, даже если файл не менялся: после смены правил переноса (Р-273). */
 const force = process.argv.includes('--force');
-const user = process.env.YANDEX_DISK_USER?.trim() ?? '';
-const password = process.env.YANDEX_DISK_PASSWORD?.trim() ?? '';
-const folder = process.env.YANDEX_DISK_FOLDER?.trim() || 'ProDisser';
-const base = process.env.YANDEX_DISK_WEBDAV?.trim() || 'https://webdav.yandex.ru';
 /** Путь книги внутри папки практики на Диске. Пусто — мост выключен. */
 const bookPath = process.env.BOOK_PULL_PATH?.trim() ?? '';
 
 const say = (text: string) => console.log(`${new Date().toISOString()} ${text}`);
 
-if (user.length === 0 || password.length === 0) {
-  say('мост «Диск → база» выключен: YANDEX_DISK_USER или YANDEX_DISK_PASSWORD не задан');
+const access = diskFromEnv(process.env);
+if (access === null) {
+  say('мост «Диск → база» выключен: не задан YANDEX_DISK_TOKEN либо YANDEX_DISK_USER и YANDEX_DISK_PASSWORD');
   process.exit(0);
 }
+const disk = access;
 if (bookPath.length === 0) {
   say('мост «Диск → база» выключен: BOOK_PULL_PATH не задан');
   process.exit(0);
 }
-
-const disk = new YandexDisk({ base, user, password, folder });
 
 /**
  * Действующее лицо берётся настоящее — руководитель практики из базы, а не

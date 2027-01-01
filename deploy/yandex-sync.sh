@@ -40,8 +40,9 @@ read_env() {
     | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'$/\1/"
 }
 
-if [ -z "$(read_env YANDEX_DISK_USER)" ] || [ -z "$(read_env YANDEX_DISK_PASSWORD)" ]; then
-  say "зеркало на Диске выключено: YANDEX_DISK_USER или YANDEX_DISK_PASSWORD не задан в deploy/.env"
+if [ -z "$(read_env YANDEX_DISK_TOKEN)" ] \
+  && { [ -z "$(read_env YANDEX_DISK_USER)" ] || [ -z "$(read_env YANDEX_DISK_PASSWORD)" ]; }; then
+  say "зеркало на Диске выключено: в deploy/.env не задан YANDEX_DISK_TOKEN либо YANDEX_DISK_USER и YANDEX_DISK_PASSWORD"
   exit 0
 fi
 
