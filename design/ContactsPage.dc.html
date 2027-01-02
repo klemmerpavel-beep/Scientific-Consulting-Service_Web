@@ -40,12 +40,37 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @keyframes pd-appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 [role="status"],[role="alert"]{animation:pd-appear 220ms cubic-bezier(.2,0,.2,1)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
- /* Контакты (Р-1015, три блока — Р-1074): первый экран — текст и форма в две колонки; роли — четыре в ряд, на планшете по две, на телефоне столбцом; «Связаться напрямую» — плитки 2 × 2 и реквизиты слева, карта справа; до 1024 px — столбцом. */
-.ct-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ct-team{grid-template-columns:repeat(4,minmax(0,1fr))}.ct-reach{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-.ct-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ct-dl{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px 20px}
-@media (max-width:1024px){.ct-hero,.ct-reach{grid-template-columns:minmax(0,1fr)}.ct-team{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.ct-grid,.ct-team{grid-template-columns:minmax(0,1fr)}.ct-dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.ct-dl dd{margin-bottom:10px!important}.ct-sub{text-align:left!important;margin-left:0!important}.ct-role{flex-direction:row!important}.ct-rolefig{flex:0 0 104px;height:auto!important;min-height:132px}.ct-rolefig img{height:124px!important}}
-@media (max-width:480px){.ct-form{padding:20px 16px 16px!important}.ct-geo-card{padding:16px 14px 14px!important}.ct-geo-chip{font-size:12px!important;padding:2px 7px!important}}
+/* Контакты (Р-1015, три блока — Р-1074, облик — Р-1104): первый экран по образцу «Экспертам» — по центру, под ним карточка заявки в две колонки и три плашки условий; роли — фигуры без фона, карточка закрывает низ фигуры; связь — четыре плитки в ряд, ниже реквизиты и карта в сетке «Географии» (Р-891). */
+.ct-form{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:10px}.ct-terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ct-team{grid-template-columns:repeat(4,minmax(0,1fr))}.ct-fig{display:block;height:288px;width:auto;margin:0 auto -62px;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(20,22,28,.16))}.ct-rolecard{position:relative;z-index:1;flex:1 1 auto}
+.ct-geo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.676fr)}.ct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.ct-dl{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);margin:0}.ct-dl>*{padding:10px 0;border-top:1px solid var(--pd-divider)}.ct-dl dt{padding-right:16px}
+@media (max-width:1199px){.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1024px){.ct-geo{grid-template-columns:minmax(0,1fr)}.ct-team{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px!important}}
+@media (max-width:860px){.ct-form,.ct-terms{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.ct-grid,.ct-team{grid-template-columns:minmax(0,1fr)}.ct-sub{text-align:left!important;margin-left:0!important}.ct-fig{height:250px;margin-bottom:-54px}}
+@media (max-width:480px){.ct-form{padding:6px!important}.ct-formbody{padding:16px 10px 14px!important}.ct-formside{padding:20px 16px!important}.ct-geo-card{padding:16px 14px 14px!important}.ct-geo-chip{font-size:12px!important;padding:2px 7px!important}}
+@media (max-width:1199px){.ct-node{display:none!important}}
+@keyframes ct-swing-hero{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+@keyframes ct-swing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes ct-breathe{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.06)}}
+@keyframes ct-float{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.ct-orb{transform-origin:51.5625% 51.7241%;animation:ct-swing 46s ease-in-out -23s infinite alternate}
+.ct-orb-b{animation-duration:58s;animation-delay:-29s;animation-direction:alternate-reverse}
+.ct-orb-hero{animation-name:ct-swing-hero;animation-duration:34s;animation-delay:-17s}
+.ct-orb-hero.ct-orb-b{animation-duration:42s;animation-delay:-21s}
+.ct-glow{animation:ct-breathe 13s ease-in-out infinite alternate}
+.ct-glow:nth-of-type(odd){animation-delay:-6.5s}
+.ct-node{animation:ct-float 5.5s ease-in-out infinite alternate}
+.ct-node:nth-of-type(2){animation-delay:-1.4s}.ct-node:nth-of-type(3){animation-delay:-2.8s}.ct-node:nth-of-type(4){animation-delay:-4.2s}
+.ct-term .ct-term-k,.ct-term .ct-term-t,.ct-term .ct-term-d,.ct-term .ct-term-l{transition:color 180ms cubic-bezier(.2,0,.2,1)}
+.ct-term .ct-term-a{transition:background 180ms cubic-bezier(.2,0,.2,1)}
+.ct-term:hover,.ct-term:focus-visible{background:var(--pd-accent-deep)!important;transform:translateY(-5px);box-shadow:0 12px 24px rgba(13,43,82,.28)}
+.ct-term:active{background:var(--pd-accent-active)!important;transform:none}
+.ct-term:hover .ct-term-t,.ct-term:focus-visible .ct-term-t,.ct-term:active .ct-term-t{color:var(--pd-ink-inverse)!important}
+.ct-term:hover .ct-term-d,.ct-term:focus-visible .ct-term-d,.ct-term:active .ct-term-d{color:var(--pd-accent-mark)!important}
+.ct-term:hover .ct-term-k,.ct-term:focus-visible .ct-term-k,.ct-term:active .ct-term-k,.ct-term:hover .ct-term-l,.ct-term:focus-visible .ct-term-l,.ct-term:active .ct-term-l{color:var(--pd-accent-tint)!important}
+.ct-term:hover .ct-term-a,.ct-term:focus-visible .ct-term-a,.ct-term:active .ct-term-a{background:var(--pd-accent-tint)!important}
+@media (prefers-reduced-motion:reduce){.ct-term,.ct-term:hover,.ct-term:focus-visible{transform:none!important}}
 @keyframes ct-geo-pulse{from{opacity:.9;transform:scale(.8)}to{opacity:.25;transform:scale(1.25)}}
 .ct-geo-pulse{transform-box:fill-box;transform-origin:center;animation:ct-geo-pulse 3.2s ease-in-out infinite alternate}
 .ct-geo-pulse-b{animation-delay:-1.6s}
@@ -53,9 +78,44 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 @media (max-width:768px){.pd-bform>div:not([role]){flex:1 1 100%}}
 .pd-topline{position:relative;z-index:5;box-sizing:border-box;max-width:1220px;min-height:44px;margin:0 auto;padding:0 30px;display:flex;align-items:center;justify-content:flex-end;gap:20px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;color:var(--pd-ink-muted)}.pd-topline a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--pd-ink);text-decoration:none;white-space:nowrap;transition:color 180ms cubic-bezier(.2,0,.2,1)}.pd-topline a:hover{color:var(--pd-accent)}.pd-topline+header{padding-top:4px!important}@media (max-width:560px){.pd-topline{justify-content:space-between}.pd-topline-hours{display:none}}@media (max-width:480px){.pd-topline{padding:0 20px}}@media print{.pd-topline{display:none}}
 @media (max-width:430px){header.doc-head{gap:8px!important}header.doc-head .pd-cabinet{padding:0 8px!important;margin-right:-8px;font-size:14px!important}}
+.pd-lift{transition:transform 220ms cubic-bezier(.2,0,.2,1),box-shadow 220ms cubic-bezier(.2,0,.2,1),background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),opacity 460ms cubic-bezier(.2,0,.2,1)!important}
+.pd-lift:hover,.pd-lift:focus-visible{transform:translateY(-5px)!important;box-shadow:0 10px 20px rgba(20,22,28,.09)!important}
+@media (prefers-reduced-motion:reduce){html .pd-lift{transition:none!important}html .pd-lift:hover,html .pd-lift:focus-visible{transform:none!important}}
 </style>
 </helmet>
-<div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased">
+<div style="position:relative;background:var(--pd-ink-inverse);color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip">
+<!-- Р-1104: фон первого экрана «Экспертам» (Р-620, Р-624): точечное поле, кольца, пятна света и четыре объёмных узла; узлы — от 1200 px. Изменяет Р-888 для этой страницы. -->
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:0;pointer-events:none">
+<div style="position:absolute;left:0;right:0;top:0;height:1326px;background-image:radial-gradient(var(--pd-art-dot) 1px,transparent 1.2px);background-size:34px 34px;opacity:.4;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 46%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 46%,transparent 100%)"></div>
+<div class="ct-glow" style="position:absolute;left:calc(50% + 270px);top:104px;width:680px;height:680px;border-radius:50%;background:radial-gradient(closest-side,rgba(216,228,243,0.45),rgba(216,228,243,0))"></div>
+<div class="ct-glow" style="position:absolute;left:calc(50% - 910px);top:225px;width:600px;height:600px;border-radius:50%;background:radial-gradient(closest-side,rgba(216,228,243,0.4),rgba(216,228,243,0))"></div>
+<svg class="ct-orb ct-orb-hero" viewBox="0 0 640 580" width="1000" height="906" fill="none" style="position:absolute;left:calc(50% + 94px);top:-25px">
+<g stroke="#D9E1EC" stroke-width="1"><ellipse cx="330" cy="300" rx="120" ry="120"></ellipse><ellipse cx="330" cy="300" rx="196" ry="196"></ellipse></g>
+<ellipse cx="330" cy="300" rx="262" ry="262" stroke="#EDF2F8" stroke-width="1" stroke-dasharray="4 6"></ellipse>
+<circle cx="450" cy="300" r="6" fill="#D8E4F3"></circle>
+<circle cx="469" cy="459" r="4" fill="#14417A"></circle>
+</svg>
+<svg class="ct-orb ct-orb-hero ct-orb-b" viewBox="0 0 640 580" width="800" height="725" fill="none" style="position:absolute;left:calc(50% - 1022px);top:150px">
+<g stroke="#D9E1EC" stroke-width="1"><ellipse cx="330" cy="300" rx="120" ry="120"></ellipse><ellipse cx="330" cy="300" rx="196" ry="196"></ellipse></g>
+<ellipse cx="330" cy="300" rx="262" ry="262" stroke="#EDF2F8" stroke-width="1" stroke-dasharray="4 6"></ellipse>
+<circle cx="210" cy="300" r="5" fill="#D3DEEC"></circle>
+<circle cx="260" cy="483" r="4" fill="#B4C9E5"></circle>
+</svg>
+<span class="ct-node" style="position:absolute;left:calc(50% - 430px);top:190px;width:96px;height:96px;margin:-48px 0 0 -48px;display:block"><img src="./assets/art/ex-3d-envelope.webp" alt="" width="96" height="96" decoding="async" style="display:block;width:100%;height:100%"></span>
+<span class="ct-node" style="position:absolute;left:calc(50% + 420px);top:170px;width:96px;height:96px;margin:-48px 0 0 -48px;display:block"><img src="./assets/art/pd-3d-bubbles.webp" alt="" width="96" height="96" decoding="async" style="display:block;width:100%;height:100%"></span>
+<span class="ct-node" style="position:absolute;left:calc(50% - 500px);top:400px;width:96px;height:96px;margin:-48px 0 0 -48px;display:block"><img src="./assets/art/pd-3d-calendar.webp" alt="" width="96" height="96" decoding="async" style="display:block;width:100%;height:100%"></span>
+<span class="ct-node" style="position:absolute;left:calc(50% + 500px);top:390px;width:96px;height:96px;margin:-48px 0 0 -48px;display:block"><img src="./assets/art/pd-3d-phone.webp" alt="" width="96" height="96" decoding="async" style="display:block;width:100%;height:100%"></span>
+<div class="ct-glow" style="position:absolute;left:calc(50% - 1000px);top:1080px;width:680px;height:680px;border-radius:50%;background:radial-gradient(closest-side,rgba(216,228,243,0.5),rgba(216,228,243,0))"></div>
+<svg class="ct-orb" viewBox="0 0 640 580" width="896" height="812" fill="none" style="position:absolute;left:calc(50% - 1142px);top:1000px">
+<g stroke="#E3E9F1" stroke-width="1"><ellipse cx="330" cy="300" rx="120" ry="120"></ellipse><ellipse cx="330" cy="300" rx="196" ry="196"></ellipse></g>
+<ellipse cx="330" cy="300" rx="262" ry="262" stroke="#EFF1F4" stroke-width="1" stroke-dasharray="4 6"></ellipse>
+</svg>
+<div class="ct-glow" style="position:absolute;left:calc(50% + 360px);top:1620px;width:680px;height:680px;border-radius:50%;background:radial-gradient(closest-side,rgba(216,228,243,0.5),rgba(216,228,243,0))"></div>
+<svg class="ct-orb ct-orb-b" viewBox="0 0 640 580" width="896" height="812" fill="none" style="position:absolute;left:calc(50% + 238px);top:1540px">
+<g stroke="#E3E9F1" stroke-width="1"><ellipse cx="330" cy="300" rx="120" ry="120"></ellipse><ellipse cx="330" cy="300" rx="196" ry="196"></ellipse></g>
+<ellipse cx="330" cy="300" rx="262" ry="262" stroke="#EFF1F4" stroke-width="1" stroke-dasharray="4 6"></ellipse>
+</svg>
+</div>
 <a class="pd-skip" href="#main">Перейти к содержанию</a>
 
 <!-- Р-1076: телефон и Telegram над шапкой; те же номер и ссылка, что в окне «Связаться» (Р-1056). -->
@@ -64,27 +124,26 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <a href="tel:+74954564323">+7 495 456 43 23</a>
 <a href="https://t.me/PavelKlemmer" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
 </nav>
-<header class="doc-head doc-pad" style="max-width:1220px;margin:0 auto;padding:24px 30px 0;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+<header class="doc-head doc-pad" style="position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:24px 30px 0;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
 <a href="./index.html" aria-label="ProDisser — на главную" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;margin:-6px -10px;border-radius:10px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:27px;line-height:1.24;font-weight:600;letter-spacing:.005em;transition:background 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:rgba(180,201,229,.34)"><span style="color:var(--pd-accent)">PRO</span><span style="color:var(--pd-ink)">DISSER</span></a>
 <a href="./cabinet.html" class="pd-cabinet" style="appearance:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;background:transparent;border:1px solid transparent;color:var(--pd-ink);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:15px;font-weight:600;padding:0 22px;border-radius:999px;transition:border-color 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-ink)" style-active="transform:scale(.97)">Личный кабинет</a>
 </header>
 
-<!-- Р-1074 (замечание владельца 19.12.2026, п. 15: «не более 3 блоков»): страница из трёх блоков — первый экран с формой заявки (форма Р-1046 перенесена сюда, поля и согласия прежние), «Кто отвечает» с четырьмя ролями и «Связаться напрямую» с плитками связи, реквизитами и картой. Реквизиты остаются на этой странице и в её подвале (Р-404 касается подвалов содержательных страниц). -->
-<div class="doc-pad ct-hero" role="region" aria-labelledby="doc-title" style="max-width:1220px;margin:0 auto;padding:40px 30px 0;display:grid;gap:40px;align-items:start">
-<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Контакты</span>
-<h1 id="doc-title" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(30px,3.4vw,46px);line-height:1.24;font-weight:500;letter-spacing:-.015em;color:var(--pd-ink);max-width:18ch">Контакты ProDisser</h1>
-<p style="margin:0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:52ch">Менеджер проекта отвечает на заявки, звонки и письма в рабочее время: Пн⁠—⁠Пт 10:00⁠—⁠19:00. Работаем с авторами и компаниями по всей России, ход работы виден в личном кабинете.</p>
-<ul style="list-style:none;margin:8px 0 0;padding:0;border-bottom:1px solid var(--pd-divider);max-width:52ch">
-<li style="display:flex;align-items:baseline;gap:14px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.5;font-weight:600;letter-spacing:.02em;color:var(--pd-accent);flex:0 0 132px">Ответ на заявку</span><span style="font-size:15px;line-height:1.5;color:var(--pd-ink-secondary)">в течение рабочего дня</span></li>
-<li style="display:flex;align-items:baseline;gap:14px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.5;font-weight:600;letter-spacing:.02em;color:var(--pd-accent);flex:0 0 132px">Команды практики</span><span style="font-size:15px;line-height:1.5;color:var(--pd-ink-secondary)">Москва и Санкт-Петербург</span></li>
-<li style="display:flex;align-items:baseline;gap:14px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:1.5;font-weight:600;letter-spacing:.02em;color:var(--pd-accent);flex:0 0 132px">Формат работы</span><span style="font-size:15px;line-height:1.5;color:var(--pd-ink-secondary)">дистанционно: этапы и материалы в кабинете</span></li>
-</ul>
+<!-- Р-1104 (замечание владельца 02.01.2027: «оформить как на странице экспертов»): первый экран по образцу «Экспертам» — плашка коллектива, заголовок по центру с подсветкой, абзац, карточка заявки во всю ширину и три плашки условий. Три блока страницы (Р-1074), поля формы и согласия (Р-1046), реквизиты (Р-1015) — прежние. -->
+<div class="doc-pad" role="region" aria-labelledby="doc-title" style="position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:clamp(40px,5vw,76px) 30px 0">
+<div style="max-width:880px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center">
+<span style="display:inline-flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05)"><span style="display:inline-flex"><img src="./assets/avatars/ph-curator.webp" alt="" aria-hidden="true" width="32" height="32" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--pd-ink-inverse);margin-left:0;background:var(--pd-accent-mark)"><img src="./assets/avatars/ph-expert.webp" alt="" aria-hidden="true" width="32" height="32" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--pd-ink-inverse);margin-left:-10px;background:var(--pd-accent-mark)"><img src="./assets/avatars/ph-editor.webp" alt="" aria-hidden="true" width="32" height="32" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--pd-ink-inverse);margin-left:-10px;background:var(--pd-accent-mark)"></span><span style="font-size:14px;line-height:1.4;color:var(--pd-ink-secondary)"><b style="font-weight:600;color:var(--pd-ink)">Научный коллектив</b> с 2016 года</span></span>
+<h1 id="doc-title" style="margin:28px 0 0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(28px,3.8vw,54px);line-height:1.36;font-weight:500;letter-spacing:-.015em;color:var(--pd-ink)">Контакты <span style="background:var(--pd-accent-mark);border-radius:6px;padding:2px 0;box-shadow:-.1em 0 0 var(--pd-accent-mark),.1em 0 0 var(--pd-accent-mark);mix-blend-mode:multiply;white-space:nowrap"><span style="position:relative">ProDisser</span></span></h1>
+<p style="margin:24px 0 0;font-size:17px;line-height:1.6;color:var(--pd-ink-secondary);max-width:62ch">Менеджер проекта отвечает на заявки, звонки и письма в рабочее время: Пн⁠—⁠Пт 10:00⁠—⁠19:00. Работаем с авторами и компаниями по всей России, ход работы виден в личном кабинете.</p>
 </div>
-<section id="request" aria-labelledby="ct-request" class="ct-form" style="scroll-margin-top:24px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:24px 24px 20px;min-width:0">
-<h2 id="ct-request" style="margin:0 0 12px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--pd-ink)">Заявка на первичную консультацию</h2>
-<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:var(--pd-ink)">Консультация не оплачивается: назовём объём работ, сроки и порядок сметы до согласования Задания.</p>
-<form class="pd-bform" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center" onSubmit="{{ submit }}">
+<section id="request" aria-labelledby="ct-request" class="ct-form" style="scroll-margin-top:24px;box-sizing:border-box;max-width:1100px;margin:clamp(36px,4vw,56px) auto 0;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:10px;min-width:0">
+<div class="ct-formside" style="background:var(--pd-accent-tint);border-radius:10px;padding:28px 26px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<img src="./assets/art/ex-3d-form.webp" alt="" aria-hidden="true" width="72" height="72" decoding="async" style="display:block;width:72px;height:72px;object-fit:contain">
+<h2 id="ct-request" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--pd-ink)">Заявка на первичную консультацию</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary)">Консультация не оплачивается: назовём объём работ, сроки и порядок сметы до согласования Задания.</p>
+</div>
+<div class="ct-formbody" style="padding:22px 20px 18px;min-width:0">
+<form class="pd-bform" style="margin-top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center" onSubmit="{{ submit }}">
 <input type="text" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
 <div role="group" aria-label="Способ связи для заявки" style="display:inline-flex;gap:4px;padding:4px;background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:999px;align-self:flex-start;flex:0 0 auto">
 <sc-for list="{{ contactTabs }}" as="c" hint-placeholder-count="2">
@@ -126,11 +185,17 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </ol>
 </div>
 </sc-if>
+</div>
 </section>
+<div class="ct-terms" style="max-width:1100px;margin:16px auto 0">
+<a class="ct-term" href="#reach" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;background:var(--pd-accent-tint);border:0;border-radius:14px;padding:18px 20px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)"><span class="ct-term-k" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Ответ на заявку</span><span class="ct-term-t" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:1.24;font-weight:500;letter-spacing:-.01em;color:var(--pd-ink)">В течение рабочего дня</span><span class="ct-term-d" style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Первым заявку читает менеджер: уточняет задачу и согласует время консультации.</span><span class="ct-term-l" style="display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Телефон и почта<span class="ct-term-a" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></span></a>
+<a class="ct-term" href="#map" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;background:var(--pd-accent-tint);border:0;border-radius:14px;padding:18px 20px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)"><span class="ct-term-k" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Команды практики</span><span class="ct-term-t" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:1.24;font-weight:500;letter-spacing:-.01em;color:var(--pd-ink)">Москва и Санкт-Петербург</span><span class="ct-term-d" style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">С авторами и компаниями из других городов работаем дистанционно.</span><span class="ct-term-l" style="display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Команды на карте<span class="ct-term-a" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></span></a>
+<a class="ct-term" href="#team" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;background:var(--pd-accent-tint);border:0;border-radius:14px;padding:18px 20px;text-decoration:none;transition:background 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1),box-shadow 180ms cubic-bezier(.2,0,.2,1)"><span class="ct-term-k" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Формат работы</span><span class="ct-term-t" style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:20px;line-height:1.24;font-weight:500;letter-spacing:-.01em;color:var(--pd-ink)">Дистанционно</span><span class="ct-term-d" style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Этапы, материалы и переписка — в личном кабинете.</span><span class="ct-term-l" style="display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-accent)">Кто ведёт работу<span class="ct-term-a" aria-hidden="true" style="width:14px;height:14px;flex:0 0 14px;display:block;background:var(--pd-accent);-webkit-mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat;mask:url('./assets/icons/arrow-right.svg') center/contain no-repeat"></span></span></a>
+</div>
 </div>
 
-<main id="main" class="doc-pad" style="max-width:1220px;margin:0 auto;padding:0 30px">
-<section id="team" aria-labelledby="ct-team" style="scroll-margin-top:24px;margin-top:clamp(64px,7vw,104px)">
+<main id="main" class="doc-pad" style="position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:0 30px">
+<section id="team" aria-labelledby="ct-team" style="scroll-margin-top:24px;margin-top:clamp(80px,8vw,126px)">
 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px">
 <div style="display:flex;flex-direction:column;gap:8px">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Команда</span>
@@ -138,36 +203,33 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <span class="ct-sub" style="font-size:14px;line-height:1.5;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Четыре роли закрепляются за проектом до сдачи</span>
 </div>
+<!-- Р-1104: фигуры без фона, 288 px (было 168), карточка закрывает низ фигуры на 62 px — у рук; знаки ролей — как на «Студентам» (Р-633). -->
 <ul role="list" class="ct-team" style="list-style:none;margin:0;padding:0;display:grid;gap:16px">
-<li class="ct-role pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;min-width:0;overflow:hidden">
-<div aria-hidden="true" class="ct-rolefig" style="background:var(--pd-accent-tint);display:flex;justify-content:center;align-items:flex-end;height:180px;padding-top:12px;box-sizing:border-box"><img src="./assets/crew/manager.webp" alt="" width="260" height="440" loading="lazy" decoding="async" style="display:block;height:168px;width:auto"></div>
-<div style="display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">01</span>
-<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Менеджер</h3>
+<li style="display:flex;flex-direction:column;min-width:0">
+<img class="ct-fig" src="./assets/crew/manager.webp" alt="" aria-hidden="true" width="260" height="440" loading="lazy" decoding="async">
+<div class="ct-rolecard pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;gap:10px;padding:16px 18px 20px">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="./assets/art/pd-3d-calendar.webp" alt="" aria-hidden="true" width="40" height="40" decoding="async" loading="lazy" style="width:40px;height:40px;flex:0 0 40px;display:block;margin:-7px 0"><h3 style="margin:0;flex:1 1 auto;min-width:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Менеджер</h3><span style="align-self:flex-start;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">01</span></div>
 <p style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Держит сроки и отвечает на вопросы в рабочее время. Первым читает заявку и ведёт переписку.</p>
 </div>
 </li>
-<li class="ct-role pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;min-width:0;overflow:hidden">
-<div aria-hidden="true" class="ct-rolefig" style="background:var(--pd-accent-tint);display:flex;justify-content:center;align-items:flex-end;height:180px;padding-top:12px;box-sizing:border-box"><img src="./assets/crew/expert.webp" alt="" width="226" height="440" loading="lazy" decoding="async" style="display:block;height:168px;width:auto"></div>
-<div style="display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">02</span>
-<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Куратор по специальности</h3>
+<li style="display:flex;flex-direction:column;min-width:0">
+<img class="ct-fig" src="./assets/crew/expert.webp" alt="" aria-hidden="true" width="226" height="440" loading="lazy" decoding="async">
+<div class="ct-rolecard pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;gap:10px;padding:16px 18px 20px">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="./assets/art/pd-3d-degree.webp" alt="" aria-hidden="true" width="40" height="40" decoding="async" loading="lazy" style="width:40px;height:40px;flex:0 0 40px;display:block;margin:-7px 0"><h3 style="margin:0;flex:1 1 auto;min-width:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Куратор по специальности</h3><span style="align-self:flex-start;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">02</span></div>
 <p style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Разбирает с автором тему и содержание глав. Профиль куратора виден до согласования Задания.</p>
 </div>
 </li>
-<li class="ct-role pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;min-width:0;overflow:hidden">
-<div aria-hidden="true" class="ct-rolefig" style="background:var(--pd-accent-tint);display:flex;justify-content:center;align-items:flex-end;height:180px;padding-top:12px;box-sizing:border-box"><img src="./assets/crew/method.webp" alt="" width="218" height="440" loading="lazy" decoding="async" style="display:block;height:168px;width:auto"></div>
-<div style="display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">03</span>
-<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Методолог</h3>
+<li style="display:flex;flex-direction:column;min-width:0">
+<img class="ct-fig" src="./assets/crew/method.webp" alt="" aria-hidden="true" width="218" height="440" loading="lazy" decoding="async">
+<div class="ct-rolecard pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;gap:10px;padding:16px 18px 20px">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="./assets/art/pd-3d-flask.webp" alt="" aria-hidden="true" width="40" height="40" decoding="async" loading="lazy" style="width:40px;height:40px;flex:0 0 40px;display:block;margin:-7px 0"><h3 style="margin:0;flex:1 1 auto;min-width:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Методолог</h3><span style="align-self:flex-start;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">03</span></div>
 <p style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Выстраивает структуру и методологию исследования: цель, задачи, методы и выводы.</p>
 </div>
 </li>
-<li class="ct-role pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;min-width:0;overflow:hidden">
-<div aria-hidden="true" class="ct-rolefig" style="background:var(--pd-accent-tint);display:flex;justify-content:center;align-items:flex-end;height:180px;padding-top:12px;box-sizing:border-box"><img src="./assets/crew/editor.webp" alt="" width="212" height="440" loading="lazy" decoding="async" style="display:block;height:168px;width:auto"></div>
-<div style="display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;font-weight:600;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">04</span>
-<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Научный редактор</h3>
+<li style="display:flex;flex-direction:column;min-width:0">
+<img class="ct-fig" src="./assets/crew/editor.webp" alt="" aria-hidden="true" width="212" height="440" loading="lazy" decoding="async">
+<div class="ct-rolecard pd-lift" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);display:flex;flex-direction:column;gap:10px;padding:16px 18px 20px">
+<div style="display:flex;align-items:center;gap:10px;min-height:44px"><img src="./assets/art/ex-3d-form.webp" alt="" aria-hidden="true" width="40" height="40" decoding="async" loading="lazy" style="width:40px;height:40px;flex:0 0 40px;display:block;margin:-7px 0"><h3 style="margin:0;flex:1 1 auto;min-width:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Научный редактор</h3><span style="align-self:flex-start;font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;color:var(--pd-ink-muted);font-variant-numeric:tabular-nums">04</span></div>
 <p style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Проверяет логику глав и оформление по ГОСТ перед сдачей этапа.</p>
 </div>
 </li>
@@ -175,21 +237,26 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Изображения иллюстрируют роли и не являются фотографиями сотрудников.</p>
 </section>
 
-<section id="reach" aria-labelledby="ct-reach" style="scroll-margin-top:24px;margin-top:clamp(64px,7vw,104px);padding-bottom:40px">
-<div class="ct-reach" style="display:grid;gap:40px;align-items:stretch">
-<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<section id="reach" aria-labelledby="ct-reach" style="scroll-margin-top:24px;margin-top:clamp(80px,8vw,126px);padding-bottom:40px">
+<!-- Р-1104 (замечание владельца 02.01.2027): шапка раздела и плитки — как на основных страницах; карта — в сетке «Географии» (1fr / 1.676fr), рамка по высоте реквизитов, без пустых полей сверху и снизу. -->
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">Связаться напрямую</span>
-<h2 id="ct-reach" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);text-wrap:balance;max-width:24ch">Телефон, почта и мессенджеры</h2>
-<div class="ct-grid">
-<a class="ct-card" href="tel:+74954564323" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:18px 20px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);transition:border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent-edge)"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Телефон</span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">+7 495 456 43 23</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Пн⁠—⁠Пт 10:00⁠—⁠19:00</span></a>
-<a class="ct-card" href="mailto:info.prodisser@gmail.com" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:18px 20px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);transition:border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent-edge)"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Электронная почта</span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">info.prodisser@gmail.com</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Ответим в рабочее время</span></a>
-<a class="ct-card" href="https://t.me/prodisser" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:18px 20px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);transition:border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent-edge)"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Telegram</span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">t.me/prodisser</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Пишите — отвечаем в рабочее время</span></a>
-<a class="ct-card" href="https://vk.ru/cmnrut" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:18px 20px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);transition:border-color 180ms cubic-bezier(.2,0,.2,1)" style-hover="border-color:var(--pd-accent-edge)"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">ВКонтакте</span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">vk.ru/cmnrut</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Сообщество ProDisser</span></a>
+<h2 id="ct-reach" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);text-wrap:balance;max-width:34ch">Телефон, почта и мессенджеры</h2>
 </div>
-<div id="details" style="scroll-margin-top:24px;margin-top:8px;padding-top:16px;border-top:1px solid var(--pd-divider)">
-<h3 style="margin:0 0 8px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Реквизиты исполнителя</h3>
-<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Договор заключается с обществом по публичной оферте. ProDisser — коммерческое обозначение.</p>
-<dl class="ct-dl" style="margin:0">
+<span class="ct-sub" style="font-size:14px;line-height:1.5;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Отвечаем в рабочее время</span>
+</div>
+<div class="ct-grid">
+<a class="ct-card pd-lift" href="tel:+74954564323" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:16px 18px 18px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)"><span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Телефон</span><img src="./assets/art/pd-3d-phone.webp" alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" style="display:block;width:56px;height:56px;flex:0 0 56px;object-fit:contain"></span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">+7 495 456 43 23</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Пн⁠—⁠Пт 10:00⁠—⁠19:00</span></a>
+<a class="ct-card pd-lift" href="mailto:info.prodisser@gmail.com" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:16px 18px 18px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)"><span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Электронная почта</span><img src="./assets/art/ex-3d-envelope.webp" alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" style="display:block;width:56px;height:56px;flex:0 0 56px;object-fit:contain"></span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">info.prodisser@gmail.com</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Ответим в рабочее время</span></a>
+<a class="ct-card pd-lift" href="https://t.me/prodisser" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:16px 18px 18px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)"><span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Telegram</span><img src="./assets/art/pd-3d-bubbles.webp" alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" style="display:block;width:56px;height:56px;flex:0 0 56px;object-fit:contain"></span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">t.me/prodisser</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Пишите — отвечаем в рабочее время</span></a>
+<a class="ct-card pd-lift" href="https://vk.ru/cmnrut" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:6px;box-sizing:border-box;min-height:44px;padding:16px 18px 18px;border:1px solid var(--pd-border);border-radius:14px;background:var(--pd-ink-inverse);color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)"><span style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">ВКонтакте</span><img src="./assets/art/pd-3d-team.webp" alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" style="display:block;width:56px;height:56px;flex:0 0 56px;object-fit:contain"></span><span style="font-size:16px;line-height:1.5;font-weight:600;color:var(--pd-ink);overflow-wrap:anywhere">vk.ru/cmnrut</span><span style="font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)">Сообщество ProDisser</span></a>
+</div>
+<div class="ct-geo" style="gap:40px;align-items:stretch;margin-top:40px">
+<div id="details" style="scroll-margin-top:24px;display:flex;flex-direction:column;gap:12px;min-width:0">
+<h3 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:22px;line-height:1.24;font-weight:500;letter-spacing:-.01em;color:var(--pd-ink)">Реквизиты исполнителя</h3>
+<p style="margin:0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Договор заключается с обществом по публичной оферте. ProDisser — коммерческое обозначение.</p>
+<dl class="ct-dl">
 <dt style="margin:0;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Наименование</dt><dd style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink);overflow-wrap:anywhere">Общество с ограниченной ответственностью «РУСДРОН»</dd>
 <dt style="margin:0;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">ОГРН</dt><dd style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink);overflow-wrap:anywhere">1257700248860</dd>
 <dt style="margin:0;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">ИНН</dt><dd style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink);overflow-wrap:anywhere">9723254250</dd>
@@ -197,8 +264,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <dt style="margin:0;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">Юридический и почтовый адрес</dt><dd style="margin:0;font-size:14px;line-height:1.5;color:var(--pd-ink);overflow-wrap:anywhere">109451, г. Москва, вн. тер. г. муниципальный округ Марьино, б-р Перервинский, д. 27, к. 1, помещ. 10н</dd>
 </dl>
 </div>
-</div>
-<div class="ct-geo-card" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:22px 22px 16px;min-width:0;display:flex;flex-direction:column">
+<div id="map" class="ct-geo-card" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:22px 22px 16px;min-width:0;scroll-margin-top:24px;display:flex;flex-direction:column">
 <div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0">
 <div style="position:relative">
 <img class="ct-geo-map" src="./assets/art/st-russia.svg" alt="Схема: Россия, команды практики в Москве и Санкт-Петербурге, работа дистанционно по всей стране" width="640" height="353" loading="lazy" decoding="async" style="display:block;width:100%;height:auto">
@@ -228,7 +294,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </section>
 </main>
 
-<footer class="doc-foot doc-pad" style="max-width:1220px;margin:32px auto 0;padding:0 30px 40px">
+<footer class="doc-foot doc-pad" style="position:relative;z-index:1;max-width:1220px;margin:32px auto 0;padding:0 30px 40px">
 <div style="border-top:1px solid var(--pd-border);padding-top:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap">
 <div style="display:flex;flex-direction:column;gap:6px;max-width:60ch;font-size:14px;line-height:1.6;color:var(--pd-ink-muted)">
 <span style="color:var(--pd-ink)">ООО «РУСДРОН» · коммерческое обозначение ProDisser</span>

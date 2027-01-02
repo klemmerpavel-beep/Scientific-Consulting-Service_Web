@@ -3,9 +3,9 @@
  * «Компаниям», «Экспертам»): тот же раздел — карта России точками
  * (`st-russia.svg`), команды в Москве и Санкт-Петербурге, «430+ работ с 2016
  * года» без подписи-носителя, легенда, кнопка действия — на четырёх
- * страницах, у каждой свой заголовок и вводный текст. Место: «Аспирантам» и
- * «Компаниям» — перед «Вопросами», «Экспертам» — между «Вопросами» и анкетой
- * (кнопка «Заполнить анкету»). Тёмных панелей в разделе нет.
+ * страницах, у каждой свой заголовок и вводный текст. Место —
+ * последний раздел перед подвалом на всех четырёх страницах (Р-1105, указание
+ * владельца 02.01.2027). Тёмных панелей в разделе нет.
  */
 
 import assert from 'node:assert/strict';
@@ -23,16 +23,16 @@ const words = (html: string) => plain(html.replace(/<!--[\s\S]*?-->/gu, '').repl
 const PAGES = [
   { page: 'StudentsPage', component: 'StudentsPage', pre: 'sp', title: 'Сопровождаем дипломы и ВКР по всей России',
     lead: 'Команды практики — в Москве и Санкт-Петербурге. Работаем дистанционно: материалы, переписка и этапы — в личном кабинете.',
-    cta: ['#request', 'Оставить заявку'], prev: 'tasks', next: 'razbory' },
+    cta: ['#request', 'Оставить заявку'], prev: 'request' },
   { page: 'MainPage', component: 'PostgradPage', pre: 'pd', title: 'Сопровождаем диссертации по всей России',
     lead: 'Команды практики — в Москве и Санкт-Петербурге. С аспирантами и соискателями из других городов работаем дистанционно: материалы, переписка и этапы — в личном кабинете.',
-    cta: ['#request', 'Оставить заявку'], prev: 'inside', next: 'razbory' },
+    cta: ['#request', 'Оставить заявку'], prev: 'reviews' },
   { page: 'BusinessPage', component: 'BusinessPage', pre: 'bp', title: 'Работаем с компаниями по всей России',
     lead: 'Команды практики — в Москве и Санкт-Петербурге. С компаниями из других регионов работаем дистанционно: материалы, переписка и приёмка этапов — в личном кабинете.',
-    cta: ['#request', 'Оставить заявку'], prev: 'rights', next: 'razbory' },
+    cta: ['#request', 'Оставить заявку'], prev: 'terms' },
   { page: 'ExpertsPage', component: 'ExpertsPage', pre: 'ex', title: 'Работаете с клиентами по всей России',
     lead: 'Команды практики — в Москве и Санкт-Петербурге. Работа дистанционная: этапы, материалы и замечания клиента — в кабинете.',
-    cta: ['#anketa', 'Заполнить анкету'], prev: 'faq', next: 'anketa' },
+    cta: ['#anketa', 'Заполнить анкету'], prev: 'anketa' },
 ] as const;
 
 const geo = (source: string) => {
@@ -83,14 +83,14 @@ describe('«География» на четырёх страницах (Р-849,
       assert.match(html, new RegExp(`@media \\(max-width:1024px\\)\\{\\.${p.pre}-geo\\{grid-template-columns:minmax\\(0,1fr\\)\\}`, 'u'));
     });
 
-    it(`${p.page}: место — после #${p.prev}, перед #${p.next}`, () => {
-      const ids = [...html.matchAll(/<section id="([a-z]+)"/gu)].map((m) => m[1]);
-      const i = ids.indexOf('geo');
-      assert.equal(ids[i + 1], p.next, `за «Географией» не #${p.next}`);
-      // Предыдущий раздел с якорем: между ними могут стоять разделы без id только там, где их нет.
-      assert.equal(ids[i - 1], p.prev, `перед «Географией» не #${p.prev}`);
-      const end = html.indexOf('</section>', html.indexOf(`<section id="${p.prev}"`));
-      assert.doesNotMatch(html.slice(end + 10, html.indexOf('<section id="geo"')), /<section/u, `между #${p.prev} и «Географией» другой раздел`);
+    it(`${p.page}: место — последний раздел перед подвалом, после #${p.prev} (Р-1105)`, () => {
+      for (const source of [html, tsx]) {
+        const main = source.slice(source.search(/<main\b/u), source.indexOf('</main>'));
+        const ids = [...main.matchAll(/<section\b([^>]*)>/gu)].map((m) => /\bid="([a-z]+)"/u.exec(m[1]!)?.[1]);
+        assert.deepEqual(ids.slice(-2), [p.prev, 'geo']);
+        const tail = main.slice(main.lastIndexOf('</section>')).replace(/<!--[\s\S]*?-->|\{\/\*[\s\S]*?\*\/\}/gu, '');
+        assert.doesNotMatch(tail, /<(?:section|form|h2)\b/u, 'между «Географией» и подвалом есть содержание');
+      }
     });
   }
 

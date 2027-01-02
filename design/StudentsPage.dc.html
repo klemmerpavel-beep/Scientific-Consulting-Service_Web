@@ -643,7 +643,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Разобрать замечания нормоконтроля</span>
 <span aria-hidden="true" style="width:18px;height:18px;display:block;background:var(--pd-ink-muted);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span>
 </a>
-<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Список литературы по ГОСТ Р 7.0.100-2018 можно оформить бесплатно: <a href="./tools.html" style="color:var(--pd-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">оформитель списка</a>.</p>
+<p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:var(--pd-ink-secondary)">Поля, шрифт и нумерацию файла Word можно проверить бесплатно: <a href="./proverka-oformleniya.html" style="color:var(--pd-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent-press)">проверка по ГОСТ</a>.</p>
 </div>
 </sc-if>
 <sc-if value="{{ tip1On }}" hint-placeholder-val="{{ false }}">
@@ -828,7 +828,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">С чего начать</span>
 <h2 id="sp-tasks-title" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);max-width:34ch;text-wrap:balance">Шесть случаев и первый шаг в каждом</h2>
 </div>
-<span class="sp-sub" style="font-size:14px;line-height:1.5;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Карточка ведёт к разделу, оформителю или заявке</span>
+<span class="sp-sub" style="font-size:14px;line-height:1.5;color:var(--pd-ink-muted);text-align:right;margin-left:auto;padding-bottom:6px;border-bottom:1px solid var(--pd-border)">Карточка ведёт к разделу, проверке файла или заявке</span>
 </div>
 <!-- Р-1072 (замечание владельца 19.12.2026, п. 12): подложка --pd-accent-tint снята; знаки-маски заменены объёмными изображениями 56 px из общего набора (не повторяют четыре изображения «Что входит в сопровождение» этой страницы, Р-633); карточки соединены пунктирной линией маршрута с номерами 01—06 — по ряду на десктопе, по столбцу на телефоне. -->
 <ul class="pd-tasks" role="list">
@@ -842,7 +842,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </a>
 </sc-if>
 <sc-if value="{{ t.tool }}" hint-placeholder-val="{{ false }}">
-<a class="pd-lift pd-task" href="./tools.html" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;min-height:44px;box-sizing:border-box;text-decoration:none;color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
+<a class="pd-lift pd-task" href="./proverka-oformleniya.html" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;min-height:44px;box-sizing:border-box;text-decoration:none;color:var(--pd-ink);box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05)">
 <span class="pd-task-head"><span aria-hidden="true" class="pd-task-icon"><img src="{{ t.art }}" alt="" width="56" height="56" decoding="async" loading="lazy" style="display:block;width:56px;height:56px;object-fit:contain"><span class="pd-task-num">{{ t.num }}</span></span><span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:17px;line-height:1.4;font-weight:500;color:var(--pd-ink);text-wrap:balance">«{{ t.say }}»</span></span>
 <span class="pd-task-does" style="display:block;font-size:14px;line-height:1.5;color:var(--pd-ink-secondary)"><sc-for list="{{ t.doesParts }}" as="d" hint-placeholder-count="1"><span style="white-space:{{ d.ws }}">{{ d.text }}</span></sc-for></span>
 <span class="pd-task-to" style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--pd-divider);font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.4;font-weight:600;color:var(--pd-accent)">{{ t.to }}<span aria-hidden="true" style="width:16px;height:16px;flex:0 0 16px;display:block;background:var(--pd-accent);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></span>
@@ -851,52 +851,6 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </li>
 </sc-for>
 </ul>
-</section>
-
-<!-- Р-849: «География» по указанию владельца 08.11.2026 («внизу карту России с отметками в Питере и Москве… небольшую карту, наши охваты и счётчик»): схема без контура государственных границ — точечное поле, узлы Москва и Санкт-Петербург и связи (изображение границ регулирует ФЗ № 431-ФЗ, рекомендованное решение принято); счётчик — статичное число (Р-43), «430+» — по книге заказов практики со слов владельца (Р-54), подпись-носитель снята по указанию владельца (Р-857); «команды», а не «офисы»: адресов приёма на сайте нет. Узлы мягко пульсируют (transform, opacity), при уменьшенном движении стоят. -->
-<section id="geo" class="sp-pad" aria-labelledby="sp-geo-title" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:80px">
-<div class="sp-geo" style="gap:40px;align-items:stretch">
-<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
-<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">География</span>
-<h2 id="sp-geo-title" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);max-width:24ch;text-wrap:balance">Сопровождаем дипломы и ВКР по всей России</h2>
-<p style="margin:0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:44ch">Команды практики — в Москве и <span style="white-space:nowrap">Санкт-Петербурге.</span> Работаем дистанционно: материалы, переписка и этапы — в личном кабинете.</p>
-<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;padding:14px 18px;background:var(--pd-accent-tint);border-radius:14px;align-self:flex-start">
-<span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:28px;line-height:1.24;font-weight:600;letter-spacing:-.012em;color:var(--pd-accent);font-variant-numeric:tabular-nums">430+</span>
-<span style="font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">работ с 2016 года</span>
-</div>
-<ul style="list-style:none;margin:8px 0 0;padding:0;border-bottom:1px solid var(--pd-divider)">
-<li style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span aria-hidden="true" style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 4px var(--pd-accent-mark)"></span><span style="font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Москва</span><span style="margin-left:auto;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">команда практики</span></li>
-<li style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span aria-hidden="true" style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 4px var(--pd-accent-mark)"></span><span style="font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Санкт-Петербург</span><span style="margin-left:auto;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">команда практики</span></li>
-</ul>
-<a href="#request" style="align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></a>
-</div>
-<div class="sp-geo-card" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:22px 22px 16px;min-width:0;display:flex;flex-direction:column">
-<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0">
-<div style="position:relative">
-<img class="sp-geo-map" src="./assets/art/st-russia.svg" alt="Схема: Россия, команды практики в Москве и Санкт-Петербурге, работа дистанционно по всей стране" width="640" height="353" loading="lazy" decoding="async" style="display:block;width:100%;height:auto">
-<svg viewBox="0 0 640 353" aria-hidden="true" focusable="false" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
-<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 5" opacity=".7" style="stroke:var(--pd-accent)">
-<path d="M87.5 183.6Q126.5 222.5 181.4 227.6"></path>
-<path d="M87.5 183.6Q165.5 260.5 274.7 270.1"></path>
-<path d="M87.5 183.6Q211.5 292 376.2 296.4"></path>
-<path d="M87.5 183.6Q293.7 315 536.4 284.8"></path>
-</g>
-<g stroke-width="1.6" style="fill:var(--pd-ink-inverse);stroke:var(--pd-accent)"><circle cx="181.4" cy="227.6" r="3.2"></circle><circle cx="274.7" cy="270.1" r="3.2"></circle><circle cx="376.2" cy="296.4" r="3.2"></circle><circle cx="536.4" cy="284.8" r="3.2"></circle></g>
-<g class="sp-geo-pulse"><circle cx="87.5" cy="183.6" r="14" style="fill:var(--pd-accent-mark)"></circle></g>
-<circle cx="87.5" cy="183.6" r="6.5" style="fill:var(--pd-accent)"></circle><circle cx="87.5" cy="183.6" r="2.5" style="fill:var(--pd-ink-inverse)"></circle>
-<g class="sp-geo-pulse sp-geo-pulse-b"><circle cx="87.8" cy="134.4" r="12" style="fill:var(--pd-accent-mark)"></circle></g>
-<circle cx="87.8" cy="134.4" r="5.5" style="fill:var(--pd-accent)"></circle><circle cx="87.8" cy="134.4" r="2.2" style="fill:var(--pd-ink-inverse)"></circle>
-</svg>
-<span aria-hidden="true" class="sp-geo-chip" style="left:calc(13.72% + 14px);top:38.07%;position:absolute;transform:translateY(-50%);display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05);font-size:13px;line-height:1.4;font-weight:600;color:var(--pd-ink);white-space:nowrap">Санкт-Петербург</span>
-<span aria-hidden="true" class="sp-geo-chip" style="left:calc(13.67% + 14px);top:52.01%;position:absolute;transform:translateY(-50%);display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05);font-size:13px;line-height:1.4;font-weight:600;color:var(--pd-ink);white-space:nowrap">Москва</span>
-</div>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--pd-divider);font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
-<span style="display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 3px var(--pd-accent-mark)"></span>Команда практики</span>
-<span style="display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;border:2px solid var(--pd-accent);background:var(--pd-ink-inverse)"></span>Дистанционно: этапы и материалы в кабинете</span>
-</div>
-</div>
-</div>
 </section>
 
 <!-- Р-1100: статьи направления; карточки — components/RazborCards.tsx, тексты — design/razbory/*.md. -->
@@ -1048,6 +1002,52 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </section>
 
+<!-- Р-1105 (указание владельца 02.01.2027): «География» — последний раздел страницы, сразу перед подвалом; изменяет место по Р-849, Р-853, Р-860, Р-882. -->
+<!-- Р-849: «География» по указанию владельца 08.11.2026 («внизу карту России с отметками в Питере и Москве… небольшую карту, наши охваты и счётчик»): схема без контура государственных границ — точечное поле, узлы Москва и Санкт-Петербург и связи (изображение границ регулирует ФЗ № 431-ФЗ, рекомендованное решение принято); счётчик — статичное число (Р-43), «430+» — по книге заказов практики со слов владельца (Р-54), подпись-носитель снята по указанию владельца (Р-857); «команды», а не «офисы»: адресов приёма на сайте нет. Узлы мягко пульсируют (transform, opacity), при уменьшенном движении стоят. -->
+<section id="geo" class="sp-pad" aria-labelledby="sp-geo-title" style="position:relative;z-index:1;max-width:1220px;margin:clamp(80px,8vw,126px) auto 0;padding:0 30px;scroll-margin-top:80px">
+<div class="sp-geo" style="gap:40px;align-items:stretch">
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<span style="font-family:'Inter','Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:1.4;letter-spacing:.06em;text-transform:uppercase;color:var(--pd-ink-muted)">География</span>
+<h2 id="sp-geo-title" style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink);max-width:24ch;text-wrap:balance">Сопровождаем дипломы и ВКР по всей России</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary);max-width:44ch">Команды практики — в Москве и <span style="white-space:nowrap">Санкт-Петербурге.</span> Работаем дистанционно: материалы, переписка и этапы — в личном кабинете.</p>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;padding:14px 18px;background:var(--pd-accent-tint);border-radius:14px;align-self:flex-start">
+<span style="font-family:'Literata',Georgia,'Times New Roman',serif;font-size:28px;line-height:1.24;font-weight:600;letter-spacing:-.012em;color:var(--pd-accent);font-variant-numeric:tabular-nums">430+</span>
+<span style="font-size:16px;line-height:1.4;font-weight:600;color:var(--pd-ink)">работ с 2016 года</span>
+</div>
+<ul style="list-style:none;margin:8px 0 0;padding:0;border-bottom:1px solid var(--pd-divider)">
+<li style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span aria-hidden="true" style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 4px var(--pd-accent-mark)"></span><span style="font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Москва</span><span style="margin-left:auto;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">команда практики</span></li>
+<li style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--pd-divider)"><span aria-hidden="true" style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 4px var(--pd-accent-mark)"></span><span style="font-size:15px;line-height:1.4;font-weight:600;color:var(--pd-ink)">Санкт-Петербург</span><span style="margin-left:auto;font-size:14px;line-height:1.5;color:var(--pd-ink-muted)">команда практики</span></li>
+</ul>
+<a href="#request" style="align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:12px;background:var(--pd-ink);color:var(--pd-ink-inverse);font-size:15px;font-weight:600;padding:14px 32px;border-radius:999px;transition:background 180ms cubic-bezier(.2,0,.2,1),color 180ms cubic-bezier(.2,0,.2,1),transform 180ms cubic-bezier(.2,0,.2,1)" style-hover="background:var(--pd-button-hover);color:var(--pd-ink-inverse)" style-active="transform:scale(.97)">Оставить заявку<span aria-hidden="true" style="width:15px;height:15px;display:block;background:var(--pd-ink-inverse);-webkit-mask:{{ arrowRight }};mask:{{ arrowRight }}"></span></a>
+</div>
+<div class="sp-geo-card" style="background:var(--pd-ink-inverse);border:1px solid var(--pd-border);border-radius:14px;box-shadow:0 6px 14px rgba(20,22,28,.06),0 1px 2px rgba(20,22,28,.05);padding:22px 22px 16px;min-width:0;display:flex;flex-direction:column">
+<div style="flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0">
+<div style="position:relative">
+<img class="sp-geo-map" src="./assets/art/st-russia.svg" alt="Схема: Россия, команды практики в Москве и Санкт-Петербурге, работа дистанционно по всей стране" width="640" height="353" loading="lazy" decoding="async" style="display:block;width:100%;height:auto">
+<svg viewBox="0 0 640 353" aria-hidden="true" focusable="false" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">
+<g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 5" opacity=".7" style="stroke:var(--pd-accent)">
+<path d="M87.5 183.6Q126.5 222.5 181.4 227.6"></path>
+<path d="M87.5 183.6Q165.5 260.5 274.7 270.1"></path>
+<path d="M87.5 183.6Q211.5 292 376.2 296.4"></path>
+<path d="M87.5 183.6Q293.7 315 536.4 284.8"></path>
+</g>
+<g stroke-width="1.6" style="fill:var(--pd-ink-inverse);stroke:var(--pd-accent)"><circle cx="181.4" cy="227.6" r="3.2"></circle><circle cx="274.7" cy="270.1" r="3.2"></circle><circle cx="376.2" cy="296.4" r="3.2"></circle><circle cx="536.4" cy="284.8" r="3.2"></circle></g>
+<g class="sp-geo-pulse"><circle cx="87.5" cy="183.6" r="14" style="fill:var(--pd-accent-mark)"></circle></g>
+<circle cx="87.5" cy="183.6" r="6.5" style="fill:var(--pd-accent)"></circle><circle cx="87.5" cy="183.6" r="2.5" style="fill:var(--pd-ink-inverse)"></circle>
+<g class="sp-geo-pulse sp-geo-pulse-b"><circle cx="87.8" cy="134.4" r="12" style="fill:var(--pd-accent-mark)"></circle></g>
+<circle cx="87.8" cy="134.4" r="5.5" style="fill:var(--pd-accent)"></circle><circle cx="87.8" cy="134.4" r="2.2" style="fill:var(--pd-ink-inverse)"></circle>
+</svg>
+<span aria-hidden="true" class="sp-geo-chip" style="left:calc(13.72% + 14px);top:38.07%;position:absolute;transform:translateY(-50%);display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05);font-size:13px;line-height:1.4;font-weight:600;color:var(--pd-ink);white-space:nowrap">Санкт-Петербург</span>
+<span aria-hidden="true" class="sp-geo-chip" style="left:calc(13.67% + 14px);top:52.01%;position:absolute;transform:translateY(-50%);display:inline-flex;align-items:center;padding:3px 9px;border:1px solid var(--pd-border);border-radius:999px;background:var(--pd-ink-inverse);box-shadow:0 1px 2px rgba(20,22,28,.05);font-size:13px;line-height:1.4;font-weight:600;color:var(--pd-ink);white-space:nowrap">Москва</span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--pd-divider);font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
+<span style="display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:var(--pd-accent);box-shadow:0 0 0 3px var(--pd-accent-mark)"></span>Команда практики</span>
+<span style="display:inline-flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;border:2px solid var(--pd-accent);background:var(--pd-ink-inverse)"></span>Дистанционно: этапы и материалы в кабинете</span>
+</div>
+</div>
+</div>
+</section>
 </main>
 
 
@@ -1066,7 +1066,6 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
 <span style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;min-width:0">
-<a href="./tools.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Оформить список литературы по ГОСТ</a>
 <a href="./contacts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Контакты</a>
 <a href="./experts.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Стать экспертом</a>
 <a href="./offer.html" style="display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Публичная оферта</a>
@@ -1474,7 +1473,7 @@ class Component extends DCLogic {
         // плашка 44 px рядом со случаем, файл — assets/icons): случай словами
         // студента, что делаем и куда ведёт карточка. Действия — услуги этой
         // страницы глаголами проверки (Р-771). Ссылки — разделы страницы,
-        // оформитель /tools (Р-793, адрес — в разметке, у данных флаг tool)
+        // проверка файла Word /proverka-oformleniya (Р-1103, адрес — в разметке, у данных флаг tool)
         // и форма #request. Карточка этапов переключает маршрут на ситуацию
         // по её названию в situationData. Формы и отправки нет (Р-96).
         const TASKS = [
@@ -1485,8 +1484,8 @@ class Component extends DCLogic {
             does: 'Разбираем замечания по пунктам и проверяем ваши правки по каждому из них.',
             to: 'Этапы доработки', href: '#route', route: 'Работу вернули на доработку' },
           { art: 'pd-3d-sheets', icon: 'file-text', say: 'Нужно оформить список литературы по ГОСТ',
-            does: 'Оформитель составляет записи по ГОСТ Р 7.0.100-2018 в браузере. Список целиком сверяем с методичкой кафедры.',
-            to: 'Оформитель списка', tool: true },
+            does: 'Сверяем записи с ГОСТ Р 7.0.100-2018 и методичкой кафедры. Поля, шрифт и нумерацию файла Word покажет бесплатная проверка.',
+            to: 'Проверка файла Word', tool: true },
           { art: 'pd-3d-badge', icon: 'pd-gost', say: 'Работу вернули с нормоконтроля',
             does: 'Проверяем оформление по ГОСТ 7.32 и методичке кафедры: поля, нумерацию, таблицы и ссылки.',
             to: 'Нормоконтроль', href: '#norm' },

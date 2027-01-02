@@ -128,11 +128,11 @@ describe('границы страницы «Инструменты»', () => {
     assert.match(tsx, /const LEAD_THANKS: Record<string, string> = \{\n  "submit": "Заявка принята\."\n\};/u);
   });
 
-  it('маршрут открыт поиску и стоит в карте сайта', () => {
+  it('страница скрыта (Р-1103): перевод на «Нормоконтроль», каноничный адрес сохранён для возврата', () => {
     const route = read('app/src/app/tools/page.tsx');
     assert.match(route, /canonical: '\/tools'/u);
     assert.doesNotMatch(route, /index: false/u);
-    assert.match(read('app/src/app/sitemap.ts'), /path: '\/tools'/u);
+    assert.match(route, /if \(HIDDEN\) redirect\('\/normokontrol'\);/u);
   });
 
   it('описание для поиска — не длиннее 160 знаков (Р-775)', () => {
@@ -148,11 +148,11 @@ describe('границы страницы «Инструменты»', () => {
     assert.match(read('CONTRIBUTING.md'), /`design\/ToolsPage\.dc\.html` \| `ToolsPage\.tsx` \| `\/tools`/u);
   });
 
-  it('на страницу ведут 404 и панель нормоконтроля «Студентам» (свёртка возвращена Р-853)', () => {
-    assert.match(read('design/NotFoundPage.dc.html'), /<a href="\.\/tools\.html"[^>]*>Инструменты<\/a>/u);
+  it('Р-1103: вместо скрытой страницы 404 и панель нормоконтроля «Студентам» ведут на проверку файла Word', () => {
+    assert.match(read('design/NotFoundPage.dc.html'), /<a href="\.\/proverka-oformleniya\.html"[^>]*>Проверка файла Word<\/a>/u);
     const stu = read('design/StudentsPage.dc.html');
     const panel = stu.slice(stu.indexOf('id="norm-panel"'), stu.indexOf('</sc-if>', stu.indexOf('id="norm-panel"')));
-    assert.match(panel, /href="\.\/tools\.html"/u);
+    assert.match(panel, /href="\.\/proverka-oformleniya\.html"/u);
   });
 });
 
