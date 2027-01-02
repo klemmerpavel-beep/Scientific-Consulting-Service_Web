@@ -21,7 +21,7 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/business": {
     "layout": "BusinessPage",
-    "sha256": "abfbb99ffd9fe6d4f9f84b88e50d1398e08dab1f5bf6b7bdd253f3e7b6590137",
+    "sha256": "0c6f47e0209b8fcd2b462ed3377c9eac24d6c82230c046bb5a96593e92702e07",
     "date": "2027-01-02"
   },
   "/kandidatskaya-dissertaciya": {
@@ -96,7 +96,7 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/contacts": {
     "layout": "ContactsPage",
-    "sha256": "31c548d1bb36a60637c4232fff51cd48a66d146d9c16532febc62e39eb7f41ea",
+    "sha256": "af8b67afffe65a3edb223e99810e423c2cbc66ffcf19b896b54e093c11ee4d8c",
     "date": "2027-01-02"
   },
   "/offer": {
