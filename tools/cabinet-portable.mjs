@@ -178,6 +178,36 @@ const DEMO_BAR = `<div class="pt-demo">
   <a class="pt-demo-cta" href="${DEMO_REQUEST}">Оставить заявку</a>
 </div>`;
 
+/**
+ * Раздел, которого в демо-копии нет (указание владельца 02.01.2027, решение
+ * Р-1110): пункт меню снимается, экран не копируется. В рабочем кабинете
+ * «Настройки» остаются.
+ */
+const DEMO_HIDDEN = { screen: 'settings/index.html', label: 'Настройки' };
+
+/**
+ * Ответы демо-копии на нажатия, за которыми в ней ничего нет (Р-1110):
+ * прежде кнопка формы и имя файла молчали. Плашка показывается правилом
+ * `:target`, без сценария; «Закрыть» ведёт на якорь, которого на экране
+ * нет, — страница не прокручивается.
+ */
+const DEMO_TOASTS = `<div class="pt-demo-toast" id="pt-demo-form" role="status">
+  <p>Это демонстрация: форма ничего не отправила.</p>
+  <p class="pt-demo-toast-row"><a href="${DEMO_REQUEST}">Оставить заявку на сайте</a> <a href="#pt-demo-closed">Закрыть</a></p>
+</div>
+<div class="pt-demo-toast" id="pt-demo-file" role="status">
+  <p>Файлы работ в демонстрации не открываются. Шаблоны и примеры документов можно скачать в «Материалах».</p>
+  <p class="pt-demo-toast-row"><a href="@materials">Открыть «Материалы»</a> <a href="#pt-demo-closed">Закрыть</a></p>
+</div>`;
+
+/** Каталог экрана «Заявка принята»: дальше — номер заявки. */
+const DEMO_SENT_PREFIX = 'request-sent-';
+
+const DEMO_FORM = `onsubmit="location.hash='pt-demo-form';return false"`;
+
+/** Пояснение над экраном «Заявка принята»: посетитель заявку не подавал. */
+const DEMO_SENT = `<div class="pt-demo-note"><p><strong>Так выглядит ответ на заявку в кабинете.</strong> Ваши данные никуда не отправлены. Чтобы обратиться к нам, <a href="${DEMO_REQUEST}">оставьте заявку на сайте</a>.</p></div>`;
+
 const DEMO_CSS = `
 .pt-demo { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; padding:10px 20px;
   background:#14161C; color:#E4E9F1; font-family:'Inter','Helvetica Neue',Arial,sans-serif;
@@ -189,6 +219,20 @@ const DEMO_CSS = `
   font-size:15px; text-decoration:none; white-space:nowrap; }
 .pt-demo-cta:hover { background:#E4E9F1; }
 .pt-demo-cta:focus-visible { outline:3px solid #8FA8C8; outline-offset:2px; }
+.pt-demo-note { background:#FFF6DD; color:#14161C; border-bottom:1px solid #E5CF93;
+  font-family:'Inter','Helvetica Neue',Arial,sans-serif; font-size:15px; line-height:1.5; }
+.pt-demo-note p { margin:0 auto; box-sizing:border-box; max-width:1200px; padding:12px 20px; }
+.pt-demo-note a { color:#14407A; text-decoration:underline; text-underline-offset:3px; }
+.pt-demo-toast { display:none; position:fixed; z-index:9999; left:50%; bottom:20px; transform:translateX(-50%);
+  animation:none; box-sizing:border-box; width:min(560px, calc(100vw - 32px)); padding:16px 20px 8px; border-radius:14px;
+  background:#14161C; color:#fff; box-shadow:0 12px 32px rgba(20,22,28,.28);
+  font-family:'Inter','Helvetica Neue',Arial,sans-serif; font-size:15px; line-height:1.5; }
+.pt-demo-toast:target { display:block; }
+.pt-demo-toast p { margin:0; }
+.pt-demo-toast .pt-demo-toast-row { display:flex; flex-wrap:wrap; gap:0 20px; }
+.pt-demo-toast a { display:inline-flex; align-items:center; min-height:44px; color:#C9DDF7; text-decoration:underline; text-underline-offset:3px; }
+.pt-demo-toast a:focus-visible, .pt-demo-note a:focus-visible { outline:3px solid #8FA8C8; outline-offset:2px; }
+@media (max-width:480px) { .pt-demo-toast { bottom:76px; } }
 @media (max-width:560px) { .pt-demo { padding:10px 16px; } .pt-demo-text span { display:block; } }
 `;
 
@@ -218,11 +262,41 @@ function demoRewrite(html, from, to) {
     if (resolved === 'prototype.css') return `href="${relative('prototype.css')}"`;
     if (resolved.startsWith('client/')) {
       const inside = resolved.slice('client/'.length).replace(/\/$/u, '');
-      const file = inside.endsWith('.html') ? inside : `${inside}/index.html`;
+      const file = inside.endsWith('.html') || inside.startsWith('downloads/') ? inside : `${inside}/index.html`;
+      if (file === DEMO_HIDDEN.screen) throw new Error(`Демо-копия: ${from} ссылается на раздел «${DEMO_HIDDEN.label}»`);
       return `href="${relative(file)}${tail}"`;
     }
     throw new Error(`Демо-копия: ${from} ссылается вне экранов клиента — ${target}`);
   });
+}
+
+/**
+ * Снимает пункт «Настройки» и даёт ответ на нажатия, за которыми в копии
+ * ничего нет (решение Р-1110).
+ */
+function demoTouch(html, from, to, sentScreen) {
+  const up = '../'.repeat(to.split('/').length - 1);
+  let out = html.replace(/<li\b[^>]*>\s*<a [^>]*>([^<]*)<\/a>\s*<\/li>|<a [^>]*>([^<]*)<\/a>/gu, (whole, item, link) =>
+    (item ?? link) === DEMO_HIDDEN.label ? '' : whole,
+  );
+  if (new RegExp(`>${DEMO_HIDDEN.label}<`, 'u').test(out)) throw new Error(`Демо-копия: у ${from} остался пункт «${DEMO_HIDDEN.label}»`);
+
+  // Ссылка «на себя» стоит у текущего пункта меню; прочие пустые ссылки —
+  // файлы работ.
+  out = out.replace(/<a [^>]*href="#"[^>]*>/gu, (tag) =>
+    tag.includes('aria-current') ? tag : tag.replace('href="#"', 'href="#pt-demo-file"'),
+  );
+
+  // Форма «Новой заявки» ведёт на экран ответа, остальные — к пояснению.
+  const sent = to === 'request/index.html' ? sentScreen : null;
+  out = out.replace(/<form onsubmit="return false"([^>]*)>([\s\S]*?)<\/form>/gu, (whole, attributes, body) =>
+    sent !== null && body.includes('name="topic"')
+      ? `<form onsubmit="location.href='${up}${sent}';return false"${attributes}>${body}</form>`
+      : `<form ${DEMO_FORM}${attributes}>${body}</form>`,
+  );
+  if (out.includes('onsubmit="return false"')) throw new Error(`Демо-копия: у ${from} форма без ответа`);
+
+  return out.replace('</body>', `${DEMO_TOASTS.replace('@materials', `${up}materials/index.html`)}\n</body>`);
 }
 
 /**
@@ -240,13 +314,21 @@ export function buildDemo(outDir, source = DEMO_SNAPSHOT) {
     `${readFileSync(path.join(source, 'prototype.css'), 'utf8')}${DEMO_CSS}`,
   );
 
-  const screens = walk(client).filter((name) => name.endsWith('.html')).map(posix).sort();
+  // Шаблоны, памятки и примеры раздела «Материалы» (Р-1110).
+  cpSync(path.join(client, 'downloads'), path.join(out, 'downloads'), { recursive: true });
+
+  const screens = walk(client)
+    .map(posix)
+    .filter((name) => name.endsWith('.html') && name !== DEMO_HIDDEN.screen)
+    .sort();
+  const sentScreen = screens.find((name) => name.startsWith(DEMO_SENT_PREFIX));
+  if (sentScreen === undefined) throw new Error('Демо-копия: в снимке нет экрана «Заявка принята»');
   for (const name of screens) {
     const from = `client/${name}`;
     let html = readFileSync(path.join(client, name), 'utf8');
     const bars = html.match(/<div class="pt-bar">[\s\S]*?<\/div>\n?/gu) ?? [];
     if (bars.length !== 1) throw new Error(`Демо-копия: у ${from} полос прототипа ${bars.length}, ждали одну`);
-    html = html.replace(bars[0], `${DEMO_BAR}\n`);
+    html = html.replace(bars[0], `${DEMO_BAR}\n${name === sentScreen ? `${DEMO_SENT}\n` : ''}`);
     html = html.replace(/<title>[^<]*<\/title>/u, `<title>${DEMO_TITLE}</title>`);
     // Кнопка замечаний (Р-403) в снимке — без сценария и никуда не ведёт;
     // посетителю демо-копии её нажимать незачем.
@@ -254,7 +336,7 @@ export function buildDemo(outDir, source = DEMO_SNAPSHOT) {
     if (!html.includes('<meta name="robots" content="noindex, nofollow">')) {
       throw new Error(`Демо-копия: у ${from} нет запрета индексации`);
     }
-    html = demoRewrite(html, from, name);
+    html = demoRewrite(demoTouch(html, from, name, sentScreen), from, name);
     const file = path.join(out, name);
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, html);

@@ -45,10 +45,11 @@ describe('демо-кабинет: состав каталога (Р-1033)', () 
   });
 
   it('экраны — ровно экраны клиента из снимка, ничего сверх них', () => {
-    const client = files(CLIENT).filter((name) => name.endsWith('.html'));
+    // «Настройки» в снимке есть, в копии — нет (Р-1110).
+    const client = files(CLIENT).filter((name) => name.endsWith('.html') && name !== 'settings/index.html');
     assert.deepEqual(pages(), client);
     const other = files(DEMO).filter(
-      (name) => !name.endsWith('.html') && name !== 'prototype.css' && !/^fonts\/[^/]+\.(?:woff2|txt)$/u.test(name),
+      (name) => !name.endsWith('.html') && name !== 'prototype.css' && !/^fonts\/[^/]+\.(?:woff2|txt)$/u.test(name) && !/^downloads\/[a-z0-9-]+\.(?:docx|xlsx)$/u.test(name),
     );
     assert.deepEqual(other, [], 'посторонний файл в копии');
   });
@@ -56,6 +57,8 @@ describe('демо-кабинет: состав каталога (Р-1033)', () 
   it('нет экранов и путей других ролей, артбордов и раздела «Реклама»', () => {
     for (const name of files(DEMO)) {
       assert.doesNotMatch(name, /^(?:client|expert|manager|head|artboards)\/|(?:^|\/)(?:manage|ads|analytics|assignments|payout)(?:\/|$)/u, name);
+      // Шаблоны «Материалов» (Р-1110): их состав проверяет `demo-cabinet-r1110.test.ts`.
+      if (name.startsWith('downloads/')) continue;
       assert.doesNotMatch(name, /\.(?:json|js|ts|mjs|md|csv|xlsx)$/u, `файл данных: ${name}`);
     }
   });
@@ -63,7 +66,7 @@ describe('демо-кабинет: состав каталога (Р-1033)', () 
   it('у каждого экрана меню клиента; меню и пометок сотрудников нет', () => {
     for (const name of pages()) {
       const html = text(name);
-      for (const item of ['Мои работы', 'Новая заявка', 'Материалы', 'Настройки']) assert.ok(html.includes(`>${item}<`), `${name}: нет «${item}»`);
+      for (const item of ['Мои работы', 'Новая заявка', 'Материалы']) assert.ok(html.includes(`>${item}<`), `${name}: нет «${item}»`);
       for (const item of ['>Сводка<', '>Управление<', '>Сегодня<', '>Заказы<', '>Реестры<', '>Выплаты<', 'Внутренняя переписка']) {
         assert.ok(!html.includes(item), `${name}: ${item}`);
       }
@@ -142,6 +145,10 @@ describe('демо-кабинет: полоса, ссылки, индексац�
       assert.deepEqual(files(out), files(DEMO));
       for (const name of files(out)) {
         if (name.startsWith('fonts/')) continue;
+        if (name.startsWith('downloads/')) {
+          assert.ok(readFileSync(path.join(DEMO, name)).equals(readFileSync(path.join(out, name))), name);
+          continue;
+        }
         assert.equal(readFileSync(path.join(DEMO, name), 'utf8'), readFileSync(path.join(out, name), 'utf8'), name);
       }
     } finally {
