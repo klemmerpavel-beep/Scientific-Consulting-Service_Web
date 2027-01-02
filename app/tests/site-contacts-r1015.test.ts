@@ -26,7 +26,7 @@ const BODY = text(DESIGN.slice(DESIGN.indexOf('</helmet>'), DESIGN.indexOf('<scr
 
 describe('страница контактов: сведения совпадают с остальным сайтом (Р-1015)', () => {
   it('заголовок один — «Контакты ProDisser»; title до 60 знаков, описание до 160', () => {
-    assert.deepEqual([...DESIGN.matchAll(/<h1[^>]*>([^<]*)<\/h1>/gu)].map((m) => m[1]), ['Контакты ProDisser']);
+    assert.deepEqual([...DESIGN.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gu)].map((m) => m[1]!.replace(/<[^>]+>/gu, '')), ['Контакты ProDisser']);
     const title = /<title>([^<]*)<\/title>/u.exec(DESIGN)![1]!;
     const description = /<meta name="description" content="([^"]*)">/u.exec(DESIGN)![1]!;
     assert.match(title, /^Контакты ProDisser/u);
