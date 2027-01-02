@@ -7,8 +7,8 @@
  * суммы и сроки настоящие. Ответ владельца 02.12.2026 «Условные суммы»:
  * для демо — отдельное наполнение с вымышленными суммами и сроками.
  *
- * Здесь всё вымышлено: клиент, куратор, менеджер, две работы, их темы,
- * этапы, даты, номера договоров и документов, суммы. Суммы круглые и
+ * Здесь всё вымышлено: клиент, куратор, менеджер, четыре работы, поданная
+ * заявка, примеры документов, темы, этапы, даты, номера договоров и документов, суммы. Суммы круглые и
  * сходятся: транши по этапам складываются в сумму договора, этап
  * оплачивается после приёмки. Работы — сопровождение: текст пишет автор,
  * куратор разбирает редакции и даёт замечания. Ни одна сумма и ни одна
@@ -23,13 +23,26 @@
 
 import { prisma } from '../src/lib/db.ts';
 import { createRawToken, digest } from '../src/lib/cabinet/token.ts';
+import { briefField, type BriefFieldKey } from '../src/lib/cabinet/brief/fields.ts';
+import { docx, type DocBlock } from '../src/lib/cabinet/docx.ts';
+import { sha256, storage } from '../src/lib/cabinet/storage.ts';
 import { moscowToday } from '../src/lib/cabinet/clock.ts';
 import { addWorkdays } from '../src/lib/cabinet/workdays.ts';
 
 const DOMAIN = 'demo.example';
 
-/** День демо: часы кабинета при съёмке стоят на нём (решение Р-205). */
-const REFERENCE = Date.UTC(2026, 10, 21, 9, 0, 0);
+/**
+ * День демо: часы кабинета при съёмке стоят на нём (решение Р-205).
+ * Сдвинут с 21.11.2026 решением Р-1110: сроки на экранах успели пройти.
+ */
+const REFERENCE = Date.UTC(2027, 0, 16, 9, 0, 0);
+
+/** Заявка клиента на рассмотрении: номер стоит и на экране «Заявка принята». */
+const REQUEST_NUMBER = 57;
+const REQUEST_TOPIC = 'Регистрация программы для ЭВМ: расчёт индекса привлекательности малых городов';
+const CLIENT_NAME = 'Ильина Мария Александровна';
+const SUPERVISOR = 'Соловьёв Дмитрий Викторович';
+const UNIVERSITY = 'Вымышленный государственный университет';
 
 function day(offsetDays: number): Date {
   return new Date(REFERENCE - offsetDays * 86_400_000);
@@ -58,6 +71,84 @@ function file(key: string, name: string, size: number, contentType = 'applicatio
     contentType,
   };
 }
+
+/** Строка таблицы документа: подпись поля — из перечня, её узнаёт разборщик. */
+const row = (key: BriefFieldKey, value: string) => [briefField(key).label, value];
+
+const EXAMPLE_NOTE = 'Пример на вымышленных данных: так выглядит заполненный документ.';
+
+/** Раздел «Исходных данных»: подпись с двоеточием, ниже — текст. */
+const section = (label: string, ...lines: string[]): DocBlock[] => [
+  { kind: 'paragraph', text: `${label}:` },
+  ...lines.map((text) => ({ kind: 'paragraph' as const, text })),
+];
+
+/**
+ * Примеры заполненных документов для «Материалов» (решение Р-1110). Первым
+ * же заполняется форма «Новой заявки» при съёмке — тем же путём, каким это
+ * делает клиент: «Заполнить из документа» (Р-563).
+ */
+const EXAMPLES: readonly { title: string; note: string; blocks: readonly DocBlock[] }[] = [
+  {
+    title: 'Пример заполненной анкеты',
+    note: 'Как заполнить анкету, чтобы кабинет сам перенёс её в форму «Новой заявки». Данные вымышленные.',
+    blocks: [
+      { kind: 'title', text: 'Анкета для заявки' },
+      { kind: 'paragraph', text: EXAMPLE_NOTE, muted: true },
+      {
+        kind: 'table',
+        rows: [
+          row('customer', CLIENT_NAME),
+          row('email', `client@${DOMAIN}`),
+          row('phone', '+7 900 000-00-00'),
+          row('serviceType', TYPES[4][1]),
+          row('title', 'Регистрация программы для ЭВМ'),
+          row('topic', REQUEST_TOPIC),
+          row('goal', 'Подготовить материалы заявки на регистрацию программы, которую я написала для расчётов главы 2.'),
+          row('supervisor', SUPERVISOR),
+          row('university', UNIVERSITY),
+          row('direction', '5.2.3 — Региональная и отраслевая экономика'),
+          row('orderedOn', '14.01.2027'),
+          row('deadline', '15.04.2027'),
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Пример исходных данных статьи',
+    note: 'Тема, цель, задачи, структура и требования журнала в том виде, в каком их утверждают перед началом работы. Данные вымышленные.',
+    blocks: [
+      { kind: 'title', text: 'Исходные данные статьи' },
+      { kind: 'paragraph', text: EXAMPLE_NOTE, muted: true },
+      {
+        kind: 'table',
+        rows: [
+          row('customer', CLIENT_NAME),
+          row('supervisor', SUPERVISOR),
+          row('university', UNIVERSITY),
+          row('direction', '5.2.3 — Региональная и отраслевая экономика'),
+        ],
+      },
+      ...section('Тема статьи', 'Сравнение моделей оценки инвестиционной привлекательности малых городов'),
+      ...section('Цель статьи', 'Сравнить три модели оценки на одной выборке городов и показать, при каких данных их выводы расходятся.'),
+      ...section(
+        'Задачи статьи',
+        '1. Описать модели и исходные показатели.',
+        '2. Рассчитать индекс по каждой модели на общей выборке.',
+        '3. Сопоставить ранги городов и объяснить расхождения.',
+      ),
+      ...section(briefField('journal').label, 'Журнал из перечня ВАК по специальности 5.2.3; объём, оформление ссылок и аннотация — по правилам редакции.'),
+      ...section(
+        briefField('theses').label,
+        'Актуальность: модели дают разные ранги одних и тех же городов, и выбор модели влияет на вывод.',
+        'Новизна: сравнение проведено на одной выборке и одном наборе показателей.',
+      ),
+      ...section('Структура статьи', '1. Введение.', '2. Данные и модели.', '3. Результаты сравнения.', '4. Обсуждение и ограничения.', '5. Заключение.'),
+      ...section(briefField('results').label, 'Таблица рангов по трём моделям и условия, при которых модель применима.'),
+      ...section('Список литературы', 'Автор готовит список сам: источники обзора из главы 1 и публикации журнала по теме за последние пять лет.'),
+    ],
+  },
+];
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -122,10 +213,12 @@ async function main() {
   const client = await prisma.user.create({
     data: {
       email: `client@${DOMAIN}`,
-      fullName: 'Ильина Мария Александровна',
+      fullName: CLIENT_NAME,
       role: 'CLIENT',
       consentAcceptedAt: day(160),
       consentVersion: '2026-08-21',
+      // Клиент в кабинете пятый месяц: блок первого входа он закрыл (Р-310).
+      welcomeClosedAt: day(150),
     },
   });
   const profile = await prisma.clientProfile.create({
@@ -135,7 +228,7 @@ async function main() {
       normalizedName: client.fullName.toLowerCase(),
       phone: '+7 900 000-00-00',
       email: client.email,
-      university: 'Вымышленный государственный университет',
+      university: UNIVERSITY,
       speciality: '5.2.3',
     },
   });
@@ -190,7 +283,7 @@ async function main() {
       status: 'ACTIVE',
       source: 'WEB',
       startedOn: day(150),
-      dueOn: new Date(Date.UTC(2027, 3, 30, 9)),
+      dueOn: new Date(Date.UTC(2027, 5, 30, 9)),
     },
   });
 
@@ -235,7 +328,7 @@ async function main() {
     {
       title: 'Подготовка к предзащите',
       state: 'NOT_STARTED' as const,
-      dueOn: new Date(Date.UTC(2027, 2, 31, 9)),
+      dueOn: new Date(Date.UTC(2027, 4, 31, 9)),
       startedAt: null,
       completedAt: null,
       summary: 'Сборка работы целиком, доклад и раздаточные материалы, разбор вопросов к предзащите на кафедре.',
@@ -437,13 +530,13 @@ async function main() {
       status: 'ACTIVE',
       source: 'WEB',
       startedOn: day(41),
-      dueOn: new Date(Date.UTC(2027, 0, 29, 9)),
+      dueOn: new Date(Date.UTC(2027, 2, 26, 9)),
     },
   });
   const articleStages = [
     { title: 'Структура статьи и выбор журнала', state: 'DONE' as const, dueOn: day(22), startedAt: day(41), completedAt: day(24), summary: 'План статьи, аннотация и три журнала из перечня ВАК с требованиями редакций.' },
     { title: 'Черновик автора: разбор и замечания', state: 'IN_PROGRESS' as const, dueOn: day(-12), startedAt: day(24), completedAt: null, summary: 'Вы готовите черновик статьи; куратор разбирает его и даёт замечания по структуре, расчётам и выводам.' },
-    { title: 'Подготовка к подаче в журнал', state: 'NOT_STARTED' as const, dueOn: new Date(Date.UTC(2027, 0, 22, 9)), startedAt: null, completedAt: null, summary: 'Оформление по требованиям журнала, список литературы, сопроводительное письмо.' },
+    { title: 'Подготовка к подаче в журнал', state: 'NOT_STARTED' as const, dueOn: new Date(Date.UTC(2027, 2, 19, 9)), startedAt: null, completedAt: null, summary: 'Оформление по требованиям журнала, список литературы, сопроводительное письмо.' },
   ];
   const articleStageIds: string[] = [];
   for (const [position, stage] of articleStages.entries()) {
@@ -534,7 +627,7 @@ async function main() {
       {
         projectId: article.id,
         authorId: manager.id,
-        body: 'Черновик у куратора. Замечания и предложения по сокращению пришлём до 1 декабря.',
+        body: 'Черновик у куратора. Замечания и предложения по сокращению пришлём до 22 января.',
         createdAt: day(4),
       },
     ],
@@ -547,6 +640,240 @@ async function main() {
       { projectId: article.id, actorId: client.id, kind: 'VERSION_UPLOADED', payload: { materialId: draft.id, version: 1 }, createdAt: day(5) },
     ],
   });
+
+  // ── Работа 3: отчёт по гранту ───────────────────────────────────────────
+  // Только начата: первый этап идёт, и на карточке открыт перечень «Что
+  // подготовить» (Р-564). Три этапа по 36 000 ₽, договор — 108 000 ₽.
+  const REPORT_PRICE = 36_000;
+  const report = await prisma.project.create({
+    data: {
+      code: 'PD-2026-140',
+      clientId: profile.id,
+      serviceTypeId: typeIds.get('research')!,
+      title: 'Отчёт по гранту для молодых учёных',
+      topic: 'Факторы инвестиционного спроса в малых городах: отчёт за первый год проекта',
+      summary:
+        'Сопровождение отчёта по проекту, который вы ведёте сами: сверка с требованиями фонда, разбор ваших разделов с замечаниями куратора, проверка оформления.',
+      managerId: manager.id,
+      expertId: curator.id,
+      expertRole: 'SUBJECT_EXPERT',
+      status: 'ACTIVE',
+      source: 'WEB',
+      startedOn: day(5),
+      dueOn: new Date(Date.UTC(2027, 3, 16, 9)),
+    },
+  });
+  const reportStages = [
+    { title: 'Требования фонда и состав отчёта', state: 'IN_PROGRESS' as const, dueOn: day(-13), startedAt: day(5), summary: 'Куратор сверяет условия соглашения и форму отчёта с тем, что уже сделано по проекту, и составляет перечень недостающего.' },
+    { title: 'Разделы автора: разбор и замечания', state: 'NOT_STARTED' as const, dueOn: day(-55), startedAt: null, summary: 'Вы готовите разделы о результатах; куратор проверяет, что выводы следуют из данных и отвечают задачам проекта.' },
+    { title: 'Оформление и проверка отчёта', state: 'NOT_STARTED' as const, dueOn: day(-83), startedAt: null, summary: 'Оформление по ГОСТ 7.32-2017, приложения, сверка показателей с соглашением.' },
+  ];
+  const reportContract = await prisma.contract.create({
+    data: { projectId: report.id, number: 'Д-2026/140', signedOn: day(5), totalAmount: money(REPORT_PRICE * 3) },
+  });
+  const reportStageIds: string[] = [];
+  for (const [index, stage] of reportStages.entries()) {
+    const created = await prisma.stage.create({
+      data: { projectId: report.id, position: index + 1, title: stage.title, summary: stage.summary, state: stage.state, dueOn: stage.dueOn, startedAt: stage.startedAt },
+    });
+    reportStageIds.push(created.id);
+    await prisma.tranche.create({
+      data: {
+        contractId: reportContract.id,
+        title: ORDINAL[index]!,
+        amount: money(REPORT_PRICE),
+        status: 'PLANNED',
+        plannedDate: new Date(stage.dueOn.getTime() + 7 * 86_400_000),
+        stageId: created.id,
+      },
+    });
+  }
+  await prisma.material.create({
+    data: {
+      kind: 'CONTRACT',
+      projectId: report.id,
+      contractId: reportContract.id,
+      title: '№ Д-2026/140 на сопровождение отчётных материалов',
+      createdById: manager.id,
+      createdAt: day(5),
+      versions: { create: { number: 1, ...file('report/contract', 'Договор Д-2026-140.pdf', 291_000), uploadedById: manager.id, uploadedAt: day(5) } },
+    },
+  });
+  // Названия — как у пунктов «Что подготовить»: по ним перечень отмечает
+  // приложенное (Р-564).
+  const attached: string[] = [];
+  for (const [title, name, size] of [
+    ['Техническое задание', 'Задание к соглашению.pdf', 640_000],
+    ['Требования к отчёту', 'Форма отчёта фонда.pdf', 380_000],
+  ] as const) {
+    const material = await prisma.material.create({
+      data: {
+        projectId: report.id,
+        stageId: reportStageIds[0],
+        title,
+        createdById: client.id,
+        createdAt: day(4),
+        versions: { create: { number: 1, ...file(`report/start-${attached.length + 1}`, name, size), uploadedById: client.id, uploadedAt: day(4) } },
+      },
+    });
+    attached.push(material.id);
+  }
+  await prisma.message.createMany({
+    data: [
+      { projectId: report.id, authorId: manager.id, body: 'Работа открыта. Перечень материалов для старта — в «Что подготовить» на карточке работы.', createdAt: day(5), readAt: day(4) },
+      { projectId: report.id, authorId: client.id, body: 'Приложила задание и форму отчёта. Таблицы с результатами пришлю на следующей неделе.', createdAt: day(4), readAt: day(4) },
+    ],
+  });
+  await prisma.projectEvent.createMany({
+    data: [
+      { projectId: report.id, actorId: manager.id, kind: 'PROJECT_CREATED', payload: { code: 'demo' }, createdAt: day(5) },
+      { projectId: report.id, actorId: client.id, kind: 'VERSION_UPLOADED', payload: { materialId: attached[0], version: 1 }, createdAt: day(4) },
+    ],
+  });
+
+  // ── Работа 4: поступление в аспирантуру, завершена ──────────────────────
+  // Два этапа по 32 000 ₽, договор — 64 000 ₽; всё принято и оплачено.
+  const ENTRY_PRICE = 32_000;
+  const entry = await prisma.project.create({
+    data: {
+      code: 'PD-2025-064',
+      clientId: profile.id,
+      serviceTypeId: typeIds.get('postgrad')!,
+      title: 'Поступление в аспирантуру',
+      topic: 'Вступительный реферат и план исследования по специальности 5.2.3',
+      summary: 'Сопровождение поступления: выбор направления, разбор вашего реферата с замечаниями куратора, подготовка к собеседованию.',
+      managerId: manager.id,
+      expertId: curator.id,
+      expertRole: 'SUBJECT_EXPERT',
+      status: 'COMPLETED',
+      source: 'WEB',
+      startedOn: day(590),
+      dueOn: day(513),
+      closedOn: day(515),
+      firstClosedOn: day(515),
+    },
+  });
+  const entryContract = await prisma.contract.create({
+    data: { projectId: entry.id, number: 'Д-2025/064', signedOn: day(590), totalAmount: money(ENTRY_PRICE * 2) },
+  });
+  await prisma.material.create({
+    data: {
+      kind: 'CONTRACT',
+      projectId: entry.id,
+      contractId: entryContract.id,
+      title: '№ Д-2025/064 на сопровождение поступления',
+      createdById: manager.id,
+      createdAt: day(590),
+      versions: { create: { number: 1, ...file('entry/contract', 'Договор Д-2025-064.pdf', 278_000), uploadedById: manager.id, uploadedAt: day(590) } },
+    },
+  });
+  const entryStages = [
+    { title: 'Реферат автора: разбор и замечания', dueOn: day(548), startedAt: day(590), completedAt: day(550), act: 31, summary: 'Вы пишете реферат; куратор разбирает редакцию и даёт замечания по структуре, источникам и выводам.' },
+    { title: 'План исследования и собеседование', dueOn: day(513), startedAt: day(550), completedAt: day(515), act: 38, summary: 'План будущего исследования, вопросы комиссии и репетиция ответа.' },
+  ];
+  const entryStageIds: string[] = [];
+  for (const [index, stage] of entryStages.entries()) {
+    const created = await prisma.stage.create({
+      data: {
+        projectId: entry.id,
+        position: index + 1,
+        title: stage.title,
+        summary: stage.summary,
+        state: 'DONE',
+        dueOn: stage.dueOn,
+        startedAt: stage.startedAt,
+        completedAt: stage.completedAt,
+      },
+    });
+    entryStageIds.push(created.id);
+    const paidOn = new Date(stage.completedAt.getTime() + 3 * 86_400_000);
+    const tranche = await prisma.tranche.create({
+      data: { contractId: entryContract.id, title: ORDINAL[index]!, amount: money(ENTRY_PRICE), status: 'PAID', paidOn, stageId: created.id },
+    });
+    await prisma.material.create({
+      data: {
+        kind: 'ACT',
+        projectId: entry.id,
+        trancheId: tranche.id,
+        title: `№ ${stage.act} о приёмке этапа ${index + 1}`,
+        createdById: manager.id,
+        createdAt: paidOn,
+        versions: { create: { number: 1, ...file(`entry/act-${index + 1}`, `Акт ${stage.act}.pdf`, 89_000), uploadedById: manager.id, uploadedAt: paidOn } },
+      },
+    });
+  }
+  await prisma.material.create({
+    data: {
+      projectId: entry.id,
+      stageId: entryStageIds[0],
+      title: 'Вступительный реферат',
+      createdById: client.id,
+      createdAt: day(575),
+      versions: {
+        create: [
+          { number: 1, ...file('entry/essay-v1', 'Реферат.docx', 118_000, DOCX), uploadedById: client.id, uploadedAt: day(575) },
+          { number: 2, ...file('entry/essay-v2', 'Реферат, замечания куратора.docx', 124_000, DOCX), uploadedById: curator.id, uploadedAt: day(566) },
+          { number: 3, ...file('entry/essay-v3', 'Реферат, исправленный.docx', 127_000, DOCX), uploadedById: client.id, uploadedAt: day(554) },
+        ],
+      },
+    },
+  });
+  await prisma.message.createMany({
+    data: [
+      { projectId: entry.id, authorId: client.id, body: 'Реферат и план исследования сдала в отдел аспирантуры. Спасибо за разбор вопросов!', createdAt: day(516), readAt: day(516) },
+      { projectId: entry.id, authorId: manager.id, body: 'Спасибо, что сообщили. Работу закрываем, материалы и документы останутся в кабинете.', createdAt: day(515), readAt: day(515) },
+    ],
+  });
+  await prisma.projectEvent.createMany({
+    data: [
+      { projectId: entry.id, actorId: manager.id, kind: 'PROJECT_CREATED', payload: { code: 'demo' }, createdAt: day(590) },
+      { projectId: entry.id, actorId: manager.id, kind: 'STAGE_STATE_CHANGED', payload: { stageId: entryStageIds[0], from: 'IN_APPROVAL', to: 'DONE' }, createdAt: day(550) },
+      { projectId: entry.id, actorId: manager.id, kind: 'STAGE_STATE_CHANGED', payload: { stageId: entryStageIds[1], from: 'IN_APPROVAL', to: 'DONE' }, createdAt: day(515) },
+    ],
+  });
+
+  // ── Заявка на рассмотрении ──────────────────────────────────────────────
+  // Видна строкой над «Моими работами» (Р-914) и номером на экране
+  // «Заявка принята» (Р-763).
+  await prisma.lead.create({
+    data: {
+      number: REQUEST_NUMBER,
+      createdAt: day(2),
+      source: 'cabinet',
+      form: 'request',
+      name: CLIENT_NAME,
+      contactKind: 'email',
+      contact: client.email,
+      topic: REQUEST_TOPIC,
+      need: TYPES[4][1],
+      consentGiven: true,
+      consentVersion: '2026-08-21',
+      termsAccepted: true,
+      status: 'NEW',
+      statusChangedAt: day(2),
+    },
+  });
+
+  // ── Примеры документов в «Материалах» ───────────────────────────────────
+  for (const [index, example] of EXAMPLES.entries()) {
+    const body = docx(example.title, example.blocks);
+    const storageKey = `templates/demo-${index + 1}.docx`;
+    await storage().put(storageKey, body, DOCX);
+    await prisma.documentTemplate.create({
+      data: {
+        title: example.title,
+        note: example.note,
+        audience: 'ALL',
+        storageKey,
+        originalName: `${example.title}.docx`,
+        contentType: DOCX,
+        sizeBytes: BigInt(body.length),
+        sha256: sha256(body),
+        uploadedById: manager.id,
+        createdAt: day(30),
+      },
+    });
+  }
 
   // Что и когда отправлено — перечень в «Настройках» клиента (П-04, Р-402).
   await prisma.notificationOutbox.createMany({
@@ -594,7 +921,7 @@ async function main() {
     },
   });
 
-  process.stdout.write(`${JSON.stringify({ links: { client: token.value }, now: new Date(REFERENCE).toISOString() })}\n`);
+  process.stdout.write(`${JSON.stringify({ request: { number: REQUEST_NUMBER, example: EXAMPLES[0]!.title }, links: { client: token.value }, now: new Date(REFERENCE).toISOString() })}\n`);
   await prisma.$disconnect();
 }
 

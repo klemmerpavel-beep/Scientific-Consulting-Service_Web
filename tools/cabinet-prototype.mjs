@@ -295,7 +295,7 @@ async function snapshot(page) {
 }
 
 /** Обход раздела под одной ролью: что найдено переходом — то и снято. */
-async function crawl(page, role, stabilize) {
+async function crawl(page, role, stabilize, demo) {
   const pages = new Map();
   // Две очереди: неповторяющиеся маршруты разбираются раньше однотипных
   // записей, иначе перечень проектов съедает норму целиком.
@@ -344,7 +344,8 @@ async function crawl(page, role, stabilize) {
   while ((plain.length > 0 || many.length > 0) && pages.size < LIMIT) {
     const route = next();
     const key = pattern(route);
-    if ((taken.get(key) ?? 0) >= quotaFor(route)) continue;
+    // В демо-кабинете работ четыре, и открывается каждая (решение Р-1110).
+    if (demo === undefined && (taken.get(key) ?? 0) >= quotaFor(route)) continue;
 
     const response = await page.goto(BASE + route, { waitUntil: 'networkidle' });
     const landed = normalize(new URL(page.url()).pathname);
@@ -366,9 +367,67 @@ async function crawl(page, role, stabilize) {
     }
   }
 
+  const downloads = demo === undefined ? new Map() : await demoExtras(page, pages, demo);
+
   const stable = new Map();
   for (const [route, page] of pages) stable.set(stabilize(route), page);
+  stable.downloads = new Map([...downloads].map(([route, item]) => [stabilize(route), item]));
   return stable;
+}
+
+/**
+ * Добавляет к снимку демо-кабинета то, что обходом не находится (решение
+ * Р-1110): форму «Новой заявки», заполненную из примера анкеты, экран
+ * «Заявка принята» и сами файлы раздела «Материалы». Возвращает файлы по
+ * маршруту выдачи.
+ */
+async function demoExtras(page, pages, { number, example }) {
+  const downloads = new Map();
+  await page.goto(`${BASE}/cabinet/materials`, { waitUntil: 'networkidle' });
+  const links = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href^="/cabinet/downloads/"]')].map((a) => a.getAttribute('href')),
+  );
+  let examples = 0;
+  for (const route of links) {
+    // Запрос — из страницы: кука сеанса защищённая, и запросу мимо
+    // браузера по http она не отдаётся.
+    const response = await page.evaluate(async (href) => {
+      const answer = await fetch(href);
+      return {
+        ok: answer.ok,
+        disposition: answer.headers.get('content-disposition') ?? '',
+        bytes: [...new Uint8Array(await answer.arrayBuffer())],
+      };
+    }, route);
+    const { disposition } = response;
+    const name = decodeURIComponent(/filename\*=UTF-8''(\S+)/u.exec(disposition)?.[1] ?? '');
+    const ascii = /filename="([^"]+)"/u.exec(disposition)?.[1];
+    if (!response.ok || name === '' || ascii === undefined) throw new Error(`Файл «Материалов» не выдан: ${route}`);
+    // Запасное имя шаблона практики несёт ключ записи, новый при каждом
+    // наполнении, — в снимке примеры называются по порядку.
+    const file = ascii.startsWith('shablon-') ? `primer-${(examples += 1)}${path.extname(ascii)}` : ascii;
+    downloads.set(route, { file, name, bytes: Buffer.from(response.bytes) });
+  }
+
+  const sample = [...downloads.values()].find((item) => item.name === `${example}.docx`);
+  if (sample === undefined) throw new Error(`В «Материалах» нет документа «${example}»`);
+  await page.goto(`${BASE}/cabinet/request`, { waitUntil: 'networkidle' });
+  await page.setInputFiles('input[type=file][name=brief]', { name: sample.name, mimeType: 'application/octet-stream', buffer: sample.bytes });
+  await Promise.all([
+    page.waitForURL((url) => url.searchParams.has('brief')),
+    page.$eval('input[type=file][name=brief]', (input) => input.form.requestSubmit()),
+  ]);
+  await page.waitForLoadState('networkidle');
+  const ref = new URL(page.url()).searchParams.get('brief');
+  const filled = await snapshot(page);
+  // Ключ временного документа случаен — в снимке ему не место.
+  pages.set('/cabinet/request', { html: filled.html.replaceAll(ref, 'anketa'), styles: filled.styles });
+
+  const sent = `/cabinet/request?sent=${number}`;
+  await page.goto(BASE + sent, { waitUntil: 'networkidle' });
+  const accepted = await snapshot(page);
+  pages.set(sent, { html: accepted.html, styles: accepted.styles });
+  return downloads;
 }
 
 /** Путь файла прототипа для маршрута кабинета под ролью. */
@@ -443,13 +502,19 @@ ${body}
  * Готовит снимок к выкладке: переводит ссылки кабинета на файлы прототипа
  * и обезвреживает формы — отправлять их некуда.
  */
-function publishable(html, { roleKey, route, known, depth }) {
+function publishable(html, { roleKey, route, known, depth, downloads = new Map() }) {
   const up = '../'.repeat(depth);
   // Маршрут, которого в дереве нет (выдача файла, экземпляр сверх нормы,
   // раздел не для этой роли), ведёт на начальный экран роли, а не в никуда.
   const fallback = `${up}${roleKey}/${ROLES.find((role) => role.key === roleKey).home.replace(/^\/cabinet\/?/u, '')}/`;
 
-  let out = html.replace(/href="(\/cabinet[^"]*)"/gu, (whole, target) => {
+  // Файлы «Материалов» демо-кабинета лежат рядом с экранами (Р-1110).
+  let out = html.replace(/href="(\/cabinet\/downloads\/[^"]*)" download=""/gu, (whole, target) => {
+    const item = downloads.get(target);
+    return item === undefined ? whole : `href="${up}${roleKey}/downloads/${item.file}" download="${item.name}"`;
+  });
+
+  out = out.replace(/href="(\/cabinet[^"]*)"/gu, (whole, target) => {
     const clean = normalize(target);
     if (clean === route) return 'href="#"';
     if (SKIP.some((rule) => rule.test(clean))) return 'href="#"';
@@ -496,7 +561,7 @@ async function seed(script, env) {
  */
 async function shoot({ db, script, roles, guest }) {
   const env = environment(db);
-  const { links, now } = await seed(script, env);
+  const { links, now, request } = await seed(script, env);
   // Часы кабинета стоят на дне наполнения (решение Р-205).
   env.CABINET_NOW = now;
 
@@ -529,7 +594,7 @@ async function shoot({ db, script, roles, guest }) {
         page.click('button[type=submit]'),
       ]);
 
-      const tree = await crawl(page, role, stabilize);
+      const tree = await crawl(page, role, stabilize, request);
       trees.set(role.key, tree);
       for (const { styles: sheets } of tree.values()) for (const sheet of sheets) styles.add(sheet);
       console.log(`${role.label}: экранов снято ${tree.size}`);
@@ -566,11 +631,16 @@ function writeTrees(out, { trees, styles, stabilize }, shown) {
       const body =
         demoBar(roleKey, depth, shown) +
         '\n' +
-        publishable(stabilize(page.html), { roleKey, route, known, depth });
+        publishable(stabilize(page.html), { roleKey, route, known, depth, downloads: tree.downloads });
       const full = path.join(out, file);
       mkdirSync(path.dirname(full), { recursive: true });
       writeFileSync(full, document_(body, depth));
       written += 1;
+    }
+    for (const { file, bytes } of tree.downloads.values()) {
+      const full = path.join(out, roleKey, 'downloads', file);
+      mkdirSync(path.dirname(full), { recursive: true });
+      writeFileSync(full, bytes);
     }
   }
   return written;

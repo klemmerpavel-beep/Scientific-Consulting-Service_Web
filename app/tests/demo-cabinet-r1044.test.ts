@@ -100,9 +100,15 @@ describe('демо-кабинет: суммы и сроки вымышленны
     assert.ok(payments.length >= 2, 'экранов оплат меньше двух');
     for (const name of payments) {
       const text = visible(path.join(DEMO, name));
-      const total = amounts(/Сумма договора ([\d ]+ ₽)/u.exec(text)?.[1] ?? '')[0];
-      const received = amounts(/Получено ([\d ]+ ₽)/u.exec(text)?.[1] ?? '')[0];
-      const left = amounts(/Осталось оплатить ([\d ]+ ₽)/u.exec(text)?.[1] ?? '')[0];
+      // Ноль — тоже итог: «Получено» у начатой работы, «Осталось оплатить» у
+      // завершённой (Р-1110); `amounts` нули отбрасывает.
+      const figure = (label: string) => {
+        const found = new RegExp(`${label} ([\\d ]+) ₽`, 'u').exec(text)?.[1];
+        return found === undefined ? undefined : Number(found.replace(/ /gu, ''));
+      };
+      const total = figure('Сумма договора');
+      const received = figure('Получено');
+      const left = figure('Осталось оплатить');
       assert.ok(total !== undefined && received !== undefined && left !== undefined, `${name}: нет итогов договора`);
       const list = text.slice(text.indexOf('Платежи'), text.indexOf('Документы по договору'));
       const rows = [...list.matchAll(/(оплачен|счёт ещё не выставлен|ожидает оплаты|срок оплаты)[^₽]*?(\d{1,3}(?: \d{3})+) ₽/gu)];
