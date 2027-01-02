@@ -43,7 +43,7 @@
 | `design/RazboryPage.dc.html` | `RazboryPage.tsx` | `/razbory` |
 | `design/RazborPage.dc.html` | `RazborPage.tsx` | `/razbory/<статья>` |
 
-Статьи «Разборов» (Р-1100) — не макеты, а тексты `design/razbory/*.md`; обложка
+Статьи «Разборов» (Р-1100, на сайте «Статьи», Р-1102) — не макеты, а тексты `design/razbory/*.md`; обложка
 статьи — `design/assets/razbory/<статья>.webp` и её копия в
 `app/public/assets/razbory/`. После правки текста выполните
 `node tools/razbory.mjs` (его же выполняет `sync-check.sh`): он переписывает
