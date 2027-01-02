@@ -36,7 +36,7 @@ export default async function Route(props: Props) {
       <OrgSchema />
       <RazborSchema article={article} />
       <BreadcrumbSchema trail={[
-        { name: 'Главная', path: '/' }, { name: 'Разборы', path: '/razbory' },
+        { name: 'Главная', path: '/' }, { name: 'Статьи', path: '/razbory' },
         { name: article.title.replace(/\u00a0/gu, ' '), path: `/razbory/${article.slug}` },
       ]} />
     </>

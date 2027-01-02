@@ -7,15 +7,15 @@
 </head>
 <body>
 <x-dc>
-<!-- @template name="ProDisser — раздел «Разборы»" description="Карточки статей по трём направлениям. Решение Р-1100." -->
+<!-- @template name="ProDisser — раздел «Статьи»" description="Карточки статей по трём направлениям. Решения Р-1100, Р-1102." -->
 <helmet>
-<title>Разборы ошибок в научной работе — ProDisser</title>
-<meta name="description" content="Короткие статьи о типовых ошибках: положения на защиту, цель и задачи ВКР, нормоконтроль, отчёт о НИР, техническое задание. Как увидеть ошибку и исправить.">
+<title>Статьи о диссертации, дипломе и НИОКР — ProDisser</title>
+<meta name="description" content="Статьи о подготовке диссертации, диплома, отчёта о НИР и технического задания: с чего начать, где чаще ошибаются и как проверить свою работу.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ProDisser">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Разборы ошибок в научной работе — ProDisser">
-<meta property="og:description" content="Короткие статьи о типовых ошибках: положения на защиту, цель и задачи ВКР, нормоконтроль, отчёт о НИР, техническое задание. Как увидеть ошибку и исправить.">
+<meta property="og:title" content="Статьи о диссертации, дипломе и НИОКР — ProDisser">
+<meta property="og:description" content="Статьи о подготовке диссертации, диплома, отчёта о НИР и технического задания: с чего начать, где чаще ошибаются и как проверить свою работу.">
 <meta name="twitter:card" content="summary_large_image">
 <script src="./ds-base.js"></script>
 <style>
@@ -71,12 +71,12 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 <ol style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;line-height:1.5;color:var(--pd-ink-muted)">
 <li><a href="./index.html" style="display:inline-flex;align-items:center;min-height:44px;color:var(--pd-ink-muted);transition:color 180ms cubic-bezier(.2,0,.2,1)" style-hover="color:var(--pd-accent)">Главная</a></li>
 <li aria-hidden="true">/</li>
-<li aria-current="page" style="color:var(--pd-ink-secondary)">Разборы</li>
+<li aria-current="page" style="color:var(--pd-ink-secondary)">Статьи</li>
 </ol>
 </nav>
 <div style="max-width:66ch">
-<h1 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(28px,3vw,40px);line-height:1.24;font-weight:500;letter-spacing:-.015em;color:var(--pd-ink)">Разборы: <span style="background:var(--pd-accent-mark);border-radius:6px;padding:2px 0;box-shadow:-.1em 0 0 var(--pd-accent-mark),.1em 0 0 var(--pd-accent-mark);mix-blend-mode:multiply;box-decoration-break:clone;-webkit-box-decoration-break:clone"><span style="position:relative">как устранить типовые ошибки</span></span> в научной работе</h1>
-<p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary)">Короткие статьи для аспирантов, студентов и компаний. В каждой одна ошибка: откуда она берётся, как её увидеть и исправить.</p>
+<h1 style="margin:0;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(28px,3vw,40px);line-height:1.24;font-weight:500;letter-spacing:-.015em;color:var(--pd-ink)">Статьи о <span style="background:var(--pd-accent-mark);border-radius:6px;padding:2px 0;box-shadow:-.1em 0 0 var(--pd-accent-mark),.1em 0 0 var(--pd-accent-mark);mix-blend-mode:multiply;box-decoration-break:clone;-webkit-box-decoration-break:clone"><span style="position:relative">диссертации, дипломе и НИОКР</span></span></h1>
+<p style="margin:20px 0 0;font-size:16px;line-height:1.6;color:var(--pd-ink-secondary)">Для аспирантов, студентов и компаний. В каждой статье одна тема: с чего начать, где чаще всего ошибаются и как проверить свою работу.</p>
 </div>
 <section aria-labelledby="rz-postgrad" style="margin-top:clamp(56px,6vw,88px)">
 <h2 id="rz-postgrad" style="margin:0 0 24px;font-family:'Literata',Georgia,'Times New Roman',serif;font-size:clamp(26px,2.4vw,34px);line-height:1.24;font-weight:500;letter-spacing:-.012em;color:var(--pd-ink)">Аспирантам</h2>
@@ -122,7 +122,7 @@ input::placeholder,textarea::placeholder{color:var(--pd-ink-muted);opacity:1}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280}}">
-/* Раздел «Разборы» (решение Р-1100). */
+/* Раздел «Статьи» (решение Р-1100; до Р-1102 — «Разборы»). */
 class Component extends DCLogic {
   componentDidMount(){
     document.documentElement.lang = 'ru';

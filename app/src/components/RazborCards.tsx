@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 
 import { RAZBOR_CARDS } from '../../content/razbory-cards.generated';
 
@@ -37,10 +37,12 @@ export default function RazborCards({ group }: { group: string }) {
   useEffect(() => { setOpen(false); }, []);
 
   const cards = RAZBOR_CARDS[group] ?? [];
-  const toggle = () => {
+  const toggle = (event: MouseEvent) => {
     setOpen(!open);
-    // Раскрытые карточки стоят выше кнопки: фокус — на первую из них.
-    if (!open) requestAnimationFrame(() => list.current?.querySelectorAll<HTMLAnchorElement>('a')[SHOWN]?.focus({ preventScroll: true }));
+    // Раскрытые карточки стоят выше кнопки: с клавиатуры фокус — на первую из
+    // них. От мыши и касания (detail > 0) фокус не двигается: рамка читалась
+    // как выделенная карточка (Р-1102).
+    if (!open && event.detail === 0) requestAnimationFrame(() => list.current?.querySelectorAll<HTMLAnchorElement>('a')[SHOWN]?.focus({ preventScroll: true }));
   };
 
   return (

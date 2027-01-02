@@ -11,48 +11,48 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/main": {
     "layout": "MainPage",
-    "sha256": "da7c173b3db9d7b47fbae19b80de933c1d28fb208248da5049a18270ff48c02c",
-    "date": "2027-01-01"
+    "sha256": "a42b969a2383e530a4f339615519ebfbe988abf901c99a707e1fe8ebbd994627",
+    "date": "2027-01-02"
   },
   "/students": {
     "layout": "StudentsPage",
-    "sha256": "fc4377356b885e1bd86f1f175ef740134d789cb9d32f0eab89fa8c4c3a4929c5",
-    "date": "2027-01-01"
+    "sha256": "c585500f76dc91de6fd4395e181057ff9933b6cf5878a3efb7aafdd1ae682379",
+    "date": "2027-01-02"
   },
   "/business": {
     "layout": "BusinessPage",
-    "sha256": "da1da7aeaa65cd3a0441922e3fffcd18af807f8dcd0f570dc4dc6200e64ef7cd",
-    "date": "2027-01-01"
+    "sha256": "39146ac09d8efee37047c0438167e61fcfe7994021d8d4af0669ddfea5bf26a2",
+    "date": "2027-01-02"
   },
   "/kandidatskaya-dissertaciya": {
     "layout": "CandidatePage",
-    "sha256": "aba8f7d32f829bfb2b5c7fb55bcef37ae29ab9d78ab6214d7bdea8e00545c3f2",
-    "date": "2027-01-01"
+    "sha256": "767b79e126220f8ca5d858a39fee6f876b49410b527f66b204bf51e68db9d400",
+    "date": "2027-01-02"
   },
   "/niokr": {
     "layout": "NiokrPage",
-    "sha256": "65a330f32cfa6debf3a9e722e1ab7cba69c87c118a9cf2fadfb0bc2c6362895d",
-    "date": "2027-01-01"
+    "sha256": "3a7211af972d5eedd4cd799f01c154f47a4a5771cb7f0e420ed0e3195f2c4f3a",
+    "date": "2027-01-02"
   },
   "/magisterskaya-dissertaciya": {
     "layout": "MasterPage",
-    "sha256": "fe8547883c2d89d923ef6788b6a40383b13c7ff77678b443563c450032011bb1",
-    "date": "2027-01-01"
+    "sha256": "3513e83e7d2687556e37abc06f8f2eb2a2c325fd1935a16c06d9e2600793e3c7",
+    "date": "2027-01-02"
   },
   "/statya-vak": {
     "layout": "ArticlePage",
-    "sha256": "59784de3754590ea1b89a2029606ccb0f7cb84eac6f337b9db0074a504998468",
-    "date": "2027-01-01"
+    "sha256": "57249cecebc152ad555fabd1dcb6c249890eee698f13a9a5d5d762a5fa2f0325",
+    "date": "2027-01-02"
   },
   "/normokontrol": {
     "layout": "NormPage",
-    "sha256": "b818f1b269f7800d224a4907da8b1c05f0196d0380f6fd27507776b757fe19e5",
-    "date": "2027-01-01"
+    "sha256": "1f566ebe7b304daa37ffc9c820976c2f67fd9923eb2dce846a83386b62c0d663",
+    "date": "2027-01-02"
   },
   "/patent": {
     "layout": "PatentPage",
-    "sha256": "8ed0e029cb4c783b366db13eb0220102ec4704ee5dcd868236bb9289f0013309",
-    "date": "2027-01-01"
+    "sha256": "2bce02be117b662958d11008adbc2fb598ff695e79facaea61c9b707114c137e",
+    "date": "2027-01-02"
   },
   "/grant": {
     "layout": "GrantPage",
@@ -61,28 +61,28 @@ export const PAGE_DATES: Record<string, { layout: string; sha256: string; date: 
   },
   "/predzashchita-dissertacii": {
     "layout": "PredefensePage",
-    "sha256": "3e34b6affbfcd14979e07643351c6bcdb10b6c4e19421d3e0b80f0b737b4dae3",
-    "date": "2027-01-01"
+    "sha256": "4adebf5e597e21c7d2fd5fd0b7ac426b3c118f6fcaca3e78d517cc6350d4cb10",
+    "date": "2027-01-02"
   },
   "/ekspertiza-dissertacii": {
     "layout": "ExpertisePage",
-    "sha256": "7954c0868b0aa335805e6b12e99a2f5d57d080e02c361ae36fb88af905f378a8",
-    "date": "2027-01-01"
+    "sha256": "cb4dacae1a8f0c285fabb8b747131ad1053f5b259fc5f6a1b77c2b86d25d9dca",
+    "date": "2027-01-02"
   },
   "/zashchita-diploma": {
     "layout": "DefensePage",
-    "sha256": "7b23b32e1554d6bcc40ef6112d1003837b6e7c950b1b9760b2a9d05985aeccba",
-    "date": "2027-01-01"
+    "sha256": "d499962f97ebf64b4c12e2600acfd5cdda8c870899ae65c5f9cbd389b38f65cf",
+    "date": "2027-01-02"
   },
   "/zamechaniya-k-diplomu": {
     "layout": "RemarksPage",
-    "sha256": "dd8c1b2034dd43b0163c68df3a11068f83f9dff31cb25d11d951d419ceb56c36",
-    "date": "2027-01-01"
+    "sha256": "5e7ef15ec7fe4f308d8646644169bb0320752b72b23426ed7ba1145464bc4094",
+    "date": "2027-01-02"
   },
   "/razbory": {
     "layout": "RazboryPage",
-    "sha256": "76cab0fbf77446d53d15032613ff179824eaf62df9b83eb5cbdd1e68eb66390c",
-    "date": "2027-01-01"
+    "sha256": "050e0cce1d729d5c229f763d425c442834abaeeb48125280b51e58de82e01be8",
+    "date": "2027-01-02"
   },
   "/tools": {
     "layout": "ToolsPage",

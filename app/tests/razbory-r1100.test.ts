@@ -4,7 +4,7 @@
  * ГОСТ в рассказе, без подписи автора, кнопка «Показать ещё статьи» без числа.
  */
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -74,6 +74,26 @@ describe('карточки и страницы', () => {
     for (const [page, group] of [['MainPage', 'postgrad'], ['StudentsPage', 'students'], ['BusinessPage', 'business']]) {
       assert.match(read('design', `${page}.dc.html`), new RegExp(`<section id="razbory"[\\s\\S]*?<razbor-cards group="${group}"></razbor-cards>\\n</section>\\s*<section id="faq"`, 'u'));
     }
+  });
+  it('раздел назван «Статьи», слова «Разборы» посетитель не видит (Р-1102)', () => {
+    const plain = (page: string) => read('design', `${page}.dc.html`).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//gu, '').replace(/\u00a0/gu, ' ');
+    for (const [page, title] of [['MainPage', 'Статьи о подготовке диссертации'], ['StudentsPage', 'Статьи о подготовке диплома'], ['BusinessPage', 'Статьи о НИОКР и патентах'], ['RazboryPage', '<title>Статьи о диссертации, дипломе и НИОКР']]) {
+      assert.ok(plain(page).includes(title), `${page}: нет «${title}»`);
+    }
+    for (const name of readdirSync(path.join(ROOT, 'design')).filter((f) => f.endsWith('Page.dc.html'))) {
+      assert.doesNotMatch(plain(name.slice(0, -8)), />Разборы|Все разборы|в разборах/u, name);
+    }
+    assert.doesNotMatch(read('app', 'src', 'components', 'RazborArticle.tsx'), />Разборы<|Другие разборы/u);
+  });
+  it('ссылки посадочных называют статьи их заголовками', () => {
+    for (const name of readdirSync(path.join(ROOT, 'design')).filter((f) => f.endsWith('Page.dc.html'))) {
+      for (const [, slug, label] of read('design', name).matchAll(/<a href="(?:\.)?\/razbory\/([a-z-]+)(?:\.html)?"[^>]*>([^<]+)<\/a>/gu)) {
+        assert.equal(label.replace(/\u00a0/gu, ' '), RAZBORY.find((a) => a.slug === slug)?.title.replace(/[\u00a0]/gu, ' '), name);
+      }
+    }
+  });
+  it('фокус на раскрытую карточку — только с клавиатуры (Р-1102)', () => {
+    assert.match(source, /!open && event\.detail === 0/u);
   });
   it('имени автора на странице статьи и в разметке нет', () => {
     assert.doesNotMatch(read('app', 'src', 'components', 'RazborArticle.tsx'), /Клеммер|'Person'/u);

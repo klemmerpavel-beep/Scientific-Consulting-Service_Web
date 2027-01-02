@@ -23,7 +23,7 @@ export default function RazborArticle({ article }: { article: Razbor }) {
         <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0 10px', fontSize: 13, lineHeight: 1.5, color: 'var(--pd-ink-muted)' }}>
           <li><a href="/" style={CRUMB}>Главная</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href="/razbory" style={CRUMB}>Разборы</a></li>
+          <li><a href="/razbory" style={CRUMB}>Статьи</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page" style={{ color: 'var(--pd-ink-secondary)' }}>{article.title}</li>
         </ol>
@@ -45,7 +45,7 @@ export default function RazborArticle({ article }: { article: Razbor }) {
         <aside className="rz-aside" aria-label="Смотрите также">
           <h2>По этой теме</h2>
           <ul role="list">{article.services.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
-          <h2>Другие разборы</h2>
+          <h2>Другие статьи</h2>
           <ul role="list">{related.map(({ slug, title }) => <li key={slug}><a href={`/razbory/${slug}`}>{title}</a></li>)}</ul>
         </aside>
       </div>
