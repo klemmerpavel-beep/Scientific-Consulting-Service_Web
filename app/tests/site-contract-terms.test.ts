@@ -73,7 +73,12 @@ describe('Р-810: «Что закреплено в договоре» на «А�
     const page = MAIN.replace(bg, '');
     assert.doesNotMatch(bg, /pd-node|<img /u, 'в фоновом слое — объёмные узлы (сняты по Р-888)');
     const tags = page.match(/<img\b[^>]*>/gu) ?? [];
-    const art = tags.filter((t) => /src="(?:\.\/assets\/art\/(?:pd|ex)-3d-|\{\{ [a-z]+\.img \}\})/u.test(t));
+    // Р-1107: знаки ролей команды 40 px — общий набор «Аспирантам», «Студентам» и «Компаниям»,
+    // это метка роли, а не иллюстрация блока; в счёт трёх блоков не идут.
+    const ROLES = ['pd-3d-calendar', 'pd-3d-flask', 'ex-3d-form', 'pd-3d-degree'];
+    const isRole = (t: string) => /aria-hidden="true" width="40" height="40"/u.test(t);
+    assert.deepEqual(tags.filter(isRole).map((t) => t.match(/art\/([\w-]+)\.webp/u)![1]), ROLES);
+    const art = tags.filter((t) => !isRole(t)).filter((t) => /src="(?:\.\/assets\/art\/(?:pd|ex)-3d-|\{\{ [a-z]+\.img \}\})/u.test(t));
     assert.deepEqual(art.map((t) => t.match(/src="([^"]+)"/u)![1]), ['{{ d.img }}', '{{ u.img }}', '{{ p.img }}'], 'объёмные изображения появились в четвёртом блоке');
     // Третий блок — именно «Диагностика»: изображение панели стоит в её разделе.
     const diagAt = page.indexOf('>Диагностика</span>');
@@ -81,7 +86,7 @@ describe('Р-810: «Что закреплено в договоре» на «А�
     const diag = page.slice(page.lastIndexOf('<section', diagAt), page.indexOf('</section>', diagAt));
     assert.match(diag, /<img src="\{\{ d\.img \}\}"/u, 'изображение панели — вне раздела «Диагностика»');
     assert.ok(!SECTION.includes('{{ d.img }}'), 'изображение «Диагностики» в «Условиях»');
-    const named = page.split('\n').filter((l) => /\b(?:pd|ex)-3d-[a-z]+/u.test(l) && !/^\s*\/\//u.test(l));
+    const named = page.split('\n').filter((l) => !isRole(l)).filter((l) => /\b(?:pd|ex)-3d-[a-z]+/u.test(l) && !/^\s*\/\//u.test(l));
     assert.deepEqual(named.map((l) => l.trim().slice(0, 14)).sort(), ['const diagArt ', 'const stepImg ', 'const uspArt ='], 'имя объёмного изображения вне трёх блоков');
     // Изображения трёх блоков не повторяются.
     const diagArt = [...(MAIN.match(/const diagArt = \[([^\]]*)\]/u)?.[1] ?? '').matchAll(/'([a-z0-9-]+)'/gu)].map((m) => m[1]!);

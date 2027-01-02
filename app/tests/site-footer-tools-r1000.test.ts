@@ -15,10 +15,13 @@
  *   клиентских страницах (`/`, `/main`, `/students`, `/business`) третьей в
  *   строке, после «Контактов», стоит «Стать экспертом» → `/experts`; на самой
  *   «Экспертам» и на «Инструментах» её нет. Шапки — `site-header-r1038`.
+ * - Р-1103 (указание владельца 02.01.2027): «Инструменты» скрыты. Ссылок на
+ *   `/tools` нет ни в подвалах, ни на страницах, первой в строке — «Контакты»;
+ *   адрес переводит на «Нормоконтроль», в карте сайта его нет.
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -49,34 +52,33 @@ export function linkRow(foot: string): Array<[string, string, string]> {
   return [...row[1].matchAll(/<a href="([^"]+)"([^>]*)>([^<]*)<\/a>/gu)].map((m) => [m[1], m[2], m[3]]);
 }
 
-describe('вход на «Инструменты» из подвала (Р-1000)', () => {
+describe('строка ссылок подвала без «Инструментов» (Р-1000, Р-1103)', () => {
   for (const [page, component] of PAGES) {
     const foot = footer(read('design', `${page}.dc.html`));
 
-    it(`${page}: первая ссылка строки подвала — «${LABEL.replace(' ', ' ')}» → ./tools.html`, () => {
+    it(`${page}: состав и порядок ссылок подвала, ссылки на «Инструменты» нет`, () => {
       const links = linkRow(foot);
       assert.deepEqual(links.map(([href, , text]) => [href, text]), [
-        ['./tools.html', LABEL],
-        // Р-1015: вход на страницу контактов — вторым в строке.
+        // Р-1015: вход на страницу контактов; с Р-1103 — первым в строке.
         ['./contacts.html', 'Контакты'],
-        // Р-1038: третьей — «Стать экспертом» на четырёх клиентских страницах.
+        // Р-1038: следом — «Стать экспертом» на четырёх клиентских страницах.
         ...(WITH_EXPERT.has(page) ? [['./experts.html', EXPERT]] : []),
         ['./offer.html', 'Публичная оферта'],
         ['./privacy.html', 'Политика конфиденциальности'],
         ['./consent.html', 'Обработка персональных данных'],
         ['./privacy.html#cookies', 'Настройки cookies'],
       ]);
-      const [tool, offer] = links;
-      assert.equal(tool[1], offer[1], 'ссылка на «Инструменты» оформлена не как соседние ссылки подвала');
-      assert.equal((foot.match(/href="\.\/tools\.html"/gu) ?? []).length, 1, 'ссылка на «Инструменты» в подвале — одна');
+      const offer = links.find(([href]) => href === './offer.html')!;
+      assert.equal(links[0]![1], offer[1], 'первая ссылка оформлена не как соседние ссылки подвала');
+      assert.doesNotMatch(foot, /tools\.html/u, 'ссылка на скрытую страницу');
     });
 
-    it(`${page}: в компоненте подвал ведёт на /tools`, () => {
+    it(`${page}: в компоненте подвал начинается с «Контактов», ссылки на /tools нет`, () => {
       const tsx = footer(read('app', 'src', 'components', 'pages', `${component}.tsx`));
-      // С Р-1015 между «Инструментами» и офертой стоит «Контакты», с Р-1038 на
-      // четырёх клиентских страницах за ними — «Стать экспертом».
+      // С Р-1038 на четырёх клиентских страницах за «Контактами» — «Стать экспертом».
       const expert = WITH_EXPERT.has(page) ? `<a className="[^"]+" href="/experts" style=\\{\\{[^}]*\\}\\}>${EXPERT}</a>` : '';
-      assert.match(tsx, new RegExp(`<a className="[^"]+" href="/tools" style=\\{\\{[^}]*\\}\\}>${LABEL}</a><a className="[^"]+" href="/contacts" style=\\{\\{[^}]*\\}\\}>Контакты</a>${expert}<a className="[^"]+" href="/offer"`, 'u'));
+      assert.match(tsx, new RegExp(`<a className="[^"]+" href="/contacts" style=\\{\\{[^}]*\\}\\}>Контакты</a>${expert}<a className="[^"]+" href="/offer"`, 'u'));
+      assert.doesNotMatch(tsx, /href="\/tools"/u);
     });
 
     it(`${page}: предлоги в строках подвала не отрываются от слова`, () => {
@@ -108,6 +110,20 @@ describe('вход на «Инструменты» из подвала (Р-1000)
       .split('\n').map((t) => t.trim()).filter((t) => t && t !== LABEL && t !== EXPERT);
     const tools = words('ToolsPage');
     for (const [page] of PAGES) assert.deepEqual(words(page), tools, `${page}: текст подвала расходится с «Инструментами»`);
+  });
+
+  it('Р-1103: ссылок на скрытую страницу нет ни в одном макете, адрес переводит на «Нормоконтроль», в карте сайта его нет', () => {
+    const pages = readdirSync(path.join(ROOT, 'design')).filter((f) => f.endsWith('.dc.html'));
+    assert.ok(pages.length > 15);
+    for (const f of pages) {
+      const src = read('design', f).replace(/<!--[\s\S]*?-->/gu, '');
+      assert.doesNotMatch(src, /tools\.html|href="\/tools"/u, f);
+      if (f !== 'ToolsPage.dc.html') assert.doesNotMatch(src, /оформител(?:ь|ем|ю|я)(?!\p{L})/iu, `${f}: текст обещает скрытый оформитель`);
+    }
+    const route = read('app', 'src', 'app', 'tools', 'page.tsx');
+    assert.match(route, /const HIDDEN: boolean = true;/u);
+    assert.match(route, /if \(HIDDEN\) redirect\('\/normokontrol'\);/u);
+    assert.doesNotMatch(read('app', 'src', 'app', 'sitemap.ts').replace(/^\s*\/\/.*$/gmu, ''), /'\/tools'/u);
   });
 
   it('проба: ссылка с другим оформлением не проходит', () => {

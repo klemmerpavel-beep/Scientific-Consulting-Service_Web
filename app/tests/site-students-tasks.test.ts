@@ -9,8 +9,8 @@
  * - состав: ровно шесть карточек, каждая — ссылка целиком (pd-lift, цель
  *   не меньше 44 px); у каждой своя цель, к форме заявки ведёт ровно одна —
  *   шесть переходов к заявке в одном перечне отклонены как повтор (Р-258);
- * - цели: якорь существует на странице, /tools — страница оформителя
- *   (Р-793), карточка этапов включает ситуацию маршрута, которая есть
+ * - цели: якорь существует на странице, одна карточка ведёт на проверку
+ *   файла Word (Р-1103, прежде — на оформитель /tools, Р-793), карточка этапов включает ситуацию маршрута, которая есть
  *   в situationData (иначе ссылка привела бы к чужому маршруту);
  * - текст: действие — глаголом разбора или проверки (Р-771), без написания,
  *   уникальности, антиплагиата, гарантий и цен; проходит text-guard;
@@ -90,16 +90,16 @@ describe('«Шесть случаев»: состав и цели карточе
     assert.match(section, /<ul class="pd-tasks" role="list">\s*<sc-for list="\{\{ tasks \}\}" as="t"/u);
   });
 
-  it('у каждой карточки своя цель; якорь есть на странице, /tools — страница оформителя', () => {
+  it('у каждой карточки своя цель; якорь есть на странице, вторая ветка — проверка файла Word (Р-1103)', () => {
     const { tasks } = fresh();
     for (const t of tasks) {
       if (t.tool) continue;
       assert.match(t.href, /^#[\w-]+$/u, `${plain(t.say)}: цель — якорь этой страницы`);
       assert.ok(ids.has(t.href.slice(1)), `${plain(t.say)}: на странице нет id="${t.href.slice(1)}"`);
     }
-    assert.ok(cards.some((a) => a.includes('href="./tools.html"')), 'карточка оформителя ведёт не на /tools');
-    assert.ok(existsSync(path.join(ROOT, 'app/src/app/tools/page.tsx')), 'нет страницы /tools');
-    const targets = tasks.map((t) => (t.tool ? '/tools' : `${t.href}|${t.route}`));
+    assert.ok(cards.some((a) => a.includes('href="./proverka-oformleniya.html"')), 'карточка ведёт не на проверку файла');
+    assert.ok(existsSync(path.join(ROOT, 'app/src/app/proverka-oformleniya/page.tsx')), 'нет страницы проверки файла');
+    const targets = tasks.map((t) => (t.tool ? '/proverka-oformleniya' : `${t.href}|${t.route}`));
     assert.equal(new Set(targets).size, tasks.length, 'две карточки ведут в одно место');
   });
 
@@ -153,16 +153,14 @@ describe('«Шесть случаев»: текст и границы блока
     assert.doesNotMatch(logic, /submit|\bfetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB/u);
   });
 
-  it('стоит после «Как это выглядит внутри», перед «Географией» и «Вопросами» (Р-812, Р-853)', () => {
+  it('стоит после «Как это выглядит внутри», перед «Разборами» и «Вопросами» (Р-812, Р-1105)', () => {
     const inside = html.indexOf('<section id="inside"');
     const here = html.indexOf('<section id="tasks"');
     assert.ok(inside > 0 && inside < here, '#tasks не после «Как это выглядит внутри»');
     assert.equal(html.slice(html.indexOf('</section>', inside), here).match(/<section/gu), null, 'между #inside и #tasks другой раздел');
-    // Р-853: раздел «Что закреплено в договоре» (Р-844) снят; за «Шестью
-    // случаями» — «География» (Р-849), за ней — «Вопросы».
+    // Р-1105: «География» ушла вниз страницы, за «Шестью случаями» — «Разборы» (Р-1100).
     const next = html.slice(here + section.length);
-    assert.match(next, /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="geo"/u, 'за #tasks не «География»');
-    assert.match(html.slice(html.indexOf('</section>', html.indexOf('<section id="geo"')) + 10), /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="razbory"/u, "за «Географией» не «Разборы» (Р-1100)");
+    assert.match(next, /^\s*(?:<!--[\s\S]*?-->\s*)?<section id="razbory"/u, 'за #tasks не «Разборы» (Р-1100)');
     const works = html.indexOf('<section id="works"');
     const team = html.indexOf('<section', html.indexOf('</section>', works));
     assert.match(plain(html.slice(team, html.indexOf('</h2>', team))), /Кто сопровождает работу$/u, 'за первым экраном снова «Кто сопровождает», как до Р-805');
@@ -173,7 +171,7 @@ describe('«Шесть случаев»: текст и границы блока
   it('перенесено в компонент', () => {
     assert.match(tsx, /id="tasks" aria-labelledby="sp-tasks-title"/u);
     assert.match(tsx, /<a className="pd-lift pd-task" href=\{t\.href\} onClick=\{t\.go\}/u);
-    assert.match(tsx, /<a className="pd-lift pd-task" href="\/tools"/u);
+    assert.match(tsx, /<a className="pd-lift pd-task" href="\/proverka-oformleniya"/u);
     assert.match(tsx, /const TASKS = \[/u);
     assert.doesNotMatch(tsx, /pd-tasks-tray/u);
     assert.match(tsx, /<img src=\{t\.art\}/u);
@@ -185,7 +183,7 @@ describe('«Шесть случаев»: текст и границы блока
 const TEXTS = [
   ['Руководитель не согласовал план ВКР', 'Проверяем план и логику глав: как цель и задачи раскрываются в главах и выводах.', 'Состав работ'],
   ['Руководитель вернул работу с замечаниями', 'Разбираем замечания по пунктам и проверяем ваши правки по каждому из них.', 'Этапы доработки'],
-  ['Нужно оформить список литературы по ГОСТ', 'Оформитель составляет записи по ГОСТ Р 7.0.100-2018 в браузере. Список целиком сверяем с методичкой кафедры.', 'Оформитель списка'],
+  ['Нужно оформить список литературы по ГОСТ', 'Сверяем записи с ГОСТ Р 7.0.100-2018 и методичкой кафедры. Поля, шрифт и нумерацию файла Word покажет бесплатная проверка.', 'Проверка файла Word'],
   ['Работу вернули с нормоконтроля', 'Проверяем оформление по ГОСТ 7.32 и методичке кафедры: поля, нумерацию, таблицы и ссылки.', 'Нормоконтроль'],
   ['До защиты осталось меньше месяца', 'Определяем, какие этапы укладываются в ваш срок. Календарный план до сдачи фиксируем в Задании.', 'Этапы на короткий срок'],
   ['Нужно подготовить доклад и презентацию к защите', 'Разбираем ваш доклад и презентацию под регламент защиты и репетируем вопросы комиссии.', 'Обсудить доклад'],
@@ -203,7 +201,7 @@ describe('«Шесть случаев»: облик без смены текст
     const { tasks } = fresh();
     assert.deepEqual(tasks.map((t) => [plain(t.say), plain(t.does), plain(t.to)]), TEXTS);
     const head = plain(section.slice(0, section.indexOf('<ul class="pd-tasks"')).replace(/<!--[\s\S]*?-->/gu, '').replace(/<[^>]+>/gu, '\n')).split('\n').map((x) => x.trim()).filter(Boolean);
-    assert.deepEqual(head, ['С чего начать', 'Шесть случаев и первый шаг в каждом', 'Карточка ведёт к разделу, оформителю или заявке']);
+    assert.deepEqual(head, ['С чего начать', 'Шесть случаев и первый шаг в каждом', 'Карточка ведёт к разделу, проверке файла или заявке']);
     for (const t of tasks) assert.equal(t.doesParts.map((d: any) => d.text).join(''), t.does, `${plain(t.say)}: части действия не складываются в прежний текст`);
   });
 
